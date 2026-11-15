@@ -1,0 +1,41 @@
+{
+  "id": "v-80be55fda32a48ea",
+  "label": "生成版本 3",
+  "createdAt": "2026-11-05T12:06:54.865010+00:00",
+  "prompt": "修仙游戏纯技能音效，无人声、无音乐；时间范围只控制主要变化和收尾。\n召唤符兵，总长2.55秒。\n[0.00s: 0.80s] 开头符纸清脆展开，明亮灵力迅速升起，法阵汇聚成宽厚的金色光柱。\n[0.80s: 1.60s] 法印凝合，出现庄重而结实的召唤落地声，带温暖金属共振，表现符兵现身。\n[1.60s: 2.55s] 光柱退去，灵力余韵平稳衰减，结尾完全安静。",
+  "record": {
+    "id": "summonTalisman",
+    "name": "召唤符兵",
+    "duration": 2.55,
+    "rawDuration": 2.58,
+    "trimStart": 0,
+    "trimEnd": 2.55,
+    "gainDb": 6.54056978634517,
+    "peakDbFS": -2.99961340124013,
+    "rmsDbFS": -23.420748371470744,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "1990f5d8814352ab1017be9274a23eb5aaa7729141ecfa10f812d02ebd16f802",
+    "requestId": "59585b56-f248-4661-821b-00f970728e4f",
+    "nativeResource": "cultivation/skills/summonTalisman.wav",
+    "timingMode": "timestamped",
+    "audioOrigin": "castStart",
+    "requestedDuration": 2.55,
+    "timingSegments": [
+      {
+        "start": 0.0,
+        "end": 0.8
+      },
+      {
+        "start": 0.8,
+        "end": 1.6
+      },
+      {
+        "start": 1.6,
+        "end": 2.55
+      }
+    ]
+  },
+  "duration": 2.55
+}

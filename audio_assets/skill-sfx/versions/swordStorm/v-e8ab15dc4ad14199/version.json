@@ -1,0 +1,37 @@
+{
+  "id": "v-e8ab15dc4ad14199",
+  "label": "生成版本 5",
+  "createdAt": "2026-11-05T12:05:24.911906+00:00",
+  "prompt": "修仙游戏纯技能音效，无人声、无音乐；时间范围只控制主要变化和收尾。\n万剑归宗，总长2.60秒。\n[0.00s: 1.90s] 开头清亮剑鸣迅速引出持续连绵的剑雨，飞剑破空与锐利金属斩击交织，气势逐渐增强，保持整段连续攻击的流动感。\n[1.90s: 2.60s] 剑雨停止，清冷剑鸣和气流余韵自然变弱，结尾完全安静。",
+  "record": {
+    "id": "swordStorm",
+    "name": "万剑归宗",
+    "duration": 2.6,
+    "rawDuration": 2.58,
+    "trimStart": 0,
+    "trimEnd": 2.6,
+    "gainDb": -0.7370710671937175,
+    "peakDbFS": -4.271477793731268,
+    "rmsDbFS": -20.033461844460202,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "dfdc0a016ba9dc548695a472921163d0235678bbdb13ccc558f3e1a9432ce2f9",
+    "requestId": "53f5a94a-d3a9-4572-8f68-f7714c6c2ecd",
+    "nativeResource": "cultivation/skills/swordStorm.wav",
+    "timingMode": "timestamped",
+    "audioOrigin": "castStart",
+    "requestedDuration": 2.6,
+    "timingSegments": [
+      {
+        "start": 0.0,
+        "end": 1.9
+      },
+      {
+        "start": 1.9,
+        "end": 2.6
+      }
+    ]
+  },
+  "duration": 2.6
+}

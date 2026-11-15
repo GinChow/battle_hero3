@@ -1,0 +1,37 @@
+{
+  "id": "v-b322c6bf82e54105",
+  "label": "生成版本 3",
+  "createdAt": "2026-11-05T12:06:15.513978+00:00",
+  "prompt": "修仙游戏纯技能音效，无人声、无音乐；时间范围只控制主要变化和收尾。\n魔血，总长2.55秒。\n[0.00s: 1.70s] 开头暗红魔力低沉涌起，黏稠液态翻卷与吸入气流持续盘旋，逐渐收紧为沉实的魔力冲击，诡秘而有力量。\n[1.70s: 2.55s] 液态魔力松散并蒸发，旋转气流自然减弱，结尾完全安静。",
+  "record": {
+    "id": "demonBlood",
+    "name": "魔血",
+    "duration": 2.55,
+    "rawDuration": 2.58,
+    "trimStart": 0,
+    "trimEnd": 2.55,
+    "gainDb": 14.529102110302084,
+    "peakDbFS": -4.918739814836032,
+    "rmsDbFS": -19.949308976204534,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "e72c0e78218673cb158e379e79e8a495ea1cdf17c0fda9cee7cc2c61feac732d",
+    "requestId": "50713608-06e1-4262-8a6b-8390208629da",
+    "nativeResource": "cultivation/skills/demonBlood.wav",
+    "timingMode": "timestamped",
+    "audioOrigin": "castStart",
+    "requestedDuration": 2.55,
+    "timingSegments": [
+      {
+        "start": 0.0,
+        "end": 1.7
+      },
+      {
+        "start": 1.7,
+        "end": 2.55
+      }
+    ]
+  },
+  "duration": 2.55
+}

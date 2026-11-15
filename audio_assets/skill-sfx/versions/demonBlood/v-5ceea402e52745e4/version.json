@@ -1,0 +1,24 @@
+{
+  "id": "v-5ceea402e52745e4",
+  "label": "初始版本",
+  "createdAt": "2026-11-03T17:03:31.610178+00:00",
+  "prompt": "生成一段用于东方修仙回合制游戏的独立技能音效（sound effect / SFX only）。只输出声音，绝不能朗读这段说明。没有人声、说话、吟唱、呼喊、歌曲、配乐、乐曲节拍、环境底噪或其他无关声音。近景、干净、清晰，有质感但不过度刺耳，短促起音，一次完整事件，结尾自然衰减到完全安静，留很短静音。不是循环，不要重复施放，不要长铺垫。\n总长约1.15秒。一团暗红血色灵力猛然收束到目标：起始短促低沉脉冲，融合黏稠液体翻卷和吸入的声音，中段一记柔韧沉实的能量搏动，随后液态魔力细碎蒸散。诡秘、厚重但轮廓清楚，不要恶心的内脏撕裂，不要真实心电监护声、心跳循环、人声或惨叫。",
+  "record": {
+    "id": "demonBlood",
+    "name": "魔血",
+    "duration": 1.05,
+    "rawDuration": 1.2,
+    "trimStart": 0.085,
+    "trimEnd": 1.135,
+    "gainDb": 12.062670725446885,
+    "peakDbFS": -3.9293774092998897,
+    "rmsDbFS": -19.419754062038443,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "16cb95fea480ca4e6574a4de9203cf3d1391011bb1617e3e38477e3b521f4d6a",
+    "requestId": "946aca82-975d-4550-bf36-4ad2abab03fd",
+    "nativeResource": "cultivation/skills/demonBlood.wav"
+  },
+  "duration": 1.05
+}

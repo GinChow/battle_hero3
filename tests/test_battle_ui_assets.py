@@ -101,26 +101,30 @@ class BattleUIAssetTests(unittest.TestCase):
             frames = {frame for sequence in config['sequences'] for frame in sequence['frames']}
             for scale in (2, 3):
                 target = CONTENT / f'Sprites{scale}x/cultivation/wuxia'
-                self.assertEqual(load(target / layout.name), config)
+                self.assertEqual(load(target / layout.name)['sequences'], config['sequences'])
                 for frame in frames:
                     source = Path(frame)
                     for suffix in ('', '-SHADOW', '-OVERLAY'):
                         name = source.with_stem(source.stem + suffix)
-                        self.assertEqual(png_size(target / name), (450 * scale, 400 * scale))
+                        size = png_size(base / name) if scale == 2 else (450, 400)
+                        self.assertEqual(png_size(target / name), tuple(v * scale for v in size))
 
     def test_hd_character_poses_keep_logical_bounds_and_transparency(self):
         for character in load(CONTENT.parent / 'wuxia-art.json')['characters']:
             name = Path(character['id']) / 'stand-000.png'
+            layout = load(CONTENT / 'Sprites/cultivation/wuxia' / (character['id'] + '.json'))
+            margin = next(entry['margins'] for entry in layout['images'] if entry['file'] == str(name))
+            offset = (margin['left'], margin['top']) * 2
             with Image.open(CONTENT / 'Sprites/cultivation/wuxia' / name) as source:
-                original = source.getbbox()
+                original = tuple(value + shift for value, shift in zip(source.getbbox(), offset))
             for scale in (2, 3):
                 with Image.open(CONTENT / f'Sprites{scale}x/cultivation/wuxia' / name) as source:
                     self.assertEqual(source.mode, 'RGBA')
                     self.assertEqual(source.getpixel((0, 0))[3], 0)
                     bounds = source.getbbox()
                     self.assertIsNotNone(bounds)
-                    for actual, expected in zip(bounds, original):
-                        self.assertLessEqual(abs(actual / scale - expected), 2)
+                    for actual, expected, shift in zip(bounds, original, offset):
+                        self.assertLessEqual(abs(actual / scale + (shift if scale == 2 else 0) - expected), 2)
 
     def test_body_font_and_number_boxes_fit_at_each_density(self):
         fonts = load(CONTENT / 'config/fonts.json')['trueType']

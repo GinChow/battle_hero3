@@ -1,0 +1,41 @@
+{
+  "id": "v-e1cd557b9d624dec",
+  "label": "生成版本 3",
+  "createdAt": "2026-11-05T12:06:43.443718+00:00",
+  "prompt": "修仙游戏纯技能音效，无人声、无音乐；时间范围只控制主要变化和收尾。\n血炼尸傀，总长2.10秒。\n[0.00s: 0.70s] 开头幽火低沉燃起，空洞气流向上聚拢，带干燥骨质摩擦的阴冷质感。\n[0.70s: 1.30s] 残骸收紧成形，发出凝实的低频重响和落地声，表现尸傀站定。\n[1.30s: 2.10s] 幽火与魂气自然退去，余响逐渐减弱，结尾完全安静。",
+  "record": {
+    "id": "bloodPuppet",
+    "name": "血炼尸傀",
+    "duration": 2.1,
+    "rawDuration": 2.08,
+    "trimStart": 0,
+    "trimEnd": 2.1,
+    "gainDb": 4.581229371696569,
+    "peakDbFS": -4.4157069091908685,
+    "rmsDbFS": -20.041788701876733,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "a7536d86cc2f09758206d9dc2e4ac7931291edb216ef5c9d8cb4bf7a10a2ed63",
+    "requestId": "bcd7c6db-58a3-470a-8769-20437ed07044",
+    "nativeResource": "cultivation/skills/bloodPuppet.wav",
+    "timingMode": "timestamped",
+    "audioOrigin": "castStart",
+    "requestedDuration": 2.1,
+    "timingSegments": [
+      {
+        "start": 0.0,
+        "end": 0.7
+      },
+      {
+        "start": 0.7,
+        "end": 1.3
+      },
+      {
+        "start": 1.3,
+        "end": 2.1
+      }
+    ]
+  },
+  "duration": 2.1
+}

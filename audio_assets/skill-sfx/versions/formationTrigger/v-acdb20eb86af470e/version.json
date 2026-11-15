@@ -1,0 +1,49 @@
+{
+  "id": "v-acdb20eb86af470e",
+  "label": "生成版本 2",
+  "createdAt": "2026-11-05T11:20:48.918711+00:00",
+  "prompt": "生成东方修仙回合制游戏的纯技能音效（SFX only），不含人声、朗读、念咒、吟唱、叫喊、歌曲、背景音乐、旋律或环境底噪。方括号内的时间范围是音效编排指令，绝不能读出来。所有时间以音频文件开头0秒为准，不是网页的绝对时间。按指定时间分别发出每个阶段的声音，保留阶段之间的强弱和间隔；多个命中必须清楚可辨，不能压缩成开头的一声，也不能漏掉后段。整体干净、近景、清晰，有力量而不过度刺耳，结尾按指定时间衰减到安静。\n总时长约1.85秒。0秒对应敌人踏入符阵的瞬间。\n[0.00s: 0.18s] 0秒立即发出清脆而短的金色法印弹响，叠一记紧凑的灼烧噗声，清楚表示单次触发。\n[0.18s: 0.55s] 两三道短促金色剑符破空与轻金属刺响快速弹出，先强后弱，不要巨大雷爆。\n[0.55s: 1.15s] 较轻的灵力光柱向上流动，细火花和短促燃尽声随之退去，保持后段仍有与画面对应的声音。\n[1.15s: 1.65s] 零星细亮颗粒快速变稀并自然衰减，不要人声、音乐或长持续燃烧环境。\n[1.65s: 1.85s] 完全安静。",
+  "record": {
+    "id": "formationTrigger",
+    "name": "符阵灼烧",
+    "duration": 1.85,
+    "rawDuration": 1.88,
+    "trimStart": 0,
+    "trimEnd": 1.85,
+    "gainDb": 12.412760464038836,
+    "peakDbFS": -6.9999572425557846,
+    "rmsDbFS": -26.850857757825985,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "34c5a102ca0fc5b5a65be0e78ca7100cce07eceea4fe67b356cde283e96d3569",
+    "requestId": "7979af9b-90a7-40fb-8f9e-68039978f277",
+    "nativeResource": "cultivation/skills/formationTrigger.wav",
+    "timingMode": "timestamped",
+    "audioOrigin": "trigger",
+    "requestedDuration": 1.85,
+    "timingSegments": [
+      {
+        "start": 0.0,
+        "end": 0.18
+      },
+      {
+        "start": 0.18,
+        "end": 0.55
+      },
+      {
+        "start": 0.55,
+        "end": 1.15
+      },
+      {
+        "start": 1.15,
+        "end": 1.65
+      },
+      {
+        "start": 1.65,
+        "end": 1.85
+      }
+    ]
+  },
+  "duration": 1.85
+}

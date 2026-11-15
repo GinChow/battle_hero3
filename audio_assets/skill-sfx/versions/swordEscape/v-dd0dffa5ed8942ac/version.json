@@ -1,0 +1,41 @@
+{
+  "id": "v-dd0dffa5ed8942ac",
+  "label": "生成版本 3",
+  "createdAt": "2026-11-05T12:05:40.555038+00:00",
+  "prompt": "修仙游戏纯技能音效，无人声、无音乐；时间范围只控制主要变化和收尾。\n剑遁，总长2.85秒。\n[0.00s: 0.80s] 开头锋利剑气划开空气，迅速收束并掠向远处，表现化为剑光离开原位。\n[0.80s: 1.70s] 落点出现清脆的空间弹开和轻巧剑鸣，声音凝实，表现角色重新现身。\n[1.70s: 2.85s] 残留剑气轻轻旋散，金属余鸣自然衰减，结尾完全安静。",
+  "record": {
+    "id": "swordEscape",
+    "name": "剑遁",
+    "duration": 2.85,
+    "rawDuration": 2.9,
+    "trimStart": 0,
+    "trimEnd": 2.85,
+    "gainDb": 9.571291519474187,
+    "peakDbFS": -3.0003622493859567,
+    "rmsDbFS": -21.857329829640854,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "9b4ffc5d0d406f0757d087a7515be5f4fda05ba4b08241776e3690238a6aa018",
+    "requestId": "a677baa3-70c3-44dd-8e9f-e1bb137e4376",
+    "nativeResource": "cultivation/skills/swordEscape.wav",
+    "timingMode": "timestamped",
+    "audioOrigin": "castStart",
+    "requestedDuration": 2.85,
+    "timingSegments": [
+      {
+        "start": 0.0,
+        "end": 0.8
+      },
+      {
+        "start": 0.8,
+        "end": 1.7
+      },
+      {
+        "start": 1.7,
+        "end": 2.85
+      }
+    ]
+  },
+  "duration": 2.85
+}

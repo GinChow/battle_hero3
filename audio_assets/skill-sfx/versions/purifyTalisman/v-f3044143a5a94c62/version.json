@@ -1,0 +1,24 @@
+{
+  "id": "v-f3044143a5a94c62",
+  "label": "初始版本",
+  "createdAt": "2026-11-03T17:03:31.618693+00:00",
+  "prompt": "生成一段用于东方修仙回合制游戏的独立技能音效（sound effect / SFX only）。只输出声音，绝不能朗读这段说明。没有人声、说话、吟唱、呼喊、歌曲、配乐、乐曲节拍、环境底噪或其他无关声音。近景、干净、清晰，有质感但不过度刺耳，短促起音，一次完整事件，结尾自然衰减到完全安静，留很短静音。不是循环，不要重复施放，不要长铺垫。\n总长约1.1秒。一枚青绿色净化光球轻轻破开并洗去污浊：开头清润的水晶轻触，接一小股干净柔和的灵风扫过，数颗细小亮粒像水珠一样散开，短而透明的泛音自然消失。温和、清洁、通透，偏驱散而非攻击；没有治愈音乐、钟铃旋律、说话、念咒、厚重冲击。",
+  "record": {
+    "id": "purifyTalisman",
+    "name": "净符",
+    "duration": 0.865,
+    "rawDuration": 1.1,
+    "trimStart": 0,
+    "trimEnd": 0.865,
+    "gainDb": 13.959796509049081,
+    "peakDbFS": -6.9999572425557846,
+    "rmsDbFS": -30.383236269932667,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "c75be29665336af681d422d202df1cf8c93c6c902fde88e729193d4ddf7155b1",
+    "requestId": "b2cc155d-6f56-4a5b-bd35-d8db905ba768",
+    "nativeResource": "cultivation/skills/purifyTalisman.wav"
+  },
+  "duration": 0.865
+}

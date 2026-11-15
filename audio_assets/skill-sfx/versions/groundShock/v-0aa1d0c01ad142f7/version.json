@@ -1,0 +1,24 @@
+{
+  "id": "v-0aa1d0c01ad142f7",
+  "label": "初始版本",
+  "createdAt": "2026-11-03T17:03:31.608668+00:00",
+  "prompt": "生成一段用于东方修仙回合制游戏的独立技能音效（sound effect / SFX only）。只输出声音，绝不能朗读这段说明。没有人声、说话、吟唱、呼喊、歌曲、配乐、乐曲节拍、环境底噪或其他无关声音。近景、干净、清晰，有质感但不过度刺耳，短促起音，一次完整事件，结尾自然衰减到完全安静，留很短静音。不是循环，不要重复施放，不要长铺垫。\n总长约1.35秒。强壮武者把劲力猛然砸入坚硬地面：开头立即是一记结实低沉的重击，叠加粗粝的岩石断裂，冲击波向外快速扩散，随后几颗小碎石落地和短暂低频震动衰减。单次重击、有重量、有拳脚筋骨力量感，低频收紧不拖尾；没有炮弹、枪械、金属爆炸、喊声。",
+  "record": {
+    "id": "groundShock",
+    "name": "震地",
+    "duration": 1.34,
+    "rawDuration": 1.38,
+    "trimStart": 0,
+    "trimEnd": 1.34,
+    "gainDb": -3.561924544369951,
+    "peakDbFS": -4.473632215763988,
+    "rmsDbFS": -19.873839829163455,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "sha256": "54d6c5b656ed67c09ffbe70e690f72306f66fb5519e50b71f334214d3803eaaf",
+    "requestId": "3c5a79ed-88ec-44a4-bbea-59b16e07d2d0",
+    "nativeResource": "cultivation/skills/groundShock.wav"
+  },
+  "duration": 1.34
+}
