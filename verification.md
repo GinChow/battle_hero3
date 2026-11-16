@@ -427,3 +427,43 @@ OK
 2026-11-12 · Codex：大地图/城镇资源静态预览已生成，实际 file:// 打开通过。1647条记录、1870个独立资源、6779张PNG，解码失败0；六项原图已看图确认。四宗按原版坐标与z叠放，18保留档位去除互斥低档后同时显示12层；卡片筛选、分组播放、附图、悬停、320px窄屏通过，最终控制台无错误。7项标准库unittest通过；指定pytest命令因环境缺少pytest无法启动，未安装依赖。完整日志与截图见art_assets/adventure-town/preview/check/，审查见.codex/adventure-town-preview/review-report.md。未改原版资源或engine，未提交。
 
 2026-11-13 · Codex：预览已按v0.3设计目录重组为九页签，351项（建筑37、资源9、地物70、地形道路4、英雄部队63、界面158、不做10），制作项改绘251/新做90；旧1647行原图库保留。生成7269张PNG、1890资源、0解码失败。12项标准库unittest及node --check通过；实际file://浏览、跨页搜索/双筛选、资源指定帧、仙宫悬停与新设计详情、320px无横向溢出、控制台为空均通过。三截图与完整日志见art_assets/adventure-town/preview/check/。源码确认可动态扩展九资源，陨铁须避免默认随机资源投放，未做原生运行验证。独立审查P2修复后复审通过，报告.codex/adventure-town-preview-v03/review-report.md。只读设计文档/engine/原版资源，未安装依赖或提交。
+
+2026-11-16 · Claude：主菜单与胜负结算音乐替换。Meowa `music-run --output-mode pro` 生成主菜单曲 1 首（162.6 秒），`sound-run --variants` 生成胜利（7 秒）、失败（8 秒）短曲各 3 个变体；按分段音量包络选用连贯下行收尾的 01 版，02/03 中段有静音空档未选。ffmpeg 增益加限幅处理，复测：Win Battle -15.1 LUFS / 峰值 -2.0 dBFS，LoseCombat -15.7 / -2.0，MainMenu -14.0 / -2.3（结尾 8 秒淡出至静音）；处理后包络形状保持。三文件放入 `engine/Mods/cultivation/Content/Music/`。实机启动一边倒验证场景：退出战斗后日志显示 `loading ./Mods/cultivation/Content/Music/MainMenu.mp3`，主菜单覆盖生效；资源扫描中 WIN BATTLE、LOSECOMBAT 与已生效的 MAINMENU 同样各被发现 2 次（原版+模组覆盖），仅原版资源为 1 次。自动战斗按键未能经桌面自动化送达，结算画面的实际播放未实机触发；也未做主观听感验收。无 CI、无提交。
+
+2026-11-16 · Claude：菜单、结算与整局结束音乐换为用户自行生成的 Suno/Mureka 版本，共 7 首，替换此前的 Meowa 版 3 首并新增 4 首。原件在 `audio_assets/menu_result_v2/source/`。
+
+- 选曲前按 0.5 秒（短曲）或 4 秒（长曲）分段统计 RMS 包络，所有曲目中段都没有静音空档。
+- 结尾按 0.1 秒精度检查：`道消`（尾部 -23 dB）和 `宗门大捷`（尾部 -35 dB）尾音被截断，分别加 1.75 秒和 1.9 秒淡出；`遁走`、`山门倾` 裁掉尾部静音；其余曲目本身已自然收尾，只加了极短的防爆音淡出。
+- ffmpeg 增益加 alimiter 处理后复测：MainMenu -14.1 LUFS / -1.0 dBTP，Win Scenario -14.0 / -2.5，Win Battle -15.0 / -2.8，LoseCombat -15.0 / -4.7，Retreat Battle -15.0 / -3.5，Surrender Battle -15.0 / -4.8，UltimateLose -15.1 / -2.0。
+- 7 个文件经 cmp 校验与 processed 副本一致，已放入 `engine/Mods/cultivation/Content/Music/`。
+- 实机启动一边倒验证场景，客户端日志中 MAINMENU、WIN BATTLE、LOSECOMBAT、RETREAT BATTLE、SURRENDER BATTLE、WIN SCENARIO、ULTIMATELOSE 各被发现 2 次（原版加模组覆盖）；作为对照，未替换的 LOSECASTLE 只被发现 1 次。
+
+未实机触发各结算画面的实际播放，也未做主观听感验收。无 CI、无提交。
+
+2026-11-16 · Claude：战斗胜利结算改为随机播放两首曲子之一。
+
+- 引擎改动：`CMusicHandler` 把所有 `MUSIC/Win Battle*` 资源收进 `win-battle` 集合，SDL2 和 SDL3 两个后端都已修改；`BattleResultWindow` 普通胜利时调用 `playMusicFromSet("win-battle", false, true)`。
+- 模组文件：`Win Battle.mp3` 对应 `战斗胜利_1`（9.06 秒），`Win Battle 2.mp3` 对应 `战斗胜利_2`（6.51 秒），两者经 cmp 校验与 processed 副本一致。
+- `cmake --build build --target vcmiclient` 编译通过，只有既有的链接警告。
+- 实机运行，客户端日志显示：
+  - `Found music file MUSIC/WIN BATTLE` 两次（原版加模组覆盖），`MUSIC/WIN BATTLE 2` 一次。
+  - 战斗胜利后出现 `Loading music file MUSIC/Win Battle` 和 `Playing music file MUSIC/Win Battle`。路径前缀为大写 `MUSIC/`，说明这首是从集合中选出的；写死路径时日志里是 `Music/`。
+  - 结算后回到主菜单，正常播放 `Music/MainMenu`。
+
+本次只观察到一次胜利，抽到 Win Battle。随机选曲沿用战斗背景音乐已在使用的 `RandomGeneratorUtil::nextItem`，没有通过多次胜利统计验证两首都会被抽到。引擎改动未提交，无 CI。
+
+2026-11-16 · Claude：音乐拆成独立模组 `cultivation-audio`。
+
+起因：用 `HOME=build/town-preview-home` 启动时，该 HOME 的预设没有启用 `cultivation`，日志里 MAINMENU 只被发现 1 次，播放的是原版主菜单曲。
+
+改动：
+- `engine/Mods/cultivation-audio/`：mod.json 类型为 Music，设置 keepDisabled；`cultivation` 的 `Content/Music/` 全部 13 个文件和 `Content/Sounds/BATTLE00~07.wav` 移入。技能音效 `Sounds/cultivation/skills` 留在原模组。
+- `clientapp/EntryPoint.cpp`：`--battle-scenario` 的强制模组列表加入 `cultivation-audio`。
+- 预览 HOME 的 `modSettings.json` 预设加入 `cultivation-audio`，改前备份在会话草稿目录。
+- `cmake --build build --target vcmiclient` 编译通过。
+
+实机验证：
+- 预览方式（`HOME=build/town-preview-home ... vcmiclient --nointro`）：日志加载了 `Mods/cultivation-audio/mod.json`；MAINMENU、WIN BATTLE、LOSECOMBAT、RETREAT BATTLE、SURRENDER BATTLE、WIN SCENARIO、ULTIMATELOSE、COMBAT01 各被发现 2 次，WIN BATTLE 2 被发现 1 次；主菜单播放的是 `Mods/cultivation-audio/Content/Music/MainMenu.mp3`。
+- 战斗场景方式（`simulate.py --play`）：同样加载了新模组，战斗曲 COMBAT02 从 `cultivation-audio` 读取。
+
+开场音效的加载不写日志，没有直接证据，靠与音乐同一套资源覆盖机制推断应已生效。无 CI、无提交。

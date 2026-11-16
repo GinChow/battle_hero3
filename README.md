@@ -66,7 +66,13 @@ python3 simulate.py --play --scenario scenarios/wuxia-art-preview.json
 
 2026-10-29 · Codex
 
-修仙模组使用 `audio_assets/` 提供的五首音乐。运行资源位于 `engine/Mods/cultivation/Content/Music/`，通过同名资源覆盖原版四首战斗音乐，并增加第五首；不修改共享 VCMI 安装目录。每场战斗开始时从五首中随机选择一首，随后循环播放同一首，直到战斗结束（2026-10-31 · Codex）。
+> 2026-11-16 · Claude：本节所有音乐和开场音效已从 `cultivation` 拆到独立模组 `engine/Mods/cultivation-audio/`，类型为 Music，不含任何玩法改动。下文提到的 `cultivation/Content/Music`、`cultivation/Content/Sounds` 现在都位于 `cultivation-audio/Content/` 下。
+>
+> - 用 `--battle-scenario` 启动战斗模拟器时，引擎会强制启用 `vcmi`、`cultivation`、`cultivation-audio` 三个模组（`clientapp/EntryPoint.cpp`）。
+> - 普通启动时按模组预设加载；城镇预览用的 `build/town-preview-home` 预设已加入 `cultivation-audio`。
+> - 新模组和 `cultivation` 一样设置了 `keepDisabled`，不会被自动加进你自己 VCMI 的模组预设。
+
+修仙模组使用 `audio_assets/` 提供的五首音乐。运行资源位于 `engine/Mods/cultivation-audio/Content/Music/`，通过同名资源覆盖原版四首战斗音乐，并增加第五首；不修改共享 VCMI 安装目录。每场战斗开始时从五首中随机选择一首，随后循环播放同一首，直到战斗结束（2026-10-31 · Codex）。
 
 | 原始音乐 | 模组运行文件 |
 |---|---|
@@ -76,9 +82,25 @@ python3 simulate.py --play --scenario scenarios/wuxia-art-preview.json
 | `audio_assets/破阵令.mp3` | `COMBAT04.MP3` |
 | `audio_assets/雨夜潜行.mp3` | `COMBAT05.MP3` |
 
-运行文件是原始音乐的副本；以后替换音乐时需同步更新对应运行文件，并重启客户端，无需编译。菜单与胜负结算音乐保持原有配置。
+运行文件是原始音乐的副本；以后替换音乐时需同步更新对应运行文件，并重启客户端，无需编译。
 
-战斗开场音乐（2026-10-30 · Codex）使用 `audio_assets/battle_intro_new/` 的八首 MP3，保留完整音频并转换为 48 kHz、双声道、16-bit PCM WAV，放在 `engine/Mods/cultivation/Content/Sounds/`。每次开战随机播放一首，结束后进入战斗背景音乐；无需修改引擎或原版 SND 资源包。
+主菜单、各类结算与整局结束音乐（2026-11-16 · Claude）已替换为修仙风格曲目，同样以同名资源覆盖原版，不改引擎。曲目由用户按 `documents/2026-11-16-待替换BGM生成提示词.md` 用 Suno（主菜单）和 Mureka（其余）生成，原件在 `audio_assets/menu_result_v2/source/`。运行文件经过处理：结尾淡出、个别曲裁掉尾部静音，响度统一为短曲 -15 LUFS、循环曲 -14 LUFS，峰值不超过 -1 dBFS，转为 44.1 kHz / 256 kbps MP3。处理后副本在 `audio_assets/menu_result_v2/processed/`。
+
+| 用途 | 原件 | 模组运行文件 | 说明 |
+|---|---|---|---|
+| 主菜单 | `云海仙门.mp3` | `MainMenu.mp3` | 208.7 秒，循环，结尾已自然收弱 |
+| 战斗胜利结算 | `战斗胜利_1.mp3`、`战斗胜利_2.mp3` | `Win Battle.mp3`、`Win Battle 2.mp3` | 9.1 秒 / 6.5 秒，每次胜利随机播放其中一首，播一次 |
+| 战斗失败结算 | `道消.mp3` | `LoseCombat.mp3` | 9.8 秒，播一次；原件尾音被截断，末尾加 1.75 秒淡出 |
+| 撤退结算 | `遁走.mp3` | `Retreat Battle.mp3` | 裁到 7.2 秒，播一次 |
+| 投降结算 | `弃剑.mp3` | `Surrender Battle.mp3` | 6.6 秒，播一次 |
+| 整局胜利高分榜 | `宗门大捷.mp3` | `Win Scenario.mp3` | 89.2 秒，循环；原件尾音被截断，末尾加 1.9 秒淡出 |
+| 整局失败高分榜 | `山门倾.mp3` | `UltimateLose.mp3` | 裁到 14.3 秒，播一次 |
+
+战斗胜利结算的随机播放需要引擎支持：原版写死播放 `Music/Win Battle`。现在客户端启动时会把所有以 `MUSIC/Win Battle` 开头的音乐资源收进 `win-battle` 集合，胜利结算时从中随机选一首，选曲方式和战斗背景音乐的 `battle` 集合相同。改动在 `client/battle/BattleResultWindow.{h,cpp}` 与 `clientsdl2/clientsdl3` 的 `media/CMusicHandler.cpp`。想增加胜利曲，只要在 `cultivation-audio/Content/Music/` 放入 `Win Battle 3.mp3` 这类同前缀文件并重启客户端，不需要重新编译。防守城池胜利仍固定播放 `Defend Castle`。
+
+`audio_assets/menu_result_new/` 是此前 Meowa 生成的版本，已不再使用，仅作存档。
+
+战斗开场音乐（2026-10-30 · Codex）使用 `audio_assets/battle_intro_new/` 的八首 MP3，保留完整音频并转换为 48 kHz、双声道、16-bit PCM WAV，放在 `engine/Mods/cultivation-audio/Content/Sounds/`。每次开战随机播放一首，结束后进入战斗背景音乐；无需修改引擎或原版 SND 资源包。
 
 | 新开场音乐 | 模组运行文件 |
 |---|---|
