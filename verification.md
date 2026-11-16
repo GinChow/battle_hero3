@@ -467,3 +467,15 @@ OK
 - 战斗场景方式（`simulate.py --play`）：同样加载了新模组，战斗曲 COMBAT02 从 `cultivation-audio` 读取。
 
 开场音效的加载不写日志，没有直接证据，靠与音乐同一套资源覆盖机制推断应已生效。无 CI、无提交。
+
+2026-11-17 · Claude：大地图音乐替换（九种地形、敌方回合三首、体修山门城镇）。
+
+- 原件：用户按提示词文档「第二批」生成的 13 首，复制到 `audio_assets/map_bgm_v1/source/`。
+- 处理前检查：逐秒测量结尾音量，发现 `荒原古垒`（202–211 秒）、`敌宗异动2`（168 秒后）、`敌宗异动3`（178 秒后）在曲子收尾、静音之后又冒出一段声音，后两首的残段是被直接截断的，判断为生成残段，一并裁掉。`西域驼铃` 结尾后有约 1.6 秒的小声残响，也裁掉了。
+- 处理：按截止点裁剪，开头 0.05 秒淡入、末尾 1.5 秒淡出，增益到 -14 LUFS，`alimiter=limit=0.79:level=0`，再转为 44.1 kHz、双声道、256 kbps MP3。
+  - 第一次导出没有关闭 alimiter 默认的自动电平补偿，成品偏高到 -12 LUFS；ffmpeg 在 while 循环中还读走了 here-doc 输入，导致一半文件名被截断。加上 `level=0` 和 `-nostdin` 后重新导出。
+- 复测：13 首成品响度为 -14.0 到 -14.2 LUFS，真峰值在 -3.1 到 -0.6 dBFS 之间。
+- 安装：复制到 `engine/Mods/cultivation-audio/Content/Music/`，mod.json 的说明同步更新。
+- 实机（`HOME=build/town-preview-home ... vcmiclient --nointro`）：Dirt、Grass、Sand、Snow、Swamp、Rough、Lava、Water、Underground、AITheme0/1/2、CstleTown 在日志里各被发现 2 次（原版加模组覆盖），主菜单从 `Mods/cultivation-audio` 读取。
+
+未验证：没有进入大地图实际触发地形切换、敌方回合和进城，日志里没有这些曲目的播放记录；没有做主观听感验收。启动前的 `pkill -f vcmiclient` 关掉了一个正在运行的客户端，那个客户端用的也是预览 HOME，当时正在播放 `MUSIC/Snow`。无 CI、无提交。

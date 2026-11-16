@@ -100,6 +100,24 @@ python3 simulate.py --play --scenario scenarios/wuxia-art-preview.json
 
 `audio_assets/menu_result_new/` 是此前 Meowa 生成的版本，已不再使用，仅作存档。
 
+大地图音乐（2026-11-17 · Claude）：九种地形曲、敌方回合曲和体修山门城镇曲同样以同名资源覆盖原版，不改引擎和配置。地形曲按 `engine/config/terrains.json` 的 `music` 字段查找，城镇曲按 `config/factions/castle.json` 的 `musicTheme`（`music/CstleTown`）查找；敌方回合曲由客户端收集所有 `MUSIC/AITheme*` 资源，每次随机选一首。曲目由用户按提示词文档「第二批：大地图音乐」生成，九首地形曲各用不同的主乐器和地域风格。原件在 `audio_assets/map_bgm_v1/source/`，处理后副本在 `processed/`。处理方式：裁掉尾部静音和 Suno 结尾后多出来的残段，末尾 1.5 秒淡出，响度统一为 -14 LUFS，峰值不超过 -0.6 dBFS，转为 44.1 kHz / 256 kbps MP3。成品都比原版长（约 3–3.8 分钟），整首保留，循环时重复感更低。
+
+| 用途 | 原件 | 模组运行文件 | 主乐器 | 时长 |
+|---|---|---|---|---|
+| 泥地 | `山野古道.mp3` | `Dirt.mp3` | 中阮、柳琴 | 182.6 秒 |
+| 草地 | `灵田春山.mp3` | `Grass.mp3` | 梆笛（江南丝竹） | 191.0 秒 |
+| 沙地 | `西域驼铃.mp3` | `Sand.mp3` | 热瓦普、达卜手鼓 | 201.1 秒 |
+| 雪地 | `雪域古境.mp3` | `Snow.mp3` | 箫、颂钵 | 216.9 秒 |
+| 沼泽 | `瘴泽.mp3` | `Swamp.mp3` | 巴乌、口弦 | 226.7 秒 |
+| 荒地 | `荒原古垒.mp3` | `Rough.mp3` | 板胡、梆子 | 201.6 秒，裁掉结尾后约 10 秒的残段 |
+| 熔岩 | `地火魔域.mp3` | `Lava.mp3` | 管子、傩鼓 | 198.6 秒 |
+| 水面 | `云海泛舟.mp3` | `Water.mp3` | 琵琶、箜篌 | 197.4 秒 |
+| 地下（含地下城石板地） | `洞府秘境.mp3` | `Underground.mp3` | 埙、编磬 | 212.5 秒 |
+| 敌方回合 | `敌宗异动.mp3`、`敌宗异动2.mp3`、`敌宗异动3.mp3` | `AITheme0.mp3`、`AITheme1.mp3`、`AITheme2.mp3` | 二胡、琵琶、鼓 | 88.9 / 166.2 / 177.2 秒；后两首裁掉结尾后的残段 |
+| 体修山门城镇 | `体修山门.mp3` | `CstleTown.mp3` | 堂鼓、编钟、竹笛 | 149.5 秒 |
+
+其他阵营的城镇曲仍是原版；地下城阵营引用的 `music/Dungeon` 在原版资源里就缺失，客户端会报错并保持静音。
+
 战斗开场音乐（2026-10-30 · Codex）使用 `audio_assets/battle_intro_new/` 的八首 MP3，保留完整音频并转换为 48 kHz、双声道、16-bit PCM WAV，放在 `engine/Mods/cultivation-audio/Content/Sounds/`。每次开战随机播放一首，结束后进入战斗背景音乐；无需修改引擎或原版 SND 资源包。
 
 | 新开场音乐 | 模组运行文件 |
