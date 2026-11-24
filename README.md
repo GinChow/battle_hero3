@@ -12,7 +12,7 @@
 
 - `engine/` 是 git 子模块，地址 `git@github.com:GinChow/vcmi_cultivation.git`，分支 `battle-hero3/engine`。新机器上用 `git clone --recurse-submodules` 克隆外层仓库即可连引擎一起拉下来；已有的克隆改完 `.gitmodules` 后跑一次 `git submodule sync`。
 - 2026-11-24 推 GitHub 前用 filter-branch 改写过 engine 历史。外层 `d688277`（2026-11-21）及更早的提交记录的子模块指针（如 `b544a535a`）是改写前的哈希，GitHub 上没有，检出这些旧提交时 engine 会对不上。要找回只能用本机 engine 的 `backup/engine-before-mods-purge` 分支（不推远端）或 NAS 备份。之后的提交指向改写后的历史。
-- `engine/Mods/` 被 engine 的 `.gitignore` 排除（2026-11-03 起），修仙各 mod 的图和音频不在任何 git 里，靠 NAS 每天备份。
+- `engine/Mods/` 被 engine 的 `.gitignore` 排除（2026-11-03 的 `d2236d355` 起），修仙各 mod 的图和音频不在任何 git 里，靠 NAS 每天备份。**原版必需的 `Mods/vcmi`、`Mods/roe-demo` 也一起被移出了 git**（用户 2026-11-24 决定保持现状）：新机器克隆后，要从本机或 NAS 把 `engine/Mods/vcmi`（本地改过 `Content/config/translations/chinese.json`、`english.json`）和需要的修仙 mod 拷进 `engine/Mods/`，否则游戏起不来。
 - `build/`、`build-sdl3/` 是本机构建目录，不进 git。
 
 ## 运行
