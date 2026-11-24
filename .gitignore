@@ -7,3 +7,4 @@ results/
 .DS_Store
 art_assets/
 specs/
+/build-sdl3/

@@ -1,4 +1,4 @@
 [submodule "engine"]
 	path = engine
-	url = /Users/jin/Projects/vcmi
+	url = git@github.com:GinChow/vcmi_cultivation.git
 	branch = battle-hero3/engine

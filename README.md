@@ -6,6 +6,15 @@
 
 当前已可运行：手动窗口战斗、JSON 场景、英雄肉身、四宗各三门三级功法及本命神通、灵力与冷却、批量无界面对战、伤害日志、指标聚合及精确预算生成。修仙 mod 已包含境界压制、护法、领域、死亡士气惩罚与复活额度，规则见 [RULES.md](RULES.md)。**仍在开发中**：完整隐身与持续邪风领域、战后惩罚、AI 专项适配、平衡调参和跨机器确定性验收。
 
+> 2026-11-24 · Claude：GOALS.md、RULES.md 里的四宗体系（剑、体、魔、符）2026-11-23 起作废（决策 D9），玩法以 Obsidian《修仙游戏设定》的六流派为准。项目现按 `/Users/jin/Projects/h3_pm/ROADMAP.md` 的《骨架优先周计划》推进。
+
+## 仓库与引擎子模块（2026-11-24 · Claude）
+
+- `engine/` 是 git 子模块，地址 `git@github.com:GinChow/vcmi_cultivation.git`，分支 `battle-hero3/engine`。新机器上用 `git clone --recurse-submodules` 克隆外层仓库即可连引擎一起拉下来；已有的克隆改完 `.gitmodules` 后跑一次 `git submodule sync`。
+- 2026-11-24 推 GitHub 前用 filter-branch 改写过 engine 历史。外层 `d688277`（2026-11-21）及更早的提交记录的子模块指针（如 `b544a535a`）是改写前的哈希，GitHub 上没有，检出这些旧提交时 engine 会对不上。要找回只能用本机 engine 的 `backup/engine-before-mods-purge` 分支（不推远端）或 NAS 备份。之后的提交指向改写后的历史。
+- `engine/Mods/` 被 engine 的 `.gitignore` 排除（2026-11-03 起），修仙各 mod 的图和音频不在任何 git 里，靠 NAS 每天备份。
+- `build/`、`build-sdl3/` 是本机构建目录，不进 git。
+
 ## 运行
 
 ### 网页技能预演与音效编辑（2026-11-04 · Codex）
