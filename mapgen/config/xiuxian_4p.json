@@ -1,0 +1,327 @@
+{
+  "name": "xiuxian_4p",
+  "title": "修仙宗门争霸 4 人局模板 v0.1",
+  "sources": [
+    "修仙宗门争霸_大地图野外与奇遇_v0.1.md 第三—十二节",
+    "修仙宗门争霸_野外妖兽与首领_v0.1.md 第二—四、六—九节",
+    "修仙宗门争霸_英雄属性与法器_v0.1.md 4.1 / 4.2 / 4.4",
+    "修仙宗门争霸_城镇经营与资源体系_v0.3.md 第二、三节",
+    "修仙宗门争霸_大地图行动与远征规则_v0.1.md 第一节"
+  ],
+
+  "map": {
+    "size": 97,
+    "reference_size": 72,
+    "players": 4,
+    "max_attempts": 40,
+    "_note": "size 为默认边长（不小于 61 的奇数，正中心格旋转不变），可用 --size 覆盖。按 reference_size=72 写、运行时乘 size/72 的项：zones 的 noise_octaves（cell、amp）、area_limits（乘平方）、terrain.noise_cell、出生区 near_town。不缩放的项（按绝对格数）：terrain 的 road_margin / branch_gap、connections.gate_clearance、center_hub.radius、金丹禁制密室 3×3"
+  },
+
+  "movement": {
+    "action_points": 20,
+    "cost": {"plain": 1, "road": 1, "forest": 2, "hill": 2},
+    "diagonal": true,
+    "diagonal_factor": 1.0,
+    "_note": "8 方向行军，斜走与直走同价（文档只写“进入一格”）；传送阵本身不扣点"
+  },
+
+  "zones": {
+    "_note": "pos / jitter 以半边长为单位、以地图中心为原点（-1 = 左/上边缘），只写 B0、Z0，其余绕中心旋转 90° 复制；中央区种子固定在中心。有效距离 = 欧氏距离 / weight + Σ amp × (平滑噪声 − 0.5)；噪声 cell、amp 和面积上限按参考边长 72 写",
+    "seeds": {
+      "birth":   {"pos": [-0.69, -0.69], "jitter": [0.056, 0.056], "weight": 1.0},
+      "neutral": {"pos": [0.0, -0.746],  "jitter": [0.085, 0.056], "weight": 1.22},
+      "center":  {"weight": 1.28}
+    },
+    "noise_octaves": [{"cell": 14, "amp": 14.0}, {"cell": 6, "amp": 5.0}],
+    "area_limits": {
+      "birth":   [380, 640],
+      "neutral": [520, 860],
+      "center":  [480, 1150]
+    }
+  },
+
+  "connections": {
+    "_note": "Bi–Zi、Bi–Z(i-1)、Zi–C，各 4 条；出生区之间不直连。关口守军按两侧较高一档",
+    "list": [
+      {"a": "B{i}", "b": "Z{i}",   "guard": "neutral_light"},
+      {"a": "B{i}", "b": "Z{i-1}", "guard": "neutral_light"},
+      {"a": "Z{i}", "b": "C",      "guard": "center_yuanying"}
+    ],
+    "gate_clearance": 2
+  },
+
+  "terrain": {
+    "_note": "按分区类型的地形占比（不含主路、边界），主路两侧 road_margin 格内不放障碍；obstacle_style=ridge 时乱石取噪声等值线附近的一条带，长成山脊线；branch_*：离路超过 branch_gap 格的地方补支路接回路网，每区最多 branch_max 条（支路和主路同为 road）",
+    "birth":   {"obstacle": 0.16, "difficult": 0.20, "forest_share": 0.6},
+    "neutral": {"obstacle": 0.18, "difficult": 0.26, "forest_share": 0.5},
+    "center":  {"obstacle": 0.20, "difficult": 0.28, "forest_share": 0.35},
+    "road_margin": 1,
+    "road_distance_weight": 0.02,
+    "road_distance_cap": 4,
+    "obstacle_style": "ridge",
+    "noise_cell": 5,
+    "branch_gap": 7,
+    "branch_max": 4
+  },
+
+  "elements": ["金", "木", "水", "火", "土"],
+  "element_resource": {"金": "庚金", "木": "灵乳", "水": "玄冥汞", "火": "赤炎晶", "土": "息壤"},
+  "lineages": {
+    "剑修": {"element": "金", "formation": "七星剑阵", "formation_adventure": 5, "tomb": "剑冢"},
+    "御兽": {"element": "木", "formation": "万兽阵",   "formation_adventure": 7, "tomb": "兽冢"},
+    "符修": {"element": "水", "formation": "五雷符阵", "formation_adventure": 8, "tomb": "符冢"},
+    "丹修": {"element": "火", "formation": "百草阵",   "formation_adventure": 10, "tomb": "丹炉遗址"},
+    "体修": {"element": "土", "formation": "玄武阵",   "formation_adventure": 6, "tomb": "炼体崖"},
+    "法修": {"element": null, "formation": "五行阵",   "formation_adventure": 9, "tomb": "法坛"}
+  },
+  "default_lineages": ["剑修", "体修", "符修", "丹修"],
+  "formation_copies_per_lineage": 3,
+
+  "waves": {
+    "_note": "中立区一次性内容按比例分波（阵图只在第一波）；中央区一次性地面内容全部第二波（R37）；出生区全部开局。wave3_near_birth：中立区第三波物件放在“到两侧主城中较近一家的路程”不超过上限的格里；上限 = 本区全部可放格（不看占用）该路程的 quantile 分位。order=last：第一、二波和其他物件先按原规则放，第三波最后只从剩下的近处格里挑，不够时按 quantile_step 放宽到 max_quantile，仍不够就换子种子重试；order=first 为第三轮做法（第三波先放），仅供对照",
+    "neutral_split": [0.6, 0.2, 0.2],
+    "center_wave": 2,
+    "birth_wave": 1,
+    "rounds": {"1": 1, "2": 36, "3": 50},
+    "center_rounds": {"2": 37},
+    "wave3_near_birth": {"enabled": true, "order": "last", "quantile": 0.25, "quantile_step": 0.05, "max_quantile": 0.35},
+    "announce_before": 2
+  },
+
+  "object_types": {
+    "town":                {"name": "主城",       "class": "城镇", "glyph": "城"},
+    "city_site":           {"name": "空城址",     "class": "城镇", "glyph": "址"},
+    "mine_lingshi":        {"name": "灵石矿",     "class": "A", "glyph": "石"},
+    "mine_wood":           {"name": "灵木场",     "class": "A", "glyph": "木"},
+    "mine_ore":            {"name": "灵矿脉",     "class": "A", "glyph": "矿"},
+    "mine_element":        {"name": "五行矿",     "class": "A", "glyph": "行"},
+    "rogue_camp":          {"name": "散修聚落",   "class": "A", "glyph": "散"},
+    "beast_nest":          {"name": "灵兽巢穴",   "class": "A", "glyph": "巢"},
+    "observatory":         {"name": "观星台",     "class": "A", "glyph": "星"},
+    "treasure":            {"name": "宝物点",     "class": "B", "glyph": "宝", "one_time": true},
+    "vault":               {"name": "守护宝库",   "class": "B", "glyph": "库", "one_time": true},
+    "storage_bag":         {"name": "储物袋",     "class": "B", "glyph": "袋", "one_time": true},
+    "spirit_item":         {"name": "五行灵物",   "class": "B", "glyph": "灵", "one_time": true},
+    "adventure":           {"name": "仙洞/遗迹",  "class": "B", "glyph": "奇", "one_time": true},
+    "seated_cave":         {"name": "坐化洞府",   "class": "B", "glyph": "府", "one_time": true},
+    "enlightenment_stele": {"name": "悟道碑",     "class": "C", "glyph": "碑"},
+    "marrow_pool":         {"name": "洗髓池",     "class": "C", "glyph": "髓"},
+    "dao_platform":        {"name": "问道台",     "class": "C", "glyph": "道"},
+    "spring":              {"name": "灵泉",       "class": "D", "glyph": "泉"},
+    "tomb":                {"name": "流派古冢",   "class": "D", "glyph": "冢"},
+    "wild_field":          {"name": "野生灵田",   "class": "D", "glyph": "田"},
+    "post_station":        {"name": "驿站",       "class": "D", "glyph": "驿"},
+    "bounty":              {"name": "悬赏",       "class": "E", "glyph": "赏", "one_time": true},
+    "seal_jindan":         {"name": "金丹禁制",   "class": "E", "glyph": "禁"},
+    "seal_yuanying":       {"name": "元婴禁制",   "class": "E", "glyph": "禁"},
+    "secret_realm":        {"name": "秘境入口",   "class": "E", "glyph": "秘"},
+    "boss_lair":           {"name": "首领巢",     "class": "E", "glyph": "首"},
+    "portal":              {"name": "传送阵",     "class": "F", "glyph": "传"},
+    "auspicious_beast":    {"name": "灵瑞",       "class": "灵瑞", "glyph": "瑞"},
+    "wandering":           {"name": "游荡妖兽",   "class": "野怪", "glyph": "妖"},
+    "gate_guard":          {"name": "关口守军",   "class": "关口", "glyph": "关"}
+  },
+
+  "zone_content": {
+    "_note": "count 为每个分区（出生区每家、中立区每区、中央区每个四分之一）的总数，含 in_seal（放进金丹禁制密室的份数）；guard 为守军档位或概率表；mid_extra 为只放在 Z0/Z2、且到两侧主城路程相等的额外一份（全图 6 份的流派类物件）",
+    "birth": {
+      "town":                {"count": 1},
+      "mine_lingshi":        {"count": 1, "guard": "birth_mine", "near_town": [3, 11]},
+      "mine_wood":           {"count": 1, "guard": "birth_mine", "near_town": [3, 11]},
+      "mine_ore":            {"count": 1, "guard": "birth_mine", "near_town": [3, 11]},
+      "mine_element":        {"count": 1, "guard": "birth_mine", "near_town": [4, 13]},
+      "treasure":            {"count": 10, "guard": {"none": 0.5, "birth_weak": 0.3, "birth_strong": 0.2}},
+      "storage_bag":         {"count": 4},
+      "spring":              {"count": 1, "near_town": [3, 12]},
+      "enlightenment_stele": {"count": 1},
+      "adventure":           {"count": 1, "adventure_ids": [1]},
+      "wandering":           {"count": 3, "guard": "birth_weak", "road_side": true}
+    },
+    "neutral": {
+      "city_site":           {"count": 1, "guard": "neutral_light"},
+      "mine_lingshi":        {"count": 2, "guard": "neutral_light"},
+      "mine_element":        {"count": 2, "guard": "neutral_light"},
+      "rogue_camp":          {"count": 1, "mid_extra": 1, "guard": "neutral_light"},
+      "beast_nest":          {"count": 2, "guard": "neutral_light"},
+      "observatory":         {"count": 1, "guard": "neutral_light"},
+      "vault":               {"count": 10, "in_seal": 2, "guard_by_grade": {"灵器": "neutral_light", "宝器": "neutral_heavy"}},
+      "adventure":           {"count": 7, "formation_slots": 3, "formation_mid_slot": 1},
+      "seated_cave":         {"count": 1},
+      "bounty":              {"count": 2},
+      "dao_platform":        {"count": 1, "in_seal": 1, "mid_extra": 1, "guard": "neutral_heavy"},
+      "tomb":                {"count": 1, "mid_extra": 1},
+      "wild_field":          {"count": 2},
+      "post_station":        {"count": 1, "mid_extra": 1, "road_side": true},
+      "seal_jindan":         {"count": 1},
+      "portal":              {"count": 1},
+      "auspicious_beast":    {"count": 1},
+      "spirit_item":         {"count": 6, "guard": "neutral_light"},
+      "storage_bag":         {"count": 9},
+      "treasure":            {"count": 18, "guard": {"none": 0.5, "neutral_light": 0.5}},
+      "enlightenment_stele": {"count": 1},
+      "spring":              {"count": 1},
+      "wandering":           {"count": 4, "guard": "neutral_light", "road_side": true}
+    },
+    "center_quarter": {
+      "secret_realm":        {"count": 2},
+      "treasure":            {"count": 2, "guard": "center_yuanying"},
+      "storage_bag":         {"count": 2, "guard": "center_yuanying"},
+      "spirit_item":         {"count": 1, "guard": "center_yuanying"},
+      "adventure":           {"count": 1, "adventure_ids": [13], "guard": "center_yuanying"},
+      "portal":              {"count": 1, "outer_edge": true}
+    },
+    "_center_note": "以上为中央区每个四分之一的数量，旋转复制 4 份"
+  },
+
+  "center_hub": {
+    "_note": "地图正中心的中枢（半径 radius，13×13）：四条对角走廊各指向一家出生区，在正中心汇合；正中心格放首领双巢（凶墟 + 大荒合成 1 个物件，到四家路程完全相同）；四个三角形内室（北、东、南、西）各由一个元婴禁制把守，禁制格紧挨走廊内端。内室内容按 180° 成对：北/南放 chambers_ns，东/西放 chambers_ew，每项第 1 个放在内室最深处",
+    "radius": 6,
+    "lairs": ["凶墟", "大荒"],
+    "chambers_ns": [
+      {"type": "adventure", "adventure_id": 15, "guard": "center_huashen", "head": "凶兽化神"}
+    ],
+    "chambers_ew": [
+      {"type": "adventure", "adventure_id": 14, "guard": "center_yuanying", "head": "凶兽元婴"},
+      {"type": "marrow_pool"}
+    ],
+    "pair_tolerance": 1,
+    "_pair_tolerance_note": "#14、#15、洗髓池各 2 处，按 180° 成对放在内室里；要求每家到同类物件的路程多重集合逐项差之和不超过 1 点。首领巢、元婴禁制为整轨道或中心格，要求完全一致"
+  },
+
+  "budget": {
+    "_note": "设定文档第十二节的全图数量（候选）；tolerance 为允许偏差",
+    "treasure":            {"total": 120},
+    "vault":               {"total": 40},
+    "secret_realm":        {"total": 8},
+    "boss_lair":           {"total": 2, "_note": "按 lairs 数计：正中心 1 个双巢物件含凶墟、大荒 2 座"},
+    "storage_bag":         {"total": 60, "tolerance": 4},
+    "spirit_item":         {"total": 30, "tolerance": 2},
+    "adventure":           {"total": 40, "tolerance": 2},
+    "rogue_camp":          {"total": 6},
+    "beast_nest":          {"total": 8},
+    "observatory":         {"total": 4},
+    "enlightenment_stele": {"total": 8},
+    "dao_platform":        {"total": 6},
+    "marrow_pool":         {"total": 2},
+    "spring":              {"total": 8},
+    "tomb":                {"total": 6},
+    "wild_field":          {"total": 8},
+    "post_station":        {"total": 6},
+    "portal":              {"total": 8},
+    "bounty":              {"total": 8},
+    "seal_jindan":         {"total": 4},
+    "seal_yuanying":       {"total": 4, "_note": "文档写 2 处；中枢 4 个入口各 1 个禁制格，禁制后内容数量不变"},
+    "seated_cave":         {"total": 4},
+    "auspicious_beast":    {"total": 4},
+    "town":                {"total": 4},
+    "city_site":           {"total": 4},
+    "mine_lingshi":        {"total": 12},
+    "mine_wood":           {"total": 4},
+    "mine_ore":            {"total": 4},
+    "mine_element":        {"total": 12},
+    "formation_adventures": {"total": 20, "_note": "阵图奇遇：出生区 #1 ×4 + 中立区 #5–#10 ×14 + 中央 #15 ×2"}
+  },
+
+  "monsters": {
+    "_note": "等效战力 = Σ 只数 × 境界单位战力 × 五虫系数；境界单位战力按守军战力表样板阵容反推（炼气青鳞蛇 5 = 5、筑基旋龟 5 + 苍狼 1 ≈ 17、元婴化蛇 2 + 毕方 1 ≈ 59、化神旋龟 1 + 狰 5 ≈ 316）",
+    "realm_unit_power": {"炼气": 0.952, "筑基": 2.595, "金丹": 7.4, "元婴": 18.5, "化神": 47.95},
+    "class_factor": {"毛": 1.10, "羽": 1.09, "鳞": 1.05, "介": 1.09, "倮": 1.10, "修士": 1.0},
+    "species": {
+      "铁脊苍狼": "毛", "狰": "毛",
+      "火鸦": "羽", "毕方": "羽",
+      "青鳞蛇": "鳞", "化蛇": "鳞",
+      "噬金虫": "介", "旋龟": "介",
+      "狌狌": "倮", "山魈": "倮"
+    },
+    "birth_species": ["铁脊苍狼", "火鸦", "青鳞蛇", "噬金虫", "狌狌"],
+    "all_species": ["铁脊苍狼", "狰", "火鸦", "毕方", "青鳞蛇", "化蛇", "噬金虫", "旋龟", "狌狌", "山魈"],
+    "jindan_species": ["旋龟", "山魈", "化蛇", "毕方", "狰"],
+    "nest_species": {"筑基": ["狰", "毕方", "化蛇", "旋龟", "山魈"], "炼气_count": 3, "炼气": ["铁脊苍狼", "火鸦", "青鳞蛇", "噬金虫", "狌狌"]},
+    "yao_wang": {
+      "九尾狐":   {"class": "毛", "escort": [2, 1]},
+      "黑水玄蛟": {"class": "鳞", "escort": [2, 2]},
+      "蛊雕":     {"class": "羽", "escort": [2, 1]},
+      "旱魃":     {"class": "倮", "escort": [2, 1]},
+      "蜃":       {"class": "介", "escort": [2, 1]},
+      "夔":       {"class": "毛", "escort": [3, 2]}
+    },
+    "yao_wang_per_map": 4,
+    "xiong_shou": ["猰貐", "凿齿", "大风", "封豨", "修蛇"],
+    "xiong_shou_escort": [2, 1],
+    "bosses": {
+      "凶墟": ["饕餮", "穷奇", "梼杌", "混沌"],
+      "大荒": ["相柳", "九婴", "鲲鹏", "烛龙"]
+    },
+    "boss_rounds": [20, 40, 60, 75],
+    "auspicious": ["白泽", "麒麟", "驺吾", "重明鸟", "当康", "乘黄"]
+  },
+
+  "guard_tiers": {
+    "_note": "守军战力表（guard-power-v01-r1）；samples 为文档样板阵容，sample_chance 概率直接取样板，否则从 species 里随机 1–2 种凑到 power 区间",
+    "birth_mine":      {"label": "出生区矿", "realm": "炼气", "power": [4.5, 5.5], "species": "birth_species", "sample_chance": 0.3,
+                        "samples": [[["青鳞蛇", 5]]]},
+    "birth_weak":      {"label": "出生区较弱点", "realm": "炼气", "power": [9.5, 11.5], "species": "birth_species", "sample_chance": 0.3,
+                        "samples": [[["铁脊苍狼", 9], ["狌狌", 1]]]},
+    "birth_strong":    {"label": "出生区较强点", "realm": "筑基", "power": [15.5, 18.5], "species": "birth_species", "sample_chance": 0.3,
+                        "samples": [[["青鳞蛇", 1], ["铁脊苍狼", 5]]]},
+    "neutral_light":   {"label": "中立区轻档", "realm": "筑基", "power": [16.5, 19.5], "species": "all_species", "sample_chance": 0.3,
+                        "samples": [[["旋龟", 5], ["铁脊苍狼", 1]], [["化蛇", 6], ["毕方", 1]], [["狌狌", 1], ["噬金虫", 5]]]},
+    "neutral_heavy":   {"label": "中立区重档", "realm": "金丹", "power": [55, 65], "species": "jindan_species", "sample_chance": 0.0,
+                        "species_count": [2, 3], "samples": []},
+    "center_yuanying": {"label": "中央区元婴", "realm": "元婴", "power": [54, 64], "species": "all_species", "sample_chance": 0.3,
+                        "samples": [[["化蛇", 2], ["毕方", 1]]]},
+    "center_huashen":  {"label": "中央区化神", "realm": "化神", "power": [290, 340], "species": "all_species", "sample_chance": 0.3,
+                        "samples": [[["旋龟", 1], ["狰", 5]]]}
+  },
+  "tier_order": ["birth_mine", "birth_weak", "birth_strong", "neutral_light", "neutral_heavy", "center_yuanying", "center_huashen"],
+
+  "adventures": {
+    "1":  {"name": "残阵石壁", "zone": "出生区", "formation": "lineage", "guard": null},
+    "2":  {"name": "重伤散修", "zone": "出生/中立", "guard": null},
+    "3":  {"name": "灵脉裂隙", "zone": "中立", "guard": "neutral_light"},
+    "4":  {"name": "古修士遗蜕", "zone": "中立", "guard": null},
+    "5":  {"name": "剑气冲霄", "zone": "中立", "formation": "七星剑阵", "guard": "neutral_heavy", "identity": "剑修"},
+    "6":  {"name": "玄龟潜渊", "zone": "中立", "formation": "玄武阵", "guard": "neutral_heavy", "identity_species": "旋龟"},
+    "7":  {"name": "百兽朝宗", "zone": "中立", "formation": "万兽阵", "guard": "neutral_heavy"},
+    "8":  {"name": "雷击木", "zone": "中立", "formation": "五雷符阵", "guard": "neutral_heavy", "identity": "符修"},
+    "9":  {"name": "五行台", "zone": "中立", "formation": "五行阵", "guard": null},
+    "10": {"name": "药王圃", "zone": "中立", "formation": "百草阵", "guard": "neutral_heavy", "identity": "守园傀儡"},
+    "11": {"name": "心魔幻境", "zone": "中立", "guard": null},
+    "12": {"name": "前辈传音", "zone": "中立", "guard": null},
+    "13": {"name": "天外残铁", "zone": "中立/中央", "guard": "center_yuanying"},
+    "14": {"name": "劫后遗府", "zone": "中央", "guard": "center_yuanying"},
+    "15": {"name": "上古阵枢", "zone": "中央，元婴禁制后", "formation": "特殊阵图", "guard": "center_huashen"},
+    "16": {"name": "散修集会", "zone": "中立", "guard": null},
+    "17": {"name": "妖丹", "zone": "中立", "guard": null},
+    "18": {"name": "祸水东引", "zone": "中立", "guard": "yao_wang"}
+  },
+  "neutral_adventure_pool": {"2": 1, "3": 1, "4": 1, "11": 1, "12": 1, "16": 1, "17": 1},
+  "_neutral_adventure_pool_note": "#13 天外残铁全部放中央（全图约 4 份陨铁）；#18 祸水东引全图只有 1 处、无法四家对称，第一版不放",
+
+  "rewards": {
+    "slots": ["冠", "佩", "法衣", "兵刃", "副器", "披", "履", "戒", "戒", "杂佩", "杂佩"],
+    "treasure_grade": {"凡器": 0.3, "灵器": 0.7},
+    "vault_grade": {"灵器": 0.5, "宝器": 0.5},
+    "vault_in_seal_grade": {"宝器": 1.0},
+    "vault_artifact_chance": 0.10,
+    "artifact_rarity": {"蓝": 0.54, "紫": 0.29, "橙": 0.13, "红": 0.04},
+    "storage_bag": {"lingshi": [800, 1500], "lingshi_step": 50, "basic": [4, 6], "basic_kinds": ["灵木", "灵矿"]},
+    "spirit_item_amount": [1, 2],
+    "seated_cave_hero_grade": {"玄品": 0.5, "黄品": 0.5},
+    "secret_realm": {
+      "open_rounds": [13, 19, 25, 31, 36, 41, 47, 52],
+      "jindan_first": 3,
+      "first_clear": "陨铁 3、宝器 1 件（30% 另得仙器）、遁符 1；25% 另得高阶法宝 1 件"
+    },
+    "boss_drop": "陨铁 2；宝器 1 件（25% 另得仙器）；高阶法宝 1 件（蓝/紫/橙/红 54/29/13/4）；30% 遁符",
+    "bounty_kinds": {
+      "交付资源": {"weight": 1, "reward": "灵器 1 件"},
+      "带兵到场": {"weight": 1, "reward": "修为 +25 或 灵石 2,000"},
+      "讨伐":     {"weight": 1, "reward": "宝器 1 件"},
+      "境界":     {"weight": 1, "reward": "遁符 1"}
+    }
+  },
+
+  "copy_rewards": true,
+  "_copy_rewards_note": "true：中立区、中央区按旋转复制同一份掷骰结果（四家完全对称）；出生区始终复制"
+}

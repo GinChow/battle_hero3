@@ -1,0 +1,154 @@
+{
+  "_note": "mapgen → VCMI .vmap 导出映射（2026-11-21）。物件、兵种全部用原版（core），外观由 cultivation-map / cultivation-town 模组换成水墨修仙美术；不改引擎和模组。candidates 按顺序尝试，前一个放不下（多格物件压到别的物件、道路或出界）时换下一个。",
+
+  "mods": ["vcmi"],
+  "_mods_note": "建图时只加载 vcmi（原版物件），地图因此不依赖任何修仙模组；游戏里开着 cultivation-map 等模组时自动显示水墨美术",
+
+  "terrain": {
+    "_note": "平地、道路 → 草地（移动费用 100）；林地、山地（困难，mapgen 费用 2）→ 沼泽（费用 175，原版陆地里最接近 2 倍，且 cultivation-map 有水墨沼泽图块）；乱石、山崖（不可通行）→ 草地上铺满不可通行装饰物（引擎地图编辑器的障碍物填充，草地可用的山、树、石、湖等），盖不住的格改成岩石地形兜底",
+    "map": {".": "grass", "=": "grass", "f": "swamp", "h": "swamp", "x": "grass", "#": "grass"},
+    "base": "grass",
+    "obstacle_chars": ["x", "#"],
+    "road_chars": ["="],
+    "road_type": "cobblestoneRoad",
+    "decorations_percentage": 8
+  },
+
+  "players": {
+    "colors": ["red", "blue", "tan", "green"],
+    "_colors_note": "B0..B3 依次为红、蓝、褐、绿，四家都可由人类或 AI 操作；开局英雄由主城生成（generateHeroAtMainTown），不预放英雄物件"
+  },
+
+  "factions": {
+    "_note": "四宗城镇：体修=castle、剑修=rampart、魔修=necropolis、符修=tower（specs/cultivation-adventure-town/asset-replacement.md）。mapgen 的流派里没有魔修；丹修、法修、御兽暂无城镇，按 fallback 回退",
+    "lineage": {"体修": "castle", "剑修": "rampart", "符修": "tower", "魔修": "necropolis"},
+    "fallback": {"丹修": "necropolis", "法修": "tower", "御兽": "rampart"},
+    "city_site_by_element": {"金": "rampart", "木": "rampart", "水": "tower", "火": "necropolis", "土": "castle"}
+  },
+
+  "resources": {
+    "_note": "原版只有 4 种稀有资源，五行对应：金→水晶、木→宝石、水→水银、火→硫磺、土→矿石（与灵矿共用）",
+    "element": {"金": "crystal", "木": "gems", "水": "mercury", "火": "sulfur", "土": "ore"},
+    "element_mine": {"金": "crystalCavern", "木": "gemPond", "水": "alchemistLab", "火": "sulfurDune", "土": "orePit"}
+  },
+
+  "creatures": {
+    "_note": "守军兵种：按 mapgen 阵容里战力最大的一组的五虫 × 境界取原版兵种；修士身份（剑修、符修等）用“修士”行，傀儡用“傀儡”行。只数 = round(等效战力 × power_to_ai_value ÷ 该兵种 AI 价值)，至少 1",
+    "power_to_ai_value": 105,
+    "_power_note": "mapgen 等效战力 1 ≈ 一名炼气编队成员；炼气对应原版 1–2 级兵（AI 价值约 80–130），取 105。校核：出生区矿 5 ≈ 4 名狼骑兵；中央化神 316 ≈ 5 头远古巨兽",
+    "by_class": {
+      "毛": ["goblinWolfRider", "hellHound", "mightyGorgon", "manticore", "ancientBehemoth"],
+      "羽": ["harpy", "griffin", "roc", "thunderbird", "phoenix"],
+      "鳞": ["lizardman", "basilisk", "wyvern", "wyvernMonarch", "chaosHydra"],
+      "介": ["serpentFly", "boar", "goldGolem", "diamondGolem", "rustDragon"],
+      "倮": ["gnoll", "ogre", "troll", "cyclop", "giant"],
+      "修士": ["halberdier", "crusader", "zealot", "champion", "archangel"],
+      "傀儡": ["stoneGargoyle", "stoneGargoyle", "goldGolem", "diamondGolem", "diamondGolem"]
+    },
+    "realm_index": {"炼气": 0, "筑基": 1, "金丹": 2, "元婴": 3, "化神": 4},
+    "identity_class": {"剑修": "修士", "符修": "修士", "守园傀儡": "傀儡"},
+    "head_power": {"妖王": 40, "凶兽元婴": 60, "凶兽化神": 320},
+    "_head_power_note": "mapgen 里妖王、凶兽头目本体战力未标定，这里按经验值加到守军战力上"
+  },
+
+  "nests": {
+    "_note": "灵兽巢穴 → 对应兵种的原版生物巢穴（可占领，每周产兵）",
+    "species_dwelling": {
+      "铁脊苍狼": "wolfPen", "狰": "kennels", "火鸦": "harpyLoft", "毕方": "griffinTower",
+      "青鳞蛇": "lizardDen", "化蛇": "basiliskPit", "噬金虫": "serpentFlyHive", "旋龟": "boarGlen",
+      "狌狌": "gnollHut", "山魈": "ogreFort"
+    }
+  },
+
+  "seals": {
+    "_note": "禁制按境界放行做不到，改用守军加强的关隘（garrison）：金丹禁制按 R20–30 金丹讨伐队（约 113）配守军，元婴禁制按 R37–50 元婴讨伐队（约 186）配守军",
+    "seal_jindan": {"class": "修士", "realm": "金丹", "power": 113},
+    "seal_yuanying": {"class": "修士", "realm": "元婴", "power": 186}
+  },
+
+  "boss_lair": {"creature": "azureDragon", "power": 632, "_note": "首领双巢：正中心放一支化神档×2 的蓝龙守军代替首领轮换"},
+
+  "objects": {
+    "_note": "mapgen type → 候选原版物件。builtin_guard=true 表示物件自带守军（宝库、墓穴、龙之乌托邦、关隘），不再另放邻格野怪",
+    "town":                {"candidates": [["town", "@faction"]]},
+    "city_site":           {"candidates": [["town", "@city_faction"]]},
+    "mine_lingshi":        {"candidates": [["mine", "goldMine"]]},
+    "mine_wood":           {"candidates": [["mine", "sawmill"]]},
+    "mine_ore":            {"candidates": [["mine", "orePit"]]},
+    "mine_element":        {"candidates": [["mine", "@element_mine"]]},
+    "rogue_camp":          {"candidates": [["mercenaryCamp", "mercenaryCamp"]]},
+    "beast_nest":          {"candidates": [["creatureGeneratorCommon", "@nest"]]},
+    "observatory":         {"candidates": [["redwoodObservatory", "redwoodObservatory"], ["starAxis", "starAxis"]]},
+    "treasure":            {"candidates": [["treasureChest", "treasureChest"]]},
+    "vault":               {"candidates": [["creatureBank", "@vault_bank"], ["creatureBank", "impCache"], ["creatureBank", "dragonFlyHive"]], "builtin_guard": true},
+    "storage_bag":         {"candidates": [["resource", "gold"]]},
+    "spirit_item":         {"candidates": [["resource", "@element_resource"]]},
+    "adventure":           {"candidates": [["@adventure", "@adventure"]]},
+    "seated_cave":         {"candidates": [["crypt", "crypt"], ["creatureBank", "medusaStore"]], "builtin_guard": true},
+    "enlightenment_stele": {"candidates": [["learningStone", "learningStone"]]},
+    "marrow_pool":         {"candidates": [["gardenOfRevelation", "gardenOfRevelation"], ["fountainOfYouth", "fountainOfYouth"]]},
+    "dao_platform":        {"candidates": [["schoolOfMagic", "schoolOfMagic"], ["shrineOfMagicLevel2", "shrineOfMagicLevel2"]]},
+    "spring":              {"candidates": [["magicWell", "magicWell"]]},
+    "tomb":                {"candidates": [["warriorTomb", "warriorTomb"]]},
+    "wild_field":          {"candidates": [["windmill", "windmill"], ["waterWheel", "waterWheel"]]},
+    "post_station":        {"candidates": [["stables", "stables"]]},
+    "bounty":              {"candidates": [["seerHut", "0"], ["seerHut", "1"], ["seerHut", "2"]]},
+    "seal_jindan":         {"candidates": [["garrisonHorizontal", "normal"], ["garrisonVertical", "normal"]], "builtin_guard": true},
+    "seal_yuanying":       {"candidates": [["garrisonHorizontal", "normal"], ["garrisonVertical", "normal"]], "builtin_guard": true},
+    "secret_realm":        {"candidates": [["dragonUtopia", "dragonUtopia"], ["creatureBank", "cyclopsStockpile"], ["creatureBank", "nagaBank"]], "builtin_guard": true},
+    "boss_lair":           {"candidates": [["monster", "@boss_creature"]], "builtin_guard": true},
+    "portal":              {"candidates": [["monolithTwoWay", "@monolith"]]},
+    "auspicious_beast":    {"candidates": [["faerieRing", "faerieRing"], ["fountainOfFortune", "fountainOfFortune"]]},
+    "wandering":           {"candidates": [["monster", "@guard_creature"]], "builtin_guard": true},
+    "gate_guard":          {"candidates": [["garrisonHorizontal", "normal"], ["garrisonVertical", "normal"]], "builtin_guard": true}
+  },
+
+  "shift": {
+    "_note": "原版物件多为多格、只能从下方或侧面进入。mapgen 的格放不下时，访问格可在这个半径内平移（不平移到道路、障碍格上）；关口、禁制、首领双巢不平移；金丹禁制密室（3×3）里最多平移 1 格，中枢内室最多 2 格（墓穴三格宽，要给洗髓池让出位置）",
+    "default": 3, "in_pocket": 1, "in_hub_room": 2,
+    "by_type": {"gate_guard": 0, "seal_jindan": 0, "seal_yuanying": 0, "boss_lair": 0, "town": 4, "city_site": 4,
+                "mine_lingshi": 3, "mine_wood": 3, "mine_ore": 3, "mine_element": 3},
+    "retry_extra": 3,
+    "_retry_extra_note": "正常半径放不下时，再放宽 retry_extra 格重试一轮（平移半径为 0 的物件不放宽）",
+    "allow_road": ["town", "city_site"],
+    "_allow_road_note": "城镇 5×3 占地大，平移后仍放不下时最后一轮允许压住道路格（不压关口通道和已保留的访问格），连通性由引擎读回检查把关"
+  },
+
+  "in_pocket": {
+    "_note": "金丹禁制密室只有 3×3，多格物件会互相堵住入口：密室里改用单格物件，且不再另放邻格守军（关隘已代表禁制守军）",
+    "candidates": {
+      "vault": [["treasureChest", "treasureChest"], ["corpse", "corpse"]],
+      "dao_platform": [["shrineOfMagicLevel2", "shrineOfMagicLevel2"], ["schoolOfMagic", "schoolOfMagic"]]
+    },
+    "skip_guard": true
+  },
+
+  "vault_banks": {"灵器": ["impCache", "dragonFlyHive", "medusaStore"], "宝器": ["griffinConservatory", "nagaBank", "dwarvenTreasury", "cyclopsStockpile"]},
+
+  "adventures": {
+    "_note": "奇遇按效果选外观相近、可交互的原版物件：阵图类→功法碑（魔法神殿），修为类→悟道古树（知识之树），救人/交易类→窝棚，天外残铁→篝火，劫后遗府→墓穴，上古阵枢→三级功法碑（加化神守军）",
+    "formation_birth": ["shrineOfMagicLevel1", "shrineOfMagicLevel1"],
+    "formation_neutral": ["shrineOfMagicLevel2", "shrineOfMagicLevel2"],
+    "by_id": {
+      "2": ["leanTo", "leanTo"], "3": ["treeOfKnowledge", "treeOfKnowledge"], "4": ["treeOfKnowledge", "treeOfKnowledge"],
+      "11": ["treeOfKnowledge", "treeOfKnowledge"], "12": ["leanTo", "leanTo"], "13": ["campfire", "campfire"],
+      "14": ["crypt", "crypt"], "15": ["shrineOfMagicLevel3", "shrineOfMagicLevel3"], "16": ["leanTo", "leanTo"],
+      "17": ["treeOfKnowledge", "treeOfKnowledge"]
+    },
+    "builtin_guard_ids": [14]
+  },
+
+  "bounties": {
+    "_note": "悬赏 → 隐士草庐：任务与奖励按悬赏类型近似；“讨伐指定野怪”需要引用对象实例，第一版改为英雄等级要求",
+    "交付资源": {"limiter": {"resources": {"@resource": 3}}, "reward": {"resources": {"gold": 2000}}},
+    "带兵到场": {"limiter": {"creatures": [{"type": "core:crusader", "amount": 10}]}, "reward": {"heroExperience": 2500}},
+    "讨伐":     {"limiter": {"heroLevel": 8}, "reward": {"resources": {"gold": 3000}}},
+    "境界":     {"limiter": {"heroLevel": 10}, "reward": {"spells": ["core:dimensionDoor"]}}
+  },
+
+  "order": ["town", "gate_guard", "seal_yuanying", "seal_jindan", "portal", "boss_lair", "city_site",
+            "secret_realm", "vault", "seated_cave", "adventure", "marrow_pool", "dao_platform",
+            "mine_lingshi", "mine_wood", "mine_ore", "mine_element", "rogue_camp", "beast_nest", "observatory",
+            "bounty", "tomb", "spring", "enlightenment_stele", "post_station", "wild_field", "auspicious_beast",
+            "spirit_item", "storage_bag", "treasure", "wandering"]
+}
