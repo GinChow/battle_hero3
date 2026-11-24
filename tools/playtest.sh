@@ -8,7 +8,7 @@
 # 启用模组：vcmi、中文翻译、cultivation-town、cultivation-audio、cultivation-map、cultivation-core；
 # 不启用 cultivation-ui（它的大地图布局里没有新增资源的位置，开着它资源栏看不到息壤）和 cultivation 战斗模组（第 4 周迁移）。
 # 冒险 AI 用 Nullkiller2（已有的预览 HOME 写死成 EmptyAI，AI 什么都不做）。
-# 随机地图默认选 cultivation-core 的“修仙骨架 2-4 人”模板、中号 72×72、3 家（1 人 + 2 电脑），开局界面里可以改。
+# 随机地图默认选 cultivation-core 的“修仙骨架 2-4 人”模板、中号 72×72 单层（levelMapLayers [0]，旧字段 levels 已不起作用）、3 家（1 人 + 2 电脑），开局界面里可以改。
 # 原版数据（Data、Mp3、中文翻译模组）链接到 ~/Library/Application Support/vcmi。
 set -euo pipefail
 
@@ -91,11 +91,11 @@ if [ ! -f "$VCMI_DIR/config/persistentStorage.json" ]; then
 			"lastSettings" : {
 				"width" : 72,
 				"height" : 72,
-				"levels" : 1,
+				"levelMapLayers" : [ 0 ],
 				"humanOrCpuPlayerCount" : 3,
-				"teamCount" : 0,
+				"teamCount" : -1,
 				"compOnlyPlayerCount" : 0,
-				"compOnlyTeamCount" : 0,
+				"compOnlyTeamCount" : -1,
 				"waterContent" : 0,
 				"monsterStrength" : 3,
 				"templateName" : "cultivation-core:修仙骨架 2-4 人",
