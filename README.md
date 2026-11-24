@@ -15,6 +15,33 @@
 - `engine/Mods/` 被 engine 的 `.gitignore` 排除（2026-11-03 的 `d2236d355` 起），修仙各 mod 的图和音频不在任何 git 里，靠 NAS 每天备份。**原版必需的 `Mods/vcmi`、`Mods/roe-demo` 也一起被移出了 git**（用户 2026-11-24 决定保持现状）：新机器克隆后，要从本机或 NAS 把 `engine/Mods/vcmi`（本地改过 `Content/config/translations/chinese.json`、`english.json`）和需要的修仙 mod 拷进 `engine/Mods/`，否则游戏起不来。
 - `build/`、`build-sdl3/` 是本机构建目录，不进 git。
 
+## 骨架试玩（2026-11-24 · Claude）
+
+```sh
+cd /Users/jin/Projects/battle_hero3 && tools/playtest.sh
+```
+
+第一次运行会建 `build/playtest-home`（不进 git），之后直接启动。进游戏后：新游戏 → 单人场景 → 随机地图，模板已预设为 cultivation-core 的“修仙骨架 2-4 人”（中号 72×72、无水、普通怪），在“人类玩家及电脑玩家的总数”里选 3 或 4 就是 2～3 家电脑，点“开始”。改坏了配置用 `tools/playtest.sh --reset` 重建（存档保留）。
+
+- 启用的模组：vcmi、中文翻译、cultivation-town、cultivation-audio、cultivation-map、cultivation-core。**不启用 cultivation-ui**：它把大地图布局整套换掉，没留新增资源的位置，开着它资源栏看不到息壤（原版布局下息壤显示在资源栏最左边）。**不启用 cultivation 战斗模组**（第 4 周迁移）。
+- 冒险 AI 是 Nullkiller2。已有的 `build/sdl3-preview-home` 等预览 HOME 把冒险 AI 写死成了 EmptyAI，在那些环境里电脑什么都不做。
+- 随机地图模板：原版模板不会放息壤田，所以 cultivation-core 带了一个由原版 Small Ring 改的 2～4 人模板（每家出生区木材、矿石、水晶/庚金、息壤田、金矿各一座），兵种、城镇、宝物都是原版。这个版本的随机地图页没有选模板的控件，模板是靠 `persistentStorage.json` 里的“上次设置”预选的；改了尺寸或人数后若模板不兼容，会换成随机模板，看“场景名称”是否仍是“修仙骨架 2-4 人”。
+
+### 用哪套构建：SDL3（`build-sdl3/`）
+
+- SDL2 的 `build/` 在当前 engine 上编译不过：2026-11-16 起的大地图视觉提交在共享的 `client/mapView/MapView.h` 里用了 `MapHighlight`，它只在 `clientsdl3/render/IScreenHandler.h` 里定义（`AdventureMapWidget.cpp`、`AdventureMapInterface.cpp` 报错）。修它要动大地图交互代码，骨架期间不修。
+- Nullkiller2 只在 `build-sdl3` 里打开了（`ENABLE_NULLKILLER2_AI=ON`），大地图着色器也只有 SDL3 有。
+- 已知问题：SDL3 后端没有实现动画 JSON 的 `width/height + margins`（SDL2 在 `clientsdl2/render/RenderHandler.cpp` 里用 `setMargins/setFullSize` 处理，SDL3 的 RenderHandler 没有这段），cultivation 战斗模组的武侠精灵在 SDL3 战斗里会画偏约两格（2026-11-24 实测）。原版兵种是 DEF 图，不受影响；试玩不开 cultivation 战斗模组，所以第 1～3 周不受影响，第 4 周迁移战斗前要先补。
+
+## cultivation-core 模组（2026-11-24 · Claude）
+
+骨架的玩法数据（纯 JSON）放在外层仓库 `mods/cultivation-core/`，进外层 git；`engine/Mods/cultivation-core` 是指向它的相对符号链接（`../../mods/cultivation-core`，engine 的 `.gitignore` 排除整个 `/Mods/`，链接本身不进任何 git，`tools/playtest.sh` 会在缺失时补建）。验证过：`build-sdl3/bin/Mods` 本身就是 CMake `create_link.cmake` 建的指向 `engine/Mods` 的链接，VCMI 的文件加载器用 `follow_directory_symlink` 遍历，服务器、客户端、各实验 HOME 都能加载（日志 `Parsing mod: OK (cultivation-core)`）。没有改 engine 的 `.gitignore`。
+
+- 现在的内容：息壤（第 8 种资源，编号 7）、息壤田（矿，借原版硫磺矿外观 AVMsulf0，cultivation-map 已把它画成息壤田）、息壤堆（借原版硫磺堆外观）；陆地行动力固定 2000；地形费用平地 100、困难 200；“修仙骨架 2-4 人”随机地图模板。
+- 图标都是占位图（`Content/Sprites/cultivation-core/placeholder/`，带“壤”字的赭色方块），美术出正式图标后改路径、删占位图。
+- 子模组 `Mods/lab-fork-upgrade` 是探路实验③的临时内容（把城堡 1 级兵换成凡人，可二选一升级成剑修炼气、体修炼气），只在实验 HOME 里开，第 2 周做宗门阵营后删除。
+- 只有引擎会话改这个模组；美术会话的 cultivation-map、cultivation-town、cultivation-ui 和以后的 cultivation-units 只放图。
+
 ## 运行
 
 ### 网页技能预演与音效编辑（2026-11-04 · Codex）

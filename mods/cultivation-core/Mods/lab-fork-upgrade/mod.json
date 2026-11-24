@@ -1,0 +1,10 @@
+{
+	"name" : "探路③：凡人二选一升级（临时）",
+	"description" : "2026-11-24 探路实验③，临时子模组，只在实验 HOME 里启用，试玩不开。把原版城堡 1 级兵换成“凡人”，可升级为剑修炼气（剑阁）或体修炼气（淬体池）。第 2 周做宗门阵营后删除。",
+	"version" : "0.0.1",
+	"author" : "Claude Code",
+	"modType" : "Mechanics",
+	"keepDisabled" : true,
+	"creatures" : [ "config/creatures.json" ],
+	"factions" : [ "config/castle.json" ]
+}

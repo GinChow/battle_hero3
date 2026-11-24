@@ -1,0 +1,64 @@
+{
+	// 2026-11-24 试玩用随机图模板：由原版 Small Ring 的前 4 个出生区改成 2~4 家的一圈，每家出生区多一座息壤田、一座水晶矿（庚金）。
+	// 原版模板不会放息壤田（矿按模板里写的资源放），所以要单独一个模板；兵种、城镇、宝物都是原版
+	"修仙骨架 2-4 人" :
+	{
+		"minSize" : "s", "maxSize" : "m+u",
+		"players" : "2-4",
+		"zones" :
+		{
+			"1" :
+			{
+				"type" : "playerStart",
+				"size" : 11,
+				"owner" : 1,
+				"monsters" : "normal",
+				"playerTowns" : { "castles" : 1 },
+				"mines" : { "wood" : 1, "ore" : 1, "crystal" : 1, "xirang" : 1, "gold" : 1 },
+				"treasure" :
+				[
+					{ "min" : 10000, "max" : 15000, "density" : 1 },
+					{ "min" : 3000, "max" : 6000, "density" : 6 },
+					{ "min" : 500, "max" : 3000, "density" : 9 }
+				]
+			},
+			"2" :
+			{
+				"type" : "playerStart",
+				"size" : 11,
+				"owner" : 2,
+				"monsters" : "normal",
+				"playerTowns" : { "castles" : 1 },
+				"minesLikeZone" : 1,
+				"treasureLikeZone" : 1
+			},
+			"3" :
+			{
+				"type" : "playerStart",
+				"size" : 11,
+				"owner" : 3,
+				"monsters" : "normal",
+				"playerTowns" : { "castles" : 1 },
+				"minesLikeZone" : 1,
+				"treasureLikeZone" : 1
+			},
+			"4" :
+			{
+				"type" : "playerStart",
+				"size" : 11,
+				"owner" : 4,
+				"monsters" : "normal",
+				"playerTowns" : { "castles" : 1 },
+				"minesLikeZone" : 1,
+				"treasureLikeZone" : 1
+			}
+		},
+		"connections" :
+		[
+			{ "a" : "1", "b" : "2", "guard" : 4500 },
+			{ "a" : "2", "b" : "3", "guard" : 4500 },
+			{ "a" : "3", "b" : "4", "guard" : 4500 },
+			{ "a" : "4", "b" : "1", "guard" : 4500 }
+		]
+	}
+}

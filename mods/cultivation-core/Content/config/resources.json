@@ -1,0 +1,13 @@
+{
+	// 2026-11-24 探路②：五种资源里唯一需要新增的一种（灵石、灵木、灵矿、庚金是原版金币、木材、矿石、水晶的换皮）。
+	// 图标是占位（Sprites/cultivation-core/placeholder/），美术会话出正式图后把路径改过去、删掉占位图
+	"xirang" : {
+		"name" : "息壤",
+		"price" : 500,
+		"images" : {
+			"small" : "cultivation-core/placeholder/xirang-small.png",
+			"medium" : "cultivation-core/placeholder/xirang-medium.png",
+			"large" : "cultivation-core/placeholder/xirang-large.png"
+		}
+	}
+}

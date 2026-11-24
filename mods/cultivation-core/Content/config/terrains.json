@@ -1,0 +1,13 @@
+{
+	// 2026-11-24 探路④：两档地形费用。平地 100（行动力 2000 走 20 格），困难 200（走 10 格）。
+	// 设定里的困难地形是山地、林地、沼泽；原版没有单独的林地、山地，这里按：沼泽（mapgen 的林地、山地也导成沼泽）、崎岖地、雪原 = 困难，其余陆地 = 平地。
+	// 原版：泥地 100、沙地 150、草地 100、雪原 150、沼泽 175、崎岖地 125、地下 100、熔岩 100
+	"core:dirt" :     { "moveCost" : 100 },
+	"core:sand" :     { "moveCost" : 100 },
+	"core:grass" :    { "moveCost" : 100 },
+	"core:lava" :     { "moveCost" : 100 },
+	"core:subterra" : { "moveCost" : 100 },
+	"core:swamp" :    { "moveCost" : 200 },
+	"core:rough" :    { "moveCost" : 200 },
+	"core:snow" :     { "moveCost" : 200 }
+}

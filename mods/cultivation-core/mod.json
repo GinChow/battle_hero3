@@ -1,0 +1,21 @@
+{
+	"name" : "修仙骨架玩法",
+	"description" : "骨架优先计划的玩法数据（纯 JSON）：息壤资源与息壤田、行动力每回合 20 格平地（平地 100、困难 200）、试玩用随机图模板。以后宗门阵营、剑修与体修的兵种和英雄也放在这里。只有引擎会话改这个 mod。2026-11-24，Claude Code。",
+	"version" : "0.1.0",
+	"author" : "Claude Code",
+	"modType" : "Mechanics",
+	"keepDisabled" : true,
+	"depends" : [ "vcmi" ],
+
+	"settings" : {
+		"heroes" : {
+			// 2026-11-24 探路④：陆地行动力和兵速无关，固定 2000（平地每格 100，走 20 格）。原版按最慢兵速取 1300~2000
+			"movementPointsLand" : [ 2000 ]
+		}
+	},
+
+	"resources" : [ "config/resources.json" ],
+	"objects" : [ "config/objects.json" ],
+	"terrains" : [ "config/terrains.json" ],
+	"templates" : [ "config/rmg/skeleton.json" ]
+}

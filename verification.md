@@ -1,5 +1,77 @@
 # 验证记录
 
+## 2026-11-24 · Claude · 骨架第 1 周：止血收尾与五个探路实验
+
+按《骨架优先周计划》第 1 周派活（`/Users/jin/Projects/h3_pm/dispatch/2026-11-23-第1周/引擎.md`）。全部在 `build-sdl3`（SDL3）上做。截图、存档统计在 `results/2026-11-24-lab/`，AI 跑局日志在 `results/2026-11-24-nk2/`、`results/2026-11-24-core-ai/`（`results/` 不进 git，只在本机）。
+
+### 止血
+
+- engine 子模块：5 个改写历史时收起又放回的文件分两次提交，`a0648654f`（步行英雄专用行走音效，`client/HeroMovementController.*`）、`d405c69ba`（真彩色图的影子、旗帜、描边层不再拿到本体，`client/render/CAnimation.cpp`、两个后端的 `ScalableImage.cpp`）。SDL3 整体编译通过；SDL2 整体编译不过（见下），这 5 个文件在 SDL2 下单独编译通过。已推到 GitHub `battle-hero3/engine`（`58d3ed570..d405c69ba`）。
+- 外层：`.gitmodules` 改指 `git@github.com:GinChow/vcmi_cultivation.git` 并 `git submodule sync`；子模块指针 `b544a535a` → `d405c69ba`；提交 verification、mapgen（21 项测试通过）、`audio_assets/menu_result_new`、美术替换总表 xlsx；`.gitignore` 加 `/build-sdl3/`；GOALS、RULES 顶部标注四宗作废。外层**未推送**（用户 2026-11-24 选“先不推”）。
+- 克隆验证：用本地外层仓库 `git clone --recurse-submodules -b bgm-menu-result`，engine 按新地址从 GitHub 拉下来，检出 `d405c69ba`，44 秒；`engine/Mods` 不存在（见 README，原版 `Mods/vcmi` 自 2026-11-03 起不在 git 里，用户决定保持现状）。临时目录已删。外层推送后还要从 GitHub 再克隆一次才算完整验证。
+- 顺带发现：`build/` 在当前 engine 上编译失败，`client/mapView/MapView.h:106` 用了只在 `clientsdl3/render/IScreenHandler.h:157` 定义的 `MapHighlight`（日志里 `AdventureMapWidget.cpp`、`AdventureMapInterface.cpp` 报 `use of undeclared identifier 'MapHighlight'`）。
+
+### 探路实验结论
+
+| 实验 | 结论 | 代价 | 证据 |
+|---|---|---|---|
+| ① Nullkiller2 冒险地图 AI | **能** | 打开 `ENABLE_NULLKILLER2_AI` 后 build-sdl3 全量重编 703 步，2 分 36 秒（10 核）；AI 每回合用时中位 0.06～0.13 秒，最长 0.47 秒；原版随机图 3 家 30 天共 12.2 秒 | `results/2026-11-24-nk2/SUMMARY.md`、`headless/analysis.json`；工具 `tools/ai30/` |
+| ② 新增资源息壤 | **部分能** | cultivation-core 里 3 个 JSON + 占位图；原版模板不放息壤田，要自带随机图模板；**开着 cultivation-ui 资源栏看不到息壤**（它的布局没留位置），试玩先不开 cultivation-ui | 截图 `results/2026-11-24-lab/01`、`02`、`05`；存档统计 `day2-stats.log.report.json`；AI 跑局 `results/2026-11-24-core-ai/xirang-by-day.txt` |
+| ③ 凡人多分支升级 | **能**（有偏差） | 用 VCMI 扩展的第 2 个升级兵营 `dwellingUp2Lvl1`（编号 44），1 级兵营的兵种列表填 [凡人, 剑修炼气, 体修炼气]；偏差：兵营建好后可以直接招升级兵，跳过“凡人→培养” | 截图 `03`、`04`、`09`；`mods/cultivation-core/Mods/lab-fork-upgrade/` |
+| ④ 行动力 20 格 | **能** | 一行 `settings` + 8 条地形补丁，不改 engine 的 `gameConfig.json` | 存档 `lab-d2-a/b/c.log.report.json`：满额 2000（两家不同兵速都是 2000），石板路一步 −50，下路走草地一步 −100；生效的地形费用见 `terrainMoveCost` |
+| ⑤ cultivation 战斗模组上冒险地图 | **部分能** | 和其他 cultivation-* 一起加载无冲突；修仙英雄能选作起始英雄；**英雄肉身不会出现**（肉身只由战斗模拟器的场景 JSON 生成）；境界压制只有间接证据 | 截图 `07`、`08`；`build/cultivation-lab-home` 的日志 |
+
+#### ① Nullkiller2
+
+- 分支会话写了 `tools/ai30/`：`ai30_tool gen` 用引擎自带随机图生成器出图，`run.py` 用 `--testmap ... --headless` 让所有玩家由 AI 控制、跑到第 N+1 天结束，`analyze.py` 从日志统计。
+- 原版模板 `vcmi:Ready or Not`，72×72，种子 20261124，3 家：30 天无崩溃，红、蓝、褐分别下了 13、22、30 条建造指令，三家都建到议会大厅和多级兵营；推算第 30 天持有矿 3、9、10 座；蓝方夺了褐方 1 座城；英雄互打过。旁观模式同图跑到第 53 天（39.7 秒）也没崩。
+- 再在骨架模板（启用 cultivation-core：息壤、2000 行动力、两档地形）上跑 3 家 30 天：10.6 秒，无崩溃，三家各 21～22 条建造指令，回合用时中位 0.07～0.09 秒；三家第 4 天都占了息壤田。
+- 局限：全 AI 对局不做自动存档，占矿、建城数是从日志推算的。日志里 `FIXME: battleGetFightingHero access check` 是上游已有噪音；`Mod not found: 'cultivation'` 在没启用 cultivation 模组时每场战斗都会出现（引擎里有写死查这个模组的代码，没细查，不影响运行）。
+- 注意：已有的 `build/sdl3-preview-home` 等预览 HOME 把冒险 AI 写死成 EmptyAI，用那些 HOME 开局，电脑什么都不做。
+
+#### ② 息壤
+
+- 定义：`mods/cultivation-core/Content/config/resources.json`（name、price 500、三尺寸图标，图标是占位图），加载后是第 8 种资源（编号 7）。矿点 `core:mine.xirangField`（息壤田，每天 1 份，借原版硫磺矿外观 AVMsulf0）；资源堆 `core:resource.xirang`（随机图在每座矿旁会再放 1～3 堆同种资源，没有这个对象生成地图时会找不到）。资源堆子类型编号必须等于资源编号，现在两者都是 7。
+- 资源栏：**原版布局能显示**（`AdventureMapWidget.cpp` 的 `ResourceAdditional` 把第 8 种起的资源排在资源栏左边，试玩环境实测看到“壤 0”）；**cultivation-ui 开着时看不到**，它的 `Content/config/widgets/adventureMap.json` 三种宽度的布局都只有 `adventureResourceDateBar`，没有 `adventureResourceAdditional`（截图 05）。城镇界面、王国总览底部的资源条只显示原版 7 种。
+- 王国总览：第 8 种起的矿在“产业”行的第 2 页（行右侧小滑条），而且矿点要配 `kingdomOverviewImage` 才显示；补了占位图后实测第 2 页显示“息壤田 0”。cultivation-ui 换皮的王国总览里这个滑条位置是写死的，没在换皮界面里确认。
+- 建筑扣费：剑阁（升级兵营）造价写了息壤 3，大殿里显示“灵矿 5、灵石 1000、息壤 3”（截图 01，灵矿 5 是原版造价合并进来的），建成后存档读出息壤 20 → 17。
+- 兵种扣费：剑修炼气单价“息壤 1 + 灵石 60”在招募窗口里显示正确，升级确认框显示“560 灵石 + 14 息壤”（截图 02、09）；**没有实际执行一次扣息壤的招募或升级**。
+- 矿点产出：图形界面里没走到息壤田；改用 AI 跑局核对：三家第 4 天各占一座息壤田，之后息壤逐日 +1（如红方第 15～21 天 7→13），蓝方第 28 天抢走褐方的田后褐方息壤停在 4 不再涨（`xirang-by-day.txt`）。AI 还会把息壤花掉（推测是在市场卖，原版内容里没有别处用息壤）。
+- 外观：息壤田与原版硫磺矿外观相同（cultivation-map 把硫磺矿画成了息壤田），息壤堆借了赤炎晶的外观，只能靠悬停名称区分。已记进 `BACKLOG-美术.md`。
+
+#### ③ 凡人二选一
+
+- 临时子模组 `cultivation-core.lab-fork-upgrade`：新兵种凡人（`upgrades: [swordQiLab, bodyQiLab]`）、剑修炼气、体修炼气，补丁把城堡 1 级兵营列表改成三者；剑阁 = `dwellingUpLvl1`（费用带息壤 3），淬体池 = `dwellingUp2Lvl1`（前置铁匠铺，费用木材 5、矿石 5），大殿第 3 行加淬体池格。
+- 实测：只建剑阁时，凡人详情里只有一个升级按钮（剑修炼气）；淬体池在城镇建筑列表里列为“未解锁”（缺铁匠铺）；两个都建后出现两个升级按钮，选体修那条，确认框是“14 木材 + 560 灵石”，升级后部队变成体修炼气，木材 50→36（截图 03、04）。两个分支能挂不同的建筑前置和不同费用。
+- 偏差：兵营的招募窗口同时列出凡人和已解锁的炼气（截图 09），玩家可以直接招炼气，不必“凡人→培养”。这是 VCMI 兵营的原生行为，骨架先接受，记进偏差列。
+- 名称：cultivation-town 给城堡建筑起的名字会盖掉补丁里的名字（剑阁位显示“金刚院”）。第 2 周用新的宗门阵营就不会冲突。
+
+#### ④ 行动力
+
+- `mod.json` 的 `settings.heroes.movementPointsLand = [2000]`（引擎按最慢兵速取下标，超出取最后一个，所以单元素就是固定值）；地形补丁 `core:dirt/sand/grass/lava/subterra` 100，`core:swamp/rough/snow` 200。原版没有单独的林地、山地，mapgen 把林地、山地导成沼泽，所以困难 = 沼泽、崎岖地、雪原；沙地从 150 改成 100。
+- 实测（存档读数）：第 1 天红、蓝两家英雄满额都是 2000；第 2 天红方 2400（城里建了灵驹厩/原版马厩，+400）；从城门走一步石板路 2400→2350（−50），再下路走一步草地 2350→2250（−100）。
+- 会改动这个数字的机制（骨架先不处理）：
+  1. 道路：两格都有路时按出发格的路算，泥路 75、碎石路 65、石板路 50（石板路上平地能走 40 格）。随机图模板默认铺石板路和泥路。
+  2. 寻路术（`ROUGH_TERRAIN_DISCOUNT`）：困难地形费用减 25/50/75，不低于基础费用 100，所以 200 会变成 175/150/125。
+  3. 原生地形（`NO_TERRAIN_PENALTY`）：全军都是该地形原生兵种时，困难地形只算 100；游牧兵这类兵种对沙地等也一样。
+  4. 后勤术（`MOVEMENT` 加成 +10%/20%/30%）、行动类宝物（靴子等）、马厩（实测 +400）、英雄专长都会加满额行动力。
+  5. 斜走 ×√2（平地 141、困难 282）；剩余点数够直走但不够斜走时允许斜走用光；剩余不够下一步时这一格把点数用光。
+  6. 飞行、水上行走、顺风（海上）、`BASE_TILE_MOVEMENT_COST` 加成；海上行动力 `movementPointsSea` 仍是原版 1500。
+  7. 费用按**出发格**的地形算，不是目标格。
+
+#### ⑤ cultivation 战斗模组上冒险地图
+
+- 加载：`build/cultivation-lab-home` 启用 vcmi、中文翻译、cultivation、cultivation-town、cultivation-audio、cultivation-map、cultivation-ui、cultivation-core，服务器日志各模组 `Loading mod: OK`，无报错。有 72 条 DEBUG 级“跳过翻译覆盖：已被别的模组改过”（全是城堡建筑名），不开 cultivation 模组时也一样，是 cultivation-town 与中文翻译之间的既有情况，不是新冲突。
+- 修仙英雄：cultivation 的四个英雄能在开局高级选项里选（“剑修”在壁垒的英雄列表里），初始部队是炼气弟子（境界 1，`REALM` = 1）。
+- 英雄肉身：**不生效**。炼气弟子只是带境界的普通兵，没有 `HERO_BODY`；肉身只由战斗模拟器按场景 JSON 生成，冒险地图上的英雄没有生成肉身的途径，要等第 4 周迁移时接进英雄或兵种配置。
+- 境界压制：伤害脚本是全局的（`scripts.json` 里给 `core:damageCalculator` 追加 `damage/cultivationGuard`），只要启用 cultivation 模组就挂上。实测一场遭遇战：1 个炼气弟子（18 血）防御，挨了 7 队半兽人首领（共 15 只，远距离）各一轮射击，战斗记录显示每发 1 点，撤退时“进攻方 无伤亡”（截图 08）。按原版公式这 7 轮合计期望约 25 点，大概率会打死它；按境界压制（低境界攻击 ÷1.5）期望约 17 点。只是间接证据，没拿到干净的伤害预估对比（预估要贴身才显示，单兵走不到）。
+- 另见：SDL3 战斗里武侠精灵画偏约两格（截图 07，鼠标放在立绘处状态栏显示“把炼气弟子移动到这里”，说明立绘所在格是空的），原因是 SDL3 没处理动画 JSON 的 `margins`，见 README“用哪套构建”。
+
+### 试玩准备
+
+- `tools/playtest.sh`：建 `build/playtest-home` 并启动 SDL3 客户端，冒险 AI Nullkiller2，预选骨架模板（中号、3 家、无水、普通怪），不开 cultivation-ui 与 cultivation 战斗模组。实测开局，资源栏最左边显示“壤 0”，王国总览第 2 页显示息壤田。
+- 没验证：试玩环境里没有跑满 30 回合；冒险地图大量图形改动开着时的 AI 回合观感、长时间帧率没测。
+
 ## 2026-11-03 · Codex · 首次攻击预加载
 
 参战角色的预热范围扩展至32个有效动画组，包含各方向近战/远程/特殊/施法/群攻，以及受击、防御、死亡、尸体、复活等。复用原有帧与镜像缓存，高清画质和100%动画速度不变。
