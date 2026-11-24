@@ -1,0 +1,21 @@
+{
+  "status": "success",
+  "job_id": "job_98529c2f7aa541ca991f837dc5aa4c3b",
+  "outputs": [
+    {
+      "type": "media",
+      "path": "audio_assets/menu_result_new/lose_combat/修仙战斗失败结算的短器乐乐句_一声低闷的战鼓_埙与古琴缓慢下行_收在空旷的长_8bcf4c6b/01_Defeat_Jingle_Xun_Focus.mp3",
+      "mime_type": "audio/mpeg"
+    },
+    {
+      "type": "media",
+      "path": "audio_assets/menu_result_new/lose_combat/修仙战斗失败结算的短器乐乐句_一声低闷的战鼓_埙与古琴缓慢下行_收在空旷的长_8bcf4c6b/02_Defeat_Jingle_Guqin_Focus.mp3",
+      "mime_type": "audio/mpeg"
+    },
+    {
+      "type": "media",
+      "path": "audio_assets/menu_result_new/lose_combat/修仙战斗失败结算的短器乐乐句_一声低闷的战鼓_埙与古琴缓慢下行_收在空旷的长_8bcf4c6b/03_Defeat_Jingle_Ambient_Desolation.mp3",
+      "mime_type": "audio/mpeg"
+    }
+  ]
+}
