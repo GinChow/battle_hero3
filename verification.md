@@ -479,3 +479,230 @@ OK
 - 实机（`HOME=build/town-preview-home ... vcmiclient --nointro`）：Dirt、Grass、Sand、Snow、Swamp、Rough、Lava、Water、Underground、AITheme0/1/2、CstleTown 在日志里各被发现 2 次（原版加模组覆盖），主菜单从 `Mods/cultivation-audio` 读取。
 
 未验证：没有进入大地图实际触发地形切换、敌方回合和进城，日志里没有这些曲目的播放记录；没有做主观听感验收。启动前的 `pkill -f vcmiclient` 关掉了一个正在运行的客户端，那个客户端用的也是预览 HOME，当时正在播放 `MUSIC/Snow`。无 CI、无提交。
+
+2026-11-17 · Claude：验证 SDL3 后端和自定义着色器（为大地图特效做准备）。
+
+- 构建：另开 `build-sdl3`，原 `build` 不动。用同一个 conan toolchain，加 `-DENABLE_SDL3=ON`，关掉测试、启动器、编辑器和大厅。`cmake --build build-sdl3 --target vcmiclient -j 10` 成功，没有编译错误，只有原来就有的链接搜索路径警告（日志 `.codex/sdl3-build.log`）。SDL 版本 3.4.14（conan）。工作区里未提交的 `clientsdl3/render/RenderHandler.cpp` 修改是第一次编译，通过。
+- 实机：把 `build/town-preview-home` 复制成 `build/sdl3-preview-home`，原预览 HOME 不动。主菜单按 l、s、Return 载入存档「倒转世界(可以结盟) 2026-11-17 1/Autosave-111」。
+  - 默认驱动：SDL3 选的是 `metal`。主菜单、读档、大地图都正常，性能叠加层显示 118–120 FPS。日志 `.codex/sdl3-run-metal.log`。
+  - 设成 `video.driver = "gpu"`（窗口模式 1366×800）：日志出现 `Created renderer gpu`、`GPU rendering enabled, using driver 'gpu'`。大地图的水墨地形、秋林、山、水面和物件显示正常，120 FPS。截图 `.codex/sdl3-shader-probe/out/game-gpu.png`，日志 `.codex/sdl3-run-gpu.log`。
+- 着色器探针：`.codex/sdl3-shader-probe/probe.c` 是独立小程序，不改引擎。gpu 渲染器底层的 GPU 设备是 metal，支持 MSL 着色器。三项检查全部通过：运行时编译 MSL 片元着色器；用 `SDL_SetGPURenderStateFragmentUniforms` 传入时间参数；用 `sampler_bindings` 额外绑定一张噪声贴图。用真实的秋林和水面素材画出了风吹树冠和水中倒影（`out/contact.png`、`out/wind.gif`、`out/reflection.gif`，结果文本 `probe-result.txt`）。按引擎现在的写法 `SDL_CreateRenderer(window, "gpu")` 创建渲染器，同样全部通过（`probe-result-plain.txt`），所以 macOS 上不用改渲染器的创建方式。
+- 结论：大地图特效走 shader 路线可行，前提是用 SDL3 构建，并把渲染驱动设为 `gpu`。默认的 `metal` 渲染器不支持 `SDL_GPURenderState`。
+
+未验证与遗留：
+- 只看了静止画面和空闲帧率，没有回归长时间游玩、战斗、城镇界面、窗口缩放和全屏切换。
+- 大厅界面出现 1 次 `accessing unavailable frame 0:2 in CAnimation!`（界面控件，不在大地图上）。当前 SDL2 客户端日志里没有这条，原因没查。
+- 第一次用 metal 运行时，大地图缩放被写成了 `tileZoom: 15`（缩到最小），原因没确定，当时窗口上有人工操作，可能是触控板捏合。gpu 那次删掉这一项后是默认缩放。
+- `--testsave` 和 `--testmap` 一样会让所有玩家改由 AI 控制，进去后很快自动退出，不能用来预览。
+- 只验证了 macOS（Metal）。其他平台要另外提供 SPIR-V、DXIL 版着色器。
+- 没有改引擎代码，没有提交，没有 CI。
+
+2026-11-17 · Claude：大地图水面着色器（倒影、扰动、深浅、浪花、波光）。
+
+改动（未提交）：
+- 素材：`h3_art_design/map-terrain-2026-11-16/tools/build_terrain.py` 生成 `WATRTL_MASK`（与 WATRTL 逐帧对应的水面遮罩），装进 `engine/Mods/cultivation-map`。先导出到临时目录、与现有模组逐文件比对，确认只多出遮罩文件后才复制进去。
+- `client/mapView/MapRenderer`：新增 `MapRendererWaterMask`、按层渲染的 `renderTileLayer`、水面图块定格开关；原来的 `renderTile` 只把地面部分提成函数，画的内容不变。
+- `client/mapView/MapViewCache`：分层模式（地面、物件、覆盖物三张画布加水面遮罩）。要重画的图块先收集，再按层批量画。
+- `clientsdl3/render/MapLayerCompositor`（新文件）：遮罩逐级缩小到 1/8、1/16，MSL 着色器合成；着色器不可用时逐层混合。`ScreenHandler` 接入合成，缓存画布重建时作废已绑定的渲染状态。
+- 两套后端的 `IScreenHandler`、`Canvas` 加了对应接口（SDL2 是空实现，不分层）。设置 `video.mapEffects`，默认开。
+
+验证：
+- `cmake --build build-sdl3 --target vcmiclient` 与 `cmake --build build --target vcmiclient`（SDL2）都通过，没有编译错误，只有原来就有的链接警告。改动文件 `git diff --check` 通过。
+- 实机（SDL3、gpu 驱动、`build/sdl3-preview-home`）：日志出现 `Map cache uses separate layers for water effects`、`Map water shader ready`。用户在游戏里确认岸边物件出现了倒影，但帧率只有 10 FPS。
+- 用 `sample` 查出瓶颈在 CPU：逐块轮流往四张画布上画，每次切换渲染目标 gpu 渲染器都要新开一个 Metal 渲染通道。改成按层批量画，并把着色器的大范围取样挪到缩小的遮罩上后，同一画面（揭开整张地图、缩小视野、满屏是水）从 10 FPS 回到 98 FPS。截图 `.codex/sdl3-shader-probe/out/water-v3.png`：水面有扰动，水上的漂浮物、沉船清晰没被扭曲，近岸水色更浅。
+
+未验证与遗留：
+- 第一版有一次截图满屏都是迷雾星空，推测是缓存重建后渲染状态还绑着旧纹理；已改为缓存画布重建时作废渲染状态，之后几次运行都没再出现，但没有专门复现。
+- 没有测关掉特效时同一画面的基准帧率；没有回归战斗、城镇、世界视图、拼图地图、传送过渡。
+- 浪花和波光强度没细调；河流和湖（装饰物）没有特效；只有 MSL 着色器（macOS）。
+- 没有单元测试覆盖（地图渲染在客户端，现有 gtest 不覆盖）。无 CI，无提交。
+
+2026-11-17 · Claude：修复水面不动。
+
+原因：上一版在分层模式下让水面图块停在第 0 帧，只靠着色器做动态，但着色器的涟漪噪声约 10 秒才挪过一个波纹，开阔海面看上去是静止的（用户截图反馈）。
+改动：撤掉水面定格（`MapRendererTerrain` 恢复原样），水面图块照旧播放 12 帧动画；着色器涟漪流速提高到约 3 秒一个波纹，波光阈值放宽、亮度略增。
+验证：`build-sdl3` 和 `build`（SDL2）的 vcmiclient 都编译通过。实机（gpu 驱动、揭开整张地图、满屏是水）间隔约 1 秒连拍两帧，开阔海面 58% 的像素有明显变化（任一通道差大于 8），对照的雪山区域只有 3%；性能叠加层 116–119 FPS。截图 `.codex/sdl3-shader-probe/out/water-v4c.png`、`water-v4d.png`。无提交、无 CI。
+
+2026-11-17 · Claude：细调浪花和倒影。
+
+调参方式：新增离线预览 `.codex/sdl3-shader-probe/water_preview.cpp`。它直接从 `MapLayerCompositor.cpp` 截取同一份 MSL 着色器，噪声、遮罩缩小、uniform 都与引擎相同；`build_scene.py` 用模组真实素材拼测试场景（北岸草地加沙滩，岸上有松林、秋林和山，有一棵退后一格；西岸有一棵树；南面开阔水面）。不用每改一次就重开游戏。
+改动（只改着色器，`clientsdl3/render/MapLayerCompositor.cpp`）：
+- 倒影：加强到约 0.75，色调提亮；倒影处先把白浪压平一些，免得倒影淹没在碎白浪里；离岸越远横向晃动越大，并加细密横纹抖动；竖向两点平均，略软；渐隐距离 2.6 个图块。
+- 岸影：北岸下方约 0.45 个图块的水面压暗 16%。
+- 浪花：拍岸白边用 1/8 遮罩定位，宽度随浪一涨一退，用噪声扭曲、断开；涌浪经过时提亮水面贴图原有的白浪，向岸推进、到岸前淡出。中间试过程序画的平行浪线，在直的岸线上像画出来的直线，转角还交成 L 形，已放弃。
+验证：离线预览前后对比 `.codex/sdl3-shader-probe/water-tune-before-after.gif`。近岸带亮度随时间的起伏从 0.6 增到 2.3（浪花在涨退），平均亮度基本不变（浪花提亮和岸影压暗相抵）。`build-sdl3` 编译通过；实机揭开整张地图、满屏是水时 116 FPS，截图 `.codex/sdl3-shader-probe/out/water-v5.png` 里北岸物件有倒影、有岸影和断续白边。
+遗留：浪花强度是主观的，还没让用户确认；倒影只对水面北边紧挨岸的物件有效，离岸一格以上的物件倒影会偏移、被渐隐吃掉。自动揭图的按键有一次落到了大地图上，触发退出确认后游戏关闭（不是崩溃）。无提交、无 CI。
+
+2026-11-17 · Claude：河流和湖的水面特效。
+
+素材（`h3_art_design/map-terrain-2026-11-16/tools`）：
+- `build_terrain.py --water-mask` 现在同时生成 `CLRRVR_MASK`、`MUDRVR_MASK`。不透明度与河流帧的 alpha 逐像素相同（实测最大差 0），颜色只有绿色。冰河、岩浆河不做。
+- 新增 `water_masks.py`：给湖（AVLLK*，13 个）和清水河口（CLRDELT*，4 个）生成 `mask.png`。按水色、亮度挑出成片水面，湖边青绿色的灌木、湖中的石头都排除在外。湖为黄色，河口为绿色。冰湖、泥水河口不做。`export_mod.py` 据此写 `<DEF>_MASK.json`。先导出到临时目录比对，确认只多出遮罩后再同步进模组。
+引擎（未提交）：
+- `MapRendererWaterMask` 加画河流遮罩，帧号、翻转与河流图块相同。
+- `MapRendererObjects` 加“水面装饰物”（有 `<动画名>_MASK` 的物件）：分层时本体画在地面层（`MapObjectSelection::WATER_SURFACES`），遮罩画进水面遮罩，其余物件照旧画在物件层。不分层时与原来完全相同。
+- 着色器靠遮罩颜色区分：蓝 = 海，红减蓝 = 湖，绿减红 = 河。河面只加扰动（略强）、波光、倒影，岸影减半；湖面不加涌浪浪花，白边减到 40%，倒影晃动减半、强度略增。
+验证：
+- 离线预览新场景 `build_scene_river.py`（湖北岸有树，河横穿，北岸有树）。海面场景与改动前逐像素一致（最大差 1）。河北岸的树在河里有倒影。第一版湖面被涌浪逻辑整片刷白（湖水颜色浅），改为湖单独处理后正常。1 秒内湖面 9% 像素有明显变化，河面 75%（主要来自原有的河流帧动画）。对比动图 `.codex/sdl3-shader-probe/river-lake-before-after.gif`。
+- `build-sdl3`、`build`（SDL2）的 vcmiclient 都编译通过，没有错误。
+- 实机（gpu 驱动）：日志无报错，116–118 FPS。雪原上的清水河有波纹，冰河保持原样，河口与海面衔接自然。用户当时在操作窗口、画面在滚动，没能在游戏里做连拍对比，也没在游戏里专门找到湖近看。
+遗留：泥水河口、冰湖、地图上的其他水面装饰物（礁石、海草等）没有特效；只有 MSL 着色器。无提交、无 CI。
+
+2026-11-17 · Claude：修复缩小视野后掉到 10 FPS。
+
+原因（`sample` 抓栈确认）：用户把地图缩到 `tileZoom 15`。图块小于 16 像素时缓存改存缩小后的图块，原条件因此关掉了分层特效，退回 VCMI 原来的写法：每个图块先画到单格临时画布，再缩小拷进缓存。每块图切两次渲染目标，gpu 驱动每切一次新开一个 Metal 渲染通道；缩小后屏幕上图块和会动的物件很多，主线程一半时间在切目标、一半在 `SDL_RenderPresent` 等 GPU，只有 10 FPS。
+改动（`client/mapView/MapViewCache`、`MapRenderer`，未提交）：
+- 所有模式都先收集要重画的图块再批量画。缓存存缩小图块时，经一张 16×16 格的图集中转：先把一批图块按原尺寸画进图集，再一起缩小拷进缓存，每批只切两次目标。软件表面的缩放拷贝只能整张拷，所以那时图集只有一格。
+- `MapTileLayer::ALL` 表示不分层整块画；去掉了单格的 `intermediate` 画布和 `getTile`。
+- 分层条件放宽为“缓存正好是 槽位数 × 图块尺寸”（GPU 缓存都满足），缩小视野时水面特效也保留。
+验证：`build-sdl3`、`build`（SDL2）都编译通过，没有错误。实机揭开整张地图：`tileZoom 15` 从 10 FPS 升到 116 FPS，间隔 1 秒连拍，海面 54% 像素有明显变化（对照山地 1%）；`tileZoom 8`（屏幕上约 140×90 个图块）114 FPS。截图 `.codex/sdl3-shader-probe/out/zoom15-a.png`、`zoom8.png`。
+遗留：最小缩放 4 和缩放过程中的帧率没有测（每次缩放都会重建缓存、整屏重画一次）。预览目录的 `tileZoom` 留在 8。无提交、无 CI。
+
+2026-11-17 · Claude：海面改为湛蓝、通透，分出浅滩、近海、深海。
+
+用户反馈：海面偏灰、不够通透，近海和深海看不出区别。原因：海水颜色基本来自水墨图块（青灰底、密集碎白浪）；着色器的“深浅”只看离岸一个图块以内。
+改动（未提交）：
+- 离岸距离图：`MapViewCache::sendDepthField` 对当前地图层做一次倒角距离变换（陆地 0，水面取到最近陆地的距离，地图外不算陆地），编码 0~8 个图块，经新接口 `IScreenHandler::setMapDepthField`（SDL2 为空实现）交给 `MapLayerCompositor`，存成每图块一像素的纹理，用夹边采样器按地图坐标取样。与屏幕边缘、缩放、缓存无关。
+- 着色器（只改海面，湖、河不变）：离岸距离加低频噪声扭动后映射到深浅，按深浅在浅滩青绿、近海湛蓝、深海深蓝之间上色；原图块的笔触以亮度起伏保留，白浪淡到原来的约 40%；深海大片明暗缓慢起伏；浅滩隐约透沙、紧贴岸线一窄条沙色；浅水加流动焦散亮纹。倒影处压平白浪改用当地水色；涌浪浪花按图块本身亮度判断，不受重新上色影响。
+- 中间试过用 1/32 遮罩取样估深度：缓存只覆盖屏幕，屏幕边缘外被当成陆地，屏幕边缘出现一圈假浅滩，已改用距离图。
+- 离线预览 `water_preview.cpp` 同步支持距离图；`build_scene.py` 可指定场景大小；新增 `depth_field.py`（与引擎相同的距离变换）。
+验证：`build-sdl3`、`build`（SDL2）都编译通过，改动文件 `git diff --check` 通过。离线预览 20×14 图块的大海前后对比见 `.codex/sdl3-shader-probe/compare-sea.png`。实机揭开整张地图：默认缩放海岸处 120 FPS，最小缩放（tileZoom 4）孤岛周围一圈青绿浅滩、外海深蓝，116 FPS；缩放过程中瞬时 50 FPS（每档缩放会重建缓存）。截图 `.codex/sdl3-shader-probe/out/sea-b.png`、`sea-c.png`。
+遗留：配色是主观的，待用户确认；地下层的水面同样处理但没看过。自动输入作弊码时有几个字母落到了大地图上，英雄的预定路线变了（没有存档）。无提交、无 CI。
+
+2026-11-17 · Claude：缩到最小（tileZoom 4）时掉帧（用户截图 31 FPS）。
+
+`sample` 结果：主线程几乎全在重画地图缓存。第一次抓栈：一半时间在把图块逐块缩小拷回缓存（每块都要重设纹理状态，SDL 的对象校验和单独提交很贵），另一半在画图块，且一棵树换帧时四层全重画。
+改动（未提交）：
+- `Canvas::drawScaledBatch`（SDL3 用一次 `SDL_RenderGeometry` 拷完一整批，SDL2 逐块拷）：图集拷回缓存改为整批一次。
+- `MapViewCache`：按校验值分项判断哪些层要重画。只有物件变了，只重画物件层（图块上有湖时也重画地面层）；只有路径、覆盖图标、迷雾变了，只重画覆盖层；地形、河流动画换帧只重画地面层；其他地面变化（如迷雾揭开）重画地面层和水面遮罩。中间一版漏了水面遮罩，揭图后海面变回灰色，已修好。
+- 第二次抓栈（批量拷贝已生效）：剩下的几乎都是画物件，整张地图上几千棵树、植物、旗子每 180 毫秒换一帧。`MapRendererAdventureContext::objectAnimationPaused`：图块小于 16 像素时物件动画停在第 0 帧（VCMI 世界视图本来就不播动画，`MapRendererBaseContext::objectImageIndex` 返回 0）。走路的英雄、地形和水面动画不受影响。
+验证：`build-sdl3`、`build`（SDL2）都编译通过，`git diff --check` 通过。中间版本（只有批量拷贝和分层）揭开整张地图、tileZoom 4 为 15 FPS（比用户截图的视野陆地更多）。最终版本只测到：揭图前 118 FPS；揭图后用户接手窗口来回缩放，我看到的几个画面为 113–118 FPS，海面颜色正常。最终版本在 tileZoom 4、整张地图揭开时的帧率还没测到。
+遗留：缩放切换那一下仍会整屏重画；无提交、无 CI。
+
+2026-11-17 · Claude：修复屏幕上边缘水面出现莫名倒影。
+
+原因：地图缓存按图块环形存放，只装着可见窗口那一片，窗口最上一行的上方紧挨着的是窗口最下一行。着色器往旁边取样时直接环绕，在屏幕顶部两三行水面向上找岸线，就越过窗口上边找到了屏幕底部的陆地，把屏幕底部的城堡、山倒映到了顶部；往下滑时底部内容不断变化，假倒影也跟着变。开阔度、扰动这些取样在屏幕四边也有同样的问题，只是幅度小。
+改动（只改 `clientsdl3/render/MapLayerCompositor.cpp` 的着色器，未提交）：所有往旁边的取样先换算成“窗口内位置”（`windowPosition`），越界的夹在窗口边上再换回缓存坐标（`windowToUV`），不再环绕。向上找岸线碰到窗口上边就停；镜像位置在窗口上边附近渐隐，出界不画。倒影的横纹相位改按地图坐标算，滚动时不跳。
+验证：离线预览加了“窗口起点槽位”参数来模拟滚动后的环形错开（`water_preview ... 0 4`）。旧取样在窗口顶部的水面上画出了窗口底部的山和树，新取样没有（`.codex/sdl3-shader-probe/compare-edge.png`），顶部两行水面 28% 的像素不同，其余区域 0.24%。窗口不错开时与改动前比较，差异 97.5% 在测试场景的下边和右边（原来环绕到对边，现在夹边），内部基本不变。`build-sdl3` 编译通过；同一份着色器在离线预览中由 Metal 编译运行成功。
+未验证：游戏里没能复现滚动场景，用户锁屏，键盘输入被系统拒绝。游戏停在主菜单，运行的是新版本。
+限制：岸线刚好在屏幕上方外面时，屏幕顶部一两行水面暂时没有倒影，岸线滑进屏幕才出现；要彻底解决，需要缓存在上方多存几行。无提交、无 CI。
+
+2026-11-17 · Claude：大地图树木风场摇摆。
+
+用户嫌树木晃动生硬（原来是 4 帧程序晃动，树梢只动 1 个原版像素，180 毫秒跳一帧）。改为着色器风场，只在 SDL3 + gpu 驱动、`video.mapEffects` 打开时生效，其余情况保持原来的逐帧晃动。
+改动（未提交）：
+- 素材：地形模组新增 214 个 `<DEF>_WIND` 风场参数图（`h3_art_design/map-terrain-2026-11-16/tools/wind_masks.py` 生成，R 弯曲权重、G 叶片抖动、B 恒 1、A 本体 alpha），已导出到 `engine/Mods/cultivation-map`。
+- `MapRenderer`：新层 `SWAY_OBJECTS`（摇摆物件本体，定格第 0 帧）、`WIND_MASK`（风场遮罩）；`MapObjectSelection::SWAYING`；摇摆物件的阴影仍画在静止物件层；摇摆物件不再参与动画校验值（所在图块不再每 180 毫秒重画）；物件属于哪类特效物件按帧缓存（`getEffectKind`），免得每层每图块按动画名查表。
+- 风场遮罩按与物件层相同的前后顺序画：摇摆物件画参数图（RGB 叠加、A 乘 1−alpha），其余物件画剪影（RGB 不动、A 叠加）。新接口 `Canvas::drawWindMask` + `WindMaskBlend`；SDL3 由 `GpuResources::setImageBlendOverride` 让 `SDLImageShared` 换成自定义混合模式（`SDL_ComposeCustomBlendMode`，先用探针确认 gpu 渲染器逐像素结果正确）；SDL2 按普通方式画（该后端不分层）。
+- `MapViewCache`、`MapLayerSet`、`ScreenHandler`、`MapLayerCompositor`：多两张画布并绑定到着色器（texture 9、10，取样器 11 个）。着色器：沿风向推进的阵风噪声 + 按位置错开相位的摆动 + 叶片细颤与闪亮；逐像素倒推被吹到这里的树木像素（两处起点各迭代两步），按遮罩 A 与静止物件排前后；倒影也随风摆。无着色器时摇摆层叠在静止物件之上。
+验证：`build-sdl3`、`build`（SDL2）编译通过，`git diff --check` 通过。离线预览（`.codex/sdl3-shader-probe/build_scene_wind.py` + `water_preview`）：块匹配测得秋林、松林树梢来回约 6～7 个屏幕像素（3× 图块），树根、石头、山不动，没有空洞。实机（预览存档）：秋林树冠在摆，城堡、凉亭、英雄、木材堆的像素逐帧不变，英雄与树林交界处没有扭动；默认缩放约 108～120 FPS，最小缩放（迷雾未揭）116～120 FPS，缩放切换瞬时 67 FPS（重建缓存）。日志里唯一的错误 `accessing unavailable frame 0:2` 出现在读档大厅、地图加载之前。
+未验证：SDL3 版里自动输入的按键（后台、前台都试过）打不进聊天框，作弊码没能揭开地图，整图帧率和雪松、松林、棕榈、沼泽林的实机效果没看到。无提交、无 CI。
+用户确认（2026-11-17）：风场的摆幅和节奏合适。
+
+2026-11-17 · Claude：大地图植被粒子（落叶、飞花、萤火、惊鸟），按地形类型放。
+
+改动（未提交）：
+- 素材：`_WIND.json` 新增 `vegetation` 字段（落叶、飞花、栖鸟），由地形项目 `tools/wind_masks.py` 生成，已导出到 `engine/Mods/cultivation-map`。
+- `MapRenderer`：`MapVegetation`、`vegetationAt`（读 `_WIND.json` 的 `vegetation`，按动画名缓存）。
+- `MapViewCache`：`sendVegetationField`（换地图层时算每图块的植被场：落叶、飞花、萤火、能飘到的范围，地形系数表 `terrainParticles`），`updateBirds`（英雄走近有鸟栖的树林七成机会惊起鸟群；没人惊动时 18~40 秒自己飞起一群；25 秒、3 格内不重复）。`MapViewController::onHeroMoved` 在看得见的移动后调用 `noteHeroStep`（加锁排队，渲染线程处理）。
+- `IScreenHandler`：`setMapVegetationField`、`startMapBirdFlock`（SDL2 空实现）。
+- `MapLayerCompositor`：离岸距离图与植被场合并成 `TileField`；鸟群状态（最多 4 群）；uniform 增加 `particles`、`flocks[4]`、`flockHeadings[4]`；着色器新增 `driftingBits`（落叶、飞花）、`fireflyGlow`、`birdFlocks`，画在物件之上、覆盖层之下；屏幕上图块小于约 16 像素时淡出。
+验证：`build-sdl3`、`build`（SDL2）编译通过，`git diff --check` 通过。离线预览（`build_scene_wind.py` 新增 `vegetation.png`、`flocks.txt`）逐帧与无粒子版本相减，看到落叶轨迹、两群飞鸟和萤火虫，初版问题（萤火虫过多、飞鸟太细、落叶太少）已调。实机：用户自己输入作弊码揭开了地图，正常缩放 118 FPS；三帧相减看到秋林飘出的橙色叶片、沼泽上的萤火、飞过泥地的鸟群，静止物件不受影响。
+未验证：最小缩放（粒子淡出）帧率；专门让英雄走近树林惊鸟（看到的鸟群也可能是自己飞起的）。日志唯一报错仍是读档大厅的 `frame 0:2`。无提交、无 CI。
+用户确认（2026-11-17）：植被粒子的密度、大小合适。
+
+2026-11-17 · Claude：植被粒子掉帧、滚屏掉帧。
+
+1. 用户反馈加了植被粒子后满屏树林时 68 FPS。原因：落叶、飞花、萤火在全屏合成着色器里逐像素找附近的粒子（每像素约 12 个格子 × 2 片 + 9 格萤火）。改为新文件 `clientsdl3/render/MapParticles.{h,cpp}`：CPU 每帧按同样的哈希规律算出可见窗口里的粒子，画成一批小四边形（粒子片元着色器画叶片、花瓣、光点、飞鸟、鸟影；落叶出发点和取色仍在片元着色器里查风场遮罩、摇摆层）。合成器全屏着色器去掉粒子和覆盖层取样（纹理依次前移，取样器 14→12，uniform 去掉 particles/flocks/flockHeadings 共 36 个 float），合成后先画粒子、再按预乘 alpha 叠覆盖层。与并行会话「大地图地形视觉效果优化」约定先后改合成器，保留了它的光影段。
+   验证：`build-sdl3` 编译通过；探针确认 gpu 渲染器的 SDL_RenderGeometry 能挂自定义片元着色器、顶点颜色为浮点精度；粒子着色器编译并画出五种粒子；离线基准（3456×2234、满屏树林最坏情况）合成着色器每帧 44.2 ms → 12.7 ms；实机采样中粒子占主线程 0.2%。
+2. 用户反馈移动视野时掉到 20~40 FPS。采样：主线程 60% 等 GPU，滚屏重画图块时大量 `Canvas::drawViaScratchSurface` → `SDL_UpdateTexture`（每次新建传输缓冲、刷新命令队列、开新渲染通道）。临时诊断查出全是并行会话新加的接触阴影里 124 张全透明的 contact.png：加载时裁掉透明边后没有表面，GPU 路径失败，退回路径同样画不出东西却每次上传纹理。引擎保险：`SDLImageShared::scaledDrawTexture` 在没有表面时直接返回 true（小地图英雄图标同理受益）；素材侧由并行会话改为不导出空的接触阴影。
+   验证：旧素材下滚屏采样 drawViaScratchSurface 204 → 0，SDL_UpdateTexture 130 → 5，等 GPU 60% → 35%；静止 92~99 FPS（另一实例同时运行，数据不完全干净）。临时诊断代码已删除，`git diff --check` 通过。
+未验证：滚屏时的稳定帧率（视野由用户操作，未能在固定路线上测）；SDL2 构建本轮未重编（本轮改动只在 clientsdl3）。无提交、无 CI。
+用户确认（2026-11-17）：滚动地图不卡了。
+提交（2026-11-17）：引擎改动已由并行会话按用户要求提交到 battle-hero3/engine 分支 89897f9e9（大地图着色器特效，含风场、植被粒子 MapParticles、SDLImage 空表面保险），未推送。
+
+2026-11-19 · Claude：修仙宗门争霸 4 人局大地图随机生成器第一版（`mapgen/`）。
+
+依据《大地图野外与奇遇 v0.1》第三—十二节、《野外妖兽与首领 v0.1》第二—四、六—九节、《英雄属性与法器 v0.1》4.1 / 4.2 / 4.4、《城镇经营与资源体系 v0.3》第二、三节、《大地图行动与远征规则 v0.1》第一节。Python 3 标准库，暂不接入 VCMI，不导出 .vmap。
+改动（未提交）：新增 `mapgen/`（`config/xiuxian_4p.json` 模板与全部数量/档位/概率，`grid.py`、`layout.py`、`content.py`、`checks.py`、`render.py`、`generator.py`、`__main__.py`）和 `tests/test_mapgen.py`。流程：72×72、9 区（B0–B3 四角、Z0–Z3 夹在相邻两家之间、C 居中）→ 带两层平滑噪声的加权 Voronoi 分区（只算左上象限，绕中心旋转 90° 复制）→ 区域边界山崖，12 个关口（Bi–Zi、Bi–Z(i-1)、Zi–C）→ 主城/空城址 → 主路 → 地形（林地/山地费用 2，乱石不可通行，主路两侧 1 格不放障碍）→ 金丹禁制密室、中央 4 个石室（0/2 号元婴禁制密室，1/3 号首领巢）→ 4 对传送阵 → 物件（在基本域 F = B0 + Z0 + 中央左上四分之一生成后旋转复制）→ 守军/奖励/波次 → 12 项检查，失败换子种子重试。
+验证：`python3 -m mapgen --seed 42 / 7 / 2026` 均通过 12 项检查（seed 7 第 2 次尝试通过）：全图 470 个物件，宝物点 120、守护宝库 40、储物袋 60、五行灵物 28、仙洞/遗迹 40（阵图 20：出生 4 + 中立 14 + 中央特殊 2）、秘境 8、首领巢 2 等 30 项预算全部吻合；地形与分区逐格 90° 对称；四家主城到相邻两个中立区和中央区路程一致（seed 42：13 / 12 / 18）；29 类物件到四家路程多重集合完全相同，中央 2 个一组的物件差 ≤ 2 点；中立区每区一次性 53 处按 32 / 11 / 10 分三波，阵图全在第一波。另抽 seed 1—40 全部生成成功（平均每个 seed 重试约 1.7 次，最多 10 次）。`python3 -m unittest tests.test_mapgen` 12 项通过；`python3 -m unittest discover -s tests` 共 109 项通过。预览页在无头 Chrome 中截图检查，并对全部物件跑悬停详情函数，无脚本错误。
+限制：2 个一组的中央物件（元婴禁制、首领巢、洗髓池、#14、#15）和全图 6 份的流派类物件（散修聚落、问道台、流派古冢、驿站）在 90° 旋转下无法逐格对称，前者按路程差 ≤ 2 点放置，后者按 Z0/Z2 各 2、Z1/Z3 各 1、多出的一份放在到两侧主城路程相等的格上；#18 祸水东引全图只有 1 处，第一版未放；妖王、凶兽本体战力未标定，守军战力只计护卫。无提交、无 CI。
+
+2026-11-19 · Claude：大地图生成器第二轮——改为奇数边长（默认 97×97）、正中心建中枢、补模拟接口文档。
+
+改动（未提交，只动 `mapgen/`、`tests/test_mapgen.py`）：
+- 尺寸：地图边长改为奇数，正中心格是唯一的旋转不变格。新增 `--size`（不小于 61 的奇数，默认 97）。分区种子改为相对中心的比例坐标，噪声和面积上限按边长 / 72 缩放。物件数量不变。
+- 中央中枢（13×13）：四条对角走廊各指向一家出生区，在正中心汇合。正中心格放首领双巢，凶墟 + 大荒合成 1 个物件。四个三角内室各由一个元婴禁制把守，禁制格紧挨走廊内端。北、南内室各放 #15，东、西内室各放 #14 和洗髓池。元婴禁制由文档的 2 处改为 4 处，禁制后的内容数量不变。原来的中央石室和路程搜索取消。
+- 地形：离道路超过 7 格的地方补支路；乱石改成沿噪声等值线的山脊形。
+- 接口：`generate(seed, size=None, lineages=None, …)`（流派改为关键字参数）、`generate_batch()`，命令行 `--seeds 1-300`、`--no-preview`。新增 `mapgen/SCHEMA.md`（format 升到 `xiuxian-mapgen/2`，首领巢改为 `lairs[]` + `lair_count`，新增 `center`、`hub`、`zone_info` 密度字段、`params.size` 和 `params.config_sha1`）。
+验证：
+- 97 尺寸 seed 42 / 7 / 2026、73 尺寸 seed 42 均第 1 次尝试通过，12 项检查全部通过。
+- 首领双巢到四家路程完全相同（seed 42：53），4 个元婴禁制四家都是 53 / 53 / 55 / 55，#14、#15、洗髓池四家都是 56 / 58，差 0。
+- 每个中立区可通行格（97）：seed 42 为 782、seed 7 为 798、seed 2026 为 737，82 个物件，每个物件 9.0–9.7 格。73 尺寸 seed 42 为 415 格、5.1 格。
+- seed 1–40：97 尺寸全部成功，平均 1.70 次尝试（最多 5 次），平均 1.00 秒 / 张，中立区每物件 8.4–12.4 格（均值 10.2），中枢成对物件 38 张差 0、2 张差 1；73 尺寸全部成功，平均 1.65 次，0.55 秒 / 张。
+- 乱石（97，seed 1–12 对照旧规则）：离道路超过 6 格的乱石占比由 52.7% 降到 3.4%，中立区最大乱石块均值由 97 格降到 61 格。
+- `python3 -m unittest tests.test_mapgen` 14 项通过；`python3 -m unittest discover -s tests` 共 111 项通过。预览页在无头 Chrome 中检查，全部物件的悬停详情无脚本错误。
+限制：中枢成对物件在个别布局下差 1 点（某家到相邻走廊几乎和到自家走廊一样近），差超过 1 点的布局会被重试掉；仍有个别 seed 的中立区出现约 150 格的乱石块；6 份一组的流派类物件维持 Z0/Z2 各 2、Z1/Z3 各 1。无提交、无 CI。
+
+2026-11-20 · Claude：大地图生成器第三轮——第三波放近出生区、中央一次性物件补守军、中央第二波改 R37。
+
+改动（未提交，只动 `mapgen/`、`tests/test_mapgen.py`）：
+- 第三波位置：每个中立区先从一次性物件里抽出 10 处定为第三波，优先放在「到两侧主城中较近一家的路程」位于本区可放格前 25% 分位的格上（配置 `waves.wave3_near_birth`）。放不下就换子种子重试，不放到范围外。阵图和金丹禁制密室里的物件不进第三波。第一、二波规则不变，每区仍按 32 / 11 / 10 分波，位置仍旋转复制。
+- 中央守军：中央区 8 个储物袋原来没有守军，现在加元婴档（约 59）。其余中央一次性物件原本就是元婴档或化神档，不变。
+- 中央第二波 `wave_round` 由 36 改为 37（配置 `waves.center_rounds`）；中立区第二波仍是 36、第三波仍是 50。
+- 检查新增第 13 项「中央一次性物件守军不低于元婴档」。「波次规则」逐个核对第三波是否在范围内；路程公平检查同时按中立区各波整体比较。
+- map.json 新增 `summary.neutral_wave_distances`、`summary.wave3_near_limit`。SCHEMA.md 加了第 8 节，format 仍是 `xiuxian-mapgen/2`。
+验证：
+- 97 尺寸 seed 42 / 7 / 2026 都第 1 次尝试通过，13 项检查全部通过；73 尺寸 seed 42 也通过。
+- seed 1–40（97）全部成功，平均 1.70 次尝试（最多 5 次），约 1.0 秒 / 张。
+- 第三波到两侧较近主城的平均路程：29.8 → 22.8；到本区空城址的平均路程：13.2 → 14.3。第一、二波基本不变（30.1 / 29.9 → 30.7 / 30.9）。seed 42 / 7 / 2026 的第三波分别为 21.5 / 23.2 / 22.1。
+- `python3 -m unittest discover -s tests` 共 112 项通过（新增 1 项：第三波位置、中央守军、各波开放回合）。
+限制：第三波「近」的口径是到两侧主城中较近一家的路程，不区分具体靠哪个关口；空城址只是区中心的近似。无提交、无 CI。
+
+2026-11-20 · Claude：大地图生成器第四轮——第三波改为最后放置，把近处格位留给第一波。
+
+起因：v02-r2 模拟发现第三波放近后挤占了第一波的近处格位。第一波到最近主城的平均路程由 29.84 升到 30.43，一弱 AI 第一波 R20 拿取率只比阈值高 1.0pp。
+改动（未提交，只动 `mapgen/`、`tests/test_mapgen.py`）：
+- 放置顺序：仍先抽出 10 处第三波，但其余物件（第一、二波和非一次性物件）先按第二轮的顺序和规则放，第三波最后只从剩下的格里挑（`waves.wave3_near_birth.order = "last"`；`"first"` 为第三轮做法，仅作对照）。
+- 近处口径：上限按本区地形固定计算，取本区全部可放格（不看是否已占用）「到两侧主城中较近一家的路程」的 0.25 分位。剩下的近处格不够时按 0.05 一步放宽，最多到 0.35；仍不够就换子种子重试，不会去占第一波的格位。
+- 每区 32 / 11 / 10、阵图只在第一波、旋转复制、四家公平检查都不变。
+- map.json 的 `summary.neutral_wave_distances` 各波新增 `share_within_20`、`share_within_25`；新增 `summary.wave3_near_quantile`。format 仍是 `xiuxian-mapgen/2`，SCHEMA.md 加了第 9 节。
+验证（97 尺寸，seed 1–200，三种做法各跑一遍；第二轮做法由关掉 `wave3_near_birth` 得到，中立区放置顺序与第二轮相同，数值与模拟报告的第二轮基本一致）：
+
+| 指标 | 第二轮 | 第三轮 | 第四轮 |
+|---|---|---|---|
+| 第一波到最近主城平均路程 | 29.78 | 30.45 | 29.77 |
+| 第一波 ≤ 25 点占比 | 26.7% | 21.5% | 26.6% |
+| 第一波 ≤ 20 点占比 | 7.3% | 5.2% | 7.6% |
+| 第三波到最近主城平均路程 | 29.46 | 22.45 | 22.35 |
+
+- 第四轮 200 张全部成功，平均 1.60 次尝试，最多 7 次，被拒原因与第二、三轮相同，没有一次因第三波放不下。分位从未放宽，都是 0.25。
+- seed 42 / 7 / 2026 都第 1 次尝试通过，13 项检查全部通过；73 尺寸 seed 42 也通过。
+- `python3 -m unittest discover -s tests` 共 112 项通过。
+限制：第二轮一列是用配置开关复现的，不是第二轮的原始代码（mapgen/ 从未提交，没有旧快照）；与模拟报告的第二轮数值（29.84 / 26.6% / 7.3%）相差不超过 0.1 点 / 0.1pp。无提交、无 CI。
+
+2026-11-21 · Claude：mapgen 地图导出为 VCMI `.vmap`，并在游戏引擎里读回验证。
+
+改动（未提交，只动 `mapgen/`、新测试文件 `tests/test_mapgen_vmap.py`，另装了一张地图 `~/Library/Application Support/vcmi/Maps/XiuxianMapgen-seed20261120.vmap`；没改引擎和模组）：
+- `mapgen/export_vmap.py`：`python3 -m mapgen.export_vmap --seed N [--size] [--lineages] [--factions] [--map-json] [--out] [--install]`，默认输出 `results/mapgen/seed-N/xiuxian-seedN.vmap`。
+- `mapgen/vcmi/vmap_tool.cpp` + `mapgen/vcmi_tool.py`：一个小的 C++ 工具，按 `build-sdl3/build.ninja` 里 battle_sim 的编译、链接参数链接 libvcmi，编译产物放在 `results/mapgen/.vmap_tool/`。
+  - 建图：用引擎的地图编辑操作画地形（视图、过渡边）和道路，用物件自己的模板放物件，最后用 `CMapService` 保存。
+  - 障碍物：沿用引擎挑选障碍模板的规则，但要求每个阻挡格都落在待填的不可通行格里（编辑器自带的填充会溢出压到道路）。
+  - 放置检查：物件放不下时访问格在小范围内平移；每放一件都用广度优先搜索确认，已放物件的访问邻格仍和第一座城相连。
+  - 读回：`check` 模式用引擎读回地图，从每家主城出发（无视守军）统计能走到的物件。
+- `mapgen/config/vmap_mapping.json`：物件映射、五虫 × 境界兵种表、战力换算（等效战力 × 105 ÷ 原版兵种 AI 价值）、禁制守军、悬赏任务、平移半径。
+验证：
+- seed 20261120（97×97）：
+  - mapgen 物件 471 件全部放下，其中 67 件访问格平移，最多 3 格；邻格守军 183/183。
+  - 不可通行格 2,460 格全部被 805 个障碍物盖住。
+  - 引擎读回：97×97、单层，日志无问题；四家都有主城和开局英雄，可达物件都是 654/654。
+- 安装后用 `build-sdl3` 客户端 `--headless --testmap Maps/XiuxianMapgen-seed20261120` 实际开局，日志依次出现 `Map loaded!`、`Gamestate initialized!`、`will handle 5 player: -1 0 1 2 3`。
+  - 唯一的错误是 `Cannot answer question -1!` 刷屏：预览 HOME 把冒险 AI 设成了 EmptyAI，它不会回答物件对话。用原版地图 `mod.h3m` 做同样测试也一样刷屏，与本图无关。
+  - `build-sdl3` 没有编译 Nullkiller2，换默认 AI 会直接终止，所以只能用 EmptyAI。
+- seed 1–30（97）全部通过：物件全放下，四家可达全部物件，日志无问题。邻格守军 5,293/5,294，访问格最多平移 4 格，约 3.3 秒一张。73×73 抽查 seed 42 也通过。
+- `python3 -m unittest discover -s tests` 共 118 项通过（新增 6 项）。
+未验证：
+- 大地图截图没取到：屏幕锁着（CGSSessionScreenIsLocked = true），系统截图只有黑屏；本会话没有开启桌面输入，也无法在游戏里按 Shift+F3 导出整图。
+- 水墨美术、城镇、物件和道路的实际显示效果还没有人工看过。
+- 没有实际游玩，也没有 AI 对局。
+- 无提交、无 CI。
