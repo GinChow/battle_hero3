@@ -67,6 +67,13 @@
 - 境界压制：伤害脚本是全局的（`scripts.json` 里给 `core:damageCalculator` 追加 `damage/cultivationGuard`），只要启用 cultivation 模组就挂上。实测一场遭遇战：1 个炼气弟子（18 血）防御，挨了 7 队半兽人首领（共 15 只，远距离）各一轮射击，战斗记录显示每发 1 点，撤退时“进攻方 无伤亡”（截图 08）。按原版公式这 7 轮合计期望约 25 点，大概率会打死它；按境界压制（低境界攻击 ÷1.5）期望约 17 点。只是间接证据，没拿到干净的伤害预估对比（预估要贴身才显示，单兵走不到）。
 - 另见：SDL3 战斗里武侠精灵画偏约两格（截图 07，鼠标放在立绘处状态栏显示“把炼气弟子移动到这里”，说明立绘所在格是空的），原因是 SDL3 没处理动画 JSON 的 `margins`，见 README“用哪套构建”。
 
+#### ② 补记：换上息壤正式图标（2026-11-24 晚）
+
+- 美术会话 art-xirang-icon 的 9 张图（三尺寸 × 1/2/3 倍）拷进 `mods/cultivation-core/Content/Sprites*/cultivation-core/`，`resources.json` 改指 `cultivation-core/xirang-*.png`，删掉三张占位图标；王国总览的息壤田小图这次没出，继续用占位图。
+- 实测（试玩配置 + 实验③子模组，不开 cultivation-ui，SDL3，放大滤镜 xbrz3）：用 `--testmap ... --spectate` 打开骨架图，日志先后读取 `Sprites/cultivation-core/xirang-small.png` 和 `Sprites3x/cultivation-core/xirang-small.png`，说明 3 倍高清图被找到；后台截图看资源栏最左一格，图标清晰、上下居中，大小和右边原版图标相当（`results/2026-11-24-lab/xirang-icon/`）。
+- **没看到的**：王国总览、城镇建筑花费、交易所里的中、大图标。这几处要点进界面，后台点击对 SDL 窗口无效，全屏控制的授权这次没得到回应，等用户在场时补看。2 倍图（xbrz2）也没实测，规则和 3 倍相同。
+- 另见：旁观模式右侧“察看世界”的资源图例只列原版 7 种，没有息壤。
+
 ### 试玩准备
 
 - `tools/playtest.sh`：建 `build/playtest-home` 并启动 SDL3 客户端，冒险 AI Nullkiller2，预选骨架模板（中号、3 家、无水、普通怪），不开 cultivation-ui 与 cultivation 战斗模组。实测开局，资源栏最左边显示“壤 0”，王国总览第 2 页显示息壤田。
