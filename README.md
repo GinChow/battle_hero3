@@ -154,6 +154,8 @@ python3 simulate.py --play --scenario scenarios/wuxia-art-preview.json
 
 其他阵营的城镇曲仍是原版；地下城阵营引用的 `music/Dungeon` 在原版资源里就缺失，客户端会报错并保持静音。
 
+剑修山门城镇曲（2026-11-30 · Claude）：壁垒城镇曲 `Rampart.mp3` 放在测试模组 `hero-sprite-test`（`build/sdl3-heroes-home/.../Mods/hero-sprite-test/content/Music/`，`sdl3-preview-home` 是软链过去的同一份），和剑修山门的城镇画面在一起；正式模组 `cultivation-audio` 没有加，正式游戏的壁垒城镇仍是原版曲。曲子由 Mureka（mureka-9.5）按提示词文档「P1-城镇 剑修山门」生成，一次出两版，用户选第 2 版。处理：裁到 194.4 秒，末尾 1.5 秒淡出，统一为 -14 LUFS。原件、落选的第 1 版、提示词和生成脚本都在 `audio_assets/sword_town_bgm_v1/`；脚本 `mureka_gen.py` 发的是和 mureka-mcp 相同的请求，key 从 Claude Code 的 MCP 配置读取。
+
 战斗开场音乐（2026-10-30 · Codex）使用 `audio_assets/battle_intro_new/` 的八首 MP3，保留完整音频并转换为 48 kHz、双声道、16-bit PCM WAV，放在 `engine/Mods/cultivation-audio/Content/Sounds/`。每次开战随机播放一首，结束后进入战斗背景音乐；无需修改引擎或原版 SND 资源包。
 
 | 新开场音乐 | 模组运行文件 |

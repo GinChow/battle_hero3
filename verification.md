@@ -795,3 +795,11 @@ OK
 - 水墨美术、城镇、物件和道路的实际显示效果还没有人工看过。
 - 没有实际游玩，也没有 AI 对局。
 - 无提交、无 CI。
+
+2026-11-30 · Claude：剑修山门城镇曲（壁垒 `Rampart`）。
+
+- 生成：本会话没有加载 Mureka MCP 工具，改用脚本调用同一接口 `POST /v1/instrumental/generate`（model auto，实际 mureka-9.5），提示词是文档里的 Mureka 描述（849 字）。一次返回两版：188.5 秒和 194.9 秒，扣 30 积分，余额 955。用户选第 2 版。
+- 处理：裁到 194.4 秒（193.99 秒后是静音），末尾 1.5 秒淡出，-14 LUFS，`alimiter=limit=0.79:level=0`，44.1 kHz / 256 kbps。复测 -14.1 LUFS，峰值 -1.8 dBFS。
+- 安装：`hero-sprite-test/content/Music/Rampart.mp3`（测试模组）。
+- 实机：用 `build-sdl3/bin/vcmiclient`、`HOME=build/sdl3-preview-home` 启动到主菜单，日志加载了 `hero-sprite-test/mod.json`，`MUSIC/RAMPART` 被发现 2 次（原版加模组覆盖）。客户端收到 SIGTERM 没有退出，用 kill -9 关掉了本次启动的那一个进程；启动前确认没有其他客户端在运行。
+- 未验证：没有进壁垒城镇实际听到播放；没有做主观听感验收。无 CI、无提交。
