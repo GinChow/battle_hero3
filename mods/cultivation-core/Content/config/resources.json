@@ -10,5 +10,17 @@
 			"medium" : "cultivation-core/xirang-medium.png",
 			"large" : "cultivation-core/xirang-large.png"
 		}
+	},
+
+	// 2026-11-30 陨铁（键名用拼音 yuntie：模组资源按键名字母序编号，必须排在 xirang 之后，息壤才能保持 7 号、陨铁 8 号）：战略资源，没有矿点、不进坊市（引擎 lib/cultivation 在坊市里剔除），来自陨石、秘境、首领。
+	// 价格按“化神门槛”估：1 份 ×10 计量 = 10 单位，单价比五行稀有高一档。图标是占位图，正式图等美术会话
+	"yuntie" : {
+		"name" : "陨铁",
+		"price" : 2000,
+		"images" : {
+			"small" : "cultivation-core/meteoric-iron-small.png",
+			"medium" : "cultivation-core/meteoric-iron-medium.png",
+			"large" : "cultivation-core/meteoric-iron-large.png"
+		}
 	}
 }

@@ -1,0 +1,113 @@
+// 由 tools/core_gen/gen.py 生成，请勿手改；数字来自《修仙宗门争霸_城镇经营数值_v0.3.xlsx》。
+{
+	"core:damageCalculator": {
+		"patches": {
+			"appendItems": [
+				"damage/sectFormula"
+			]
+		}
+	},
+	"sectAttack": {
+		"implements": "combatEvent",
+		"script": "combat/sectAttack",
+		"patches": [],
+		"priority": 100,
+		"schema": {
+			"properties": {
+				"mark": {
+					"type": "string"
+				},
+				"markValue": {
+					"type": "integer"
+				},
+				"markTurns": {
+					"type": "integer"
+				},
+				"poison": {
+					"type": "integer"
+				},
+				"splash": {
+					"type": "integer"
+				},
+				"splashFrom": {
+					"type": "string"
+				},
+				"followUp": {
+					"type": "integer"
+				}
+			},
+			"additionalProperties": false
+		},
+		"description": "{命中效果}\n普攻命中后附加分支效果（剑痕、封灵、丹毒、破军、爆裂、群袭）。"
+	},
+	"sectSupport": {
+		"implements": "combatEvent",
+		"script": "combat/sectSupport",
+		"patches": [],
+		"priority": 100,
+		"schema": {
+			"properties": {
+				"kind": {
+					"type": "string"
+				},
+				"value": {
+					"type": "integer"
+				},
+				"targets": {
+					"type": "integer"
+				},
+				"radius": {
+					"type": "integer"
+				}
+			},
+			"additionalProperties": false
+		},
+		"description": "{护持}\n本编队每次行动后照应 2 格内的友军（罡气、药气、药引、替身符）。"
+	},
+	"sectGuard": {
+		"implements": "combatEvent",
+		"script": "combat/sectGuard",
+		"patches": [],
+		"priority": 150,
+		"schema": {
+			"properties": {},
+			"additionalProperties": false
+		},
+		"description": "{护身}\n护盾抵消伤害；替身符受击后消耗。"
+	},
+	"sectSpiritBeast": {
+		"implements": "combatEvent",
+		"script": "combat/sectSpiritBeast",
+		"patches": [],
+		"priority": 100,
+		"schema": {
+			"properties": {
+				"creature": {
+					"type": "string"
+				},
+				"percent": {
+					"type": "integer"
+				},
+				"rounds": {
+					"type": "integer"
+				},
+				"expire": {
+					"type": "boolean"
+				}
+			},
+			"additionalProperties": false
+		},
+		"description": "{本命灵兽}\n开战时灵兽随编队出场，持续数轮。"
+	},
+	"sectPoisonTick": {
+		"implements": "combatEvent",
+		"script": "combat/sectPoisonTick",
+		"patches": [],
+		"priority": 100,
+		"schema": {
+			"properties": {},
+			"additionalProperties": false
+		},
+		"description": "{中毒}\n每回合开始受到 ${val} 点伤害。"
+	}
+}

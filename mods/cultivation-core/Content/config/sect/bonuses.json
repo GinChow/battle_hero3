@@ -1,0 +1,79 @@
+// 由 tools/core_gen/gen.py 生成，请勿手改；数字来自《修仙宗门争霸_城镇经营数值_v0.3.xlsx》。
+{
+	"CULTIVATION_SCHOOL": {
+		"description": "{流派}\n1 剑修、2 体修、3 御兽、4 符修、5 丹修、6 法修。",
+		"hidden": true
+	},
+	"CULTIVATION_REALM": {
+		"description": "{境界}\n0 凡人、1 炼气、2 筑基、3 金丹、4 元婴、5 化神。",
+		"hidden": true
+	},
+	"CULTIVATION_BRANCH": {
+		"description": "{分支}\n1 输出、2 抗伤、3 辅助。",
+		"hidden": true
+	},
+	"CULTIVATION_DEFENSE": {
+		"description": "{防御}\n受到伤害 × 100 /（100 + 防御）。",
+		"hidden": true
+	},
+	"CULTIVATION_TAUNT_IMMUNE": {
+		"description": "{不受镇守}\n不受体修镇守牵引。",
+		"hidden": true
+	},
+	"CULTIVATION_SPIRIT_BEAST": {
+		"description": "{本命灵兽}\n御兽编队召唤的灵兽。",
+		"hidden": true
+	},
+	"CULTIVATION_ANTI_RANGED": {
+		"description": "{诛邪}\n对远程单位造成的伤害 +${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_INTERCEPT": {
+		"description": "{拦剑}\n本编队及相邻友军受到远程攻击时伤害 −${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_SWORD_MARK": {
+		"description": "{剑痕}\n受到我方普通编队的伤害 +${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_SEAL_MARK": {
+		"description": "{封灵}\n造成的伤害 −${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_BLOOD_FURY": {
+		"description": "{血战}\n普攻与反击 +${val}%，本编队每阵亡开战人数的 10% 再 +5%（额外最多 +25%）。",
+		"hidden": false
+	},
+	"CULTIVATION_FLANK": {
+		"description": "{包夹}\n友方普攻与本编队或其灵兽相邻的目标时伤害 +${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_BARRIER": {
+		"description": "{元界}\n2 格内的友方受到伤害 −${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_BEAST_PACT": {
+		"description": "{兽契}\n本方灵兽在场时受到伤害 −${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_PACK_GUARD": {
+		"description": "{护群}\n与本灵兽相邻的友方受到伤害 −${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_SUBSTITUTE": {
+		"description": "{替身符}\n下一次受到攻击时伤害 −${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_ELIXIR": {
+		"description": "{药力}\n下一次普攻伤害 +${val}%。",
+		"hidden": false
+	},
+	"CULTIVATION_SHIELD": {
+		"description": "{护盾}\n可抵消 ${val} 点伤害。",
+		"hidden": false
+	},
+	"CULTIVATION_BEAST_EXPIRE": {
+		"description": "{灵兽持续}\n还剩 ${val} 轮。",
+		"hidden": true
+	}
+}

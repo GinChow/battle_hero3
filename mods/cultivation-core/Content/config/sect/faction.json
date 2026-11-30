@@ -1,0 +1,954 @@
+// 由 tools/core_gen/gen.py 生成，请勿手改；数字来自《修仙宗门争霸_城镇经营数值_v0.3.xlsx》。
+{
+	"core:castle": {
+		"town": {
+			"mageGuild": 5,
+			"horde": [],
+			"creatures": [
+				[
+					"mortal"
+				],
+				[],
+				[],
+				[],
+				[],
+				[],
+				[]
+			],
+			"buildings": {
+				"villageHall": {
+					"name": "草庐",
+					"description": "灵石 +750/回合。开局自带。",
+					"cost": {},
+					"requires": [
+						"allOf"
+					],
+					"produce": {
+						"gold": 750
+					},
+					"mode": "auto"
+				},
+				"townHall": {
+					"name": "议事堂",
+					"description": "灵石 +1500/回合（替代前一级）。",
+					"cost": {
+						"gold": 2500
+					},
+					"requires": [
+						"allOf",
+						[
+							"villageHall"
+						],
+						[
+							"tavern"
+						]
+					],
+					"produce": {
+						"gold": 1500
+					},
+					"upgrades": "villageHall"
+				},
+				"cityHall": {
+					"name": "宗门大殿",
+					"description": "灵石 +3000/回合（替代前一级）。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50
+					},
+					"requires": [
+						"allOf",
+						[
+							"townHall"
+						],
+						[
+							"marketplace"
+						],
+						[
+							"trainingHall1"
+						]
+					],
+					"produce": {
+						"gold": 3000
+					},
+					"upgrades": "townHall"
+				},
+				"capitol": {
+					"name": "仙宫",
+					"description": "灵石 +6000/回合（替代前一级）。建造另需本城灵脉稀有资源 5 份。全宗限 1 座。",
+					"cost": {
+						"gold": 10000,
+						"wood": 100,
+						"ore": 100
+					},
+					"requires": [
+						"allOf",
+						[
+							"cityHall"
+						],
+						[
+							"castle"
+						]
+					],
+					"produce": {
+						"gold": 6000
+					},
+					"upgrades": "cityHall"
+				},
+				"marketplace": {
+					"name": "坊市",
+					"description": "资源交易；宗门坊市总数决定汇率。",
+					"cost": {
+						"gold": 500,
+						"wood": 50
+					},
+					"requires": [
+						"allOf"
+					]
+				},
+				"resourceSilo": {
+					"name": "灵物库一级",
+					"description": "本城灵脉稀有 每 2 回合 +3。",
+					"cost": {
+						"gold": 4000,
+						"wood": 50,
+						"ore": 50
+					},
+					"requires": [
+						"marketplace"
+					],
+					"produce": {
+						"wood": 0,
+						"ore": 0
+					}
+				},
+				"spiritVault2": {
+					"id": 200,
+					"name": "灵物库二级",
+					"description": "本城灵脉稀有 +3/回合（替代前一级）。建造另需本城灵脉稀有资源 5 份。",
+					"cost": {
+						"gold": 6000,
+						"wood": 50,
+						"ore": 50
+					},
+					"upgrades": "resourceSilo",
+					"requires": [
+						"allOf",
+						[
+							"resourceSilo"
+						],
+						[
+							"townHall"
+						]
+					]
+				},
+				"fort": {
+					"name": "护山大阵一阶",
+					"description": "城防；守城方获得阵法加成。",
+					"cost": {
+						"gold": 5000,
+						"wood": 200,
+						"ore": 200
+					},
+					"requires": [
+						"dwellingLvl1"
+					]
+				},
+				"citadel": {
+					"name": "护山大阵二阶",
+					"description": "弟子院招收 +50%。",
+					"cost": {
+						"gold": 2500,
+						"ore": 50
+					},
+					"requires": [
+						"allOf",
+						[
+							"fort"
+						],
+						[
+							"townHall"
+						]
+					]
+				},
+				"castle": {
+					"name": "护山大阵三阶",
+					"description": "弟子院招收 +100%（替代前一级）。",
+					"cost": {
+						"gold": 5000,
+						"wood": 100,
+						"ore": 100
+					},
+					"requires": [
+						"citadel"
+					]
+				},
+				"dwellingLvl1": {
+					"name": "弟子院一级",
+					"description": "每周期可招凡人 45。",
+					"cost": {
+						"gold": 1000,
+						"wood": 50
+					},
+					"requires": [
+						"allOf"
+					]
+				},
+				"discipleCourt2": {
+					"id": 201,
+					"name": "弟子院二级",
+					"description": "每周期可招凡人 75。",
+					"cost": {
+						"gold": 2000,
+						"wood": 50,
+						"ore": 50
+					},
+					"upgrades": "dwellingLvl1",
+					"requires": [
+						"allOf",
+						[
+							"dwellingLvl1"
+						],
+						[
+							"fort"
+						]
+					],
+					"bonuses": [
+						{
+							"type": "CREATURE_GROWTH",
+							"subtype": "creatureLevel1",
+							"val": 30
+						}
+					]
+				},
+				"discipleCourt3": {
+					"id": 202,
+					"name": "弟子院三级",
+					"description": "每周期可招凡人 120。",
+					"cost": {
+						"gold": 4000,
+						"wood": 100,
+						"ore": 100
+					},
+					"upgrades": "discipleCourt2",
+					"requires": [
+						"allOf",
+						[
+							"discipleCourt2"
+						],
+						[
+							"townHall"
+						]
+					],
+					"bonuses": [
+						{
+							"type": "CREATURE_GROWTH",
+							"subtype": "creatureLevel1",
+							"val": 75
+						}
+					],
+					"upgradeReplacesBonuses": true
+				},
+				"tavern": {
+					"name": "迎客峰一级",
+					"description": "招募英雄（全宗每 2 周期最多 3 名）；散修池：炼气、筑基。",
+					"cost": {
+						"gold": 500,
+						"wood": 50
+					},
+					"requires": [
+						"allOf"
+					]
+				},
+				"guestPeak2": {
+					"id": 203,
+					"name": "迎客峰二级",
+					"description": "散修池增加金丹；英雄候选 +1。",
+					"cost": {
+						"gold": 2000,
+						"ore": 50
+					},
+					"upgrades": "tavern",
+					"requires": [
+						"allOf",
+						[
+							"tavern"
+						],
+						[
+							"townHall"
+						]
+					]
+				},
+				"trainingHall1": {
+					"id": 210,
+					"name": "修炼院一级",
+					"description": "可培养至炼气；队列 1；在修 30 人。",
+					"cost": {
+						"gold": 1500,
+						"wood": 50
+					},
+					"requires": [
+						"dwellingLvl1"
+					]
+				},
+				"trainingHall2": {
+					"id": 211,
+					"name": "修炼院二级",
+					"description": "可培养至筑基；队列 1；在修 50 人。",
+					"cost": {
+						"gold": 3000,
+						"wood": 50,
+						"ore": 50
+					},
+					"upgrades": "trainingHall1",
+					"requires": [
+						"trainingHall1"
+					]
+				},
+				"trainingHall3": {
+					"id": 212,
+					"name": "修炼院三级",
+					"description": "可培养至金丹；队列 2；在修 80 人。建造另需本城灵脉稀有资源 5 份。",
+					"cost": {
+						"gold": 6000,
+						"wood": 100,
+						"ore": 100
+					},
+					"upgrades": "trainingHall2",
+					"requires": [
+						"allOf",
+						[
+							"trainingHall2"
+						],
+						[
+							"townHall"
+						]
+					]
+				},
+				"trainingHall4": {
+					"id": 213,
+					"name": "修炼院四级",
+					"description": "可培养至元婴；队列 2；在修 120 人。建造另需本城灵脉稀有资源 5 份。",
+					"cost": {
+						"gold": 6000,
+						"wood": 80,
+						"ore": 80
+					},
+					"upgrades": "trainingHall3",
+					"requires": [
+						"allOf",
+						[
+							"trainingHall3"
+						],
+						[
+							"cityHall"
+						]
+					]
+				},
+				"trainingHall5": {
+					"id": 214,
+					"name": "修炼院五级",
+					"description": "可培养至化神；队列 3；在修 160 人。建造另需本城灵脉稀有资源 8 份。",
+					"cost": {
+						"gold": 12500,
+						"wood": 100,
+						"ore": 100,
+						"yuntie": 10
+					},
+					"upgrades": "trainingHall4",
+					"requires": [
+						"allOf",
+						[
+							"trainingHall4"
+						],
+						[
+							"castle"
+						]
+					]
+				},
+				"mageGuild1": {
+					"name": "藏经阁一层",
+					"description": "可研究至炼气；立项 1；速度 +0%。",
+					"cost": {
+						"gold": 2000,
+						"wood": 50,
+						"ore": 50
+					},
+					"requires": [
+						"allOf"
+					]
+				},
+				"mageGuild2": {
+					"name": "藏经阁二层",
+					"description": "可研究至筑基；立项 1；速度 +15%。建造另需本城灵脉稀有资源 3 份。",
+					"cost": {
+						"gold": 3500,
+						"wood": 50,
+						"ore": 50
+					},
+					"requires": [
+						"mageGuild1"
+					]
+				},
+				"mageGuild3": {
+					"name": "藏经阁三层",
+					"description": "可研究至金丹；立项 2；速度 +30%。建造另需本城灵脉稀有资源 5 份。",
+					"cost": {
+						"gold": 6000,
+						"wood": 100,
+						"ore": 100
+					},
+					"requires": [
+						"allOf",
+						[
+							"mageGuild2"
+						],
+						[
+							"townHall"
+						]
+					]
+				},
+				"mageGuild4": {
+					"name": "藏经阁四层",
+					"description": "可研究至元婴；立项 2；速度 +45%。建造另需本城灵脉稀有资源 4 份。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50
+					},
+					"requires": [
+						"allOf",
+						[
+							"mageGuild3"
+						],
+						[
+							"cityHall"
+						]
+					]
+				},
+				"mageGuild5": {
+					"name": "藏经阁五层",
+					"description": "可研究至化神；立项 3；速度 +60%。建造另需本城灵脉稀有资源 6 份。",
+					"cost": {
+						"gold": 10000,
+						"wood": 80,
+						"ore": 80
+					},
+					"requires": [
+						"mageGuild4"
+					]
+				},
+				"swordSpecial1": {
+					"id": 220,
+					"name": "剑阁一级",
+					"description": "剑修培养回合数 -20%。每城特色建筑限 3 座。",
+					"cost": {
+						"gold": 3000,
+						"wood": 50,
+						"ore": 50,
+						"crystal": 50
+					},
+					"requires": [
+						"trainingHall1"
+					]
+				},
+				"swordSpecial2": {
+					"id": 221,
+					"name": "剑阁二级",
+					"description": "剑修培养灵石与主资源 -15%。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50,
+						"crystal": 100
+					},
+					"upgrades": "swordSpecial1",
+					"requires": [
+						"allOf",
+						[
+							"swordSpecial1"
+						],
+						[
+							"trainingHall3"
+						]
+					]
+				},
+				"talismanSpecial1": {
+					"id": 226,
+					"name": "符堂一级",
+					"description": "符修培养回合数 -20%。每城特色建筑限 3 座。",
+					"cost": {
+						"gold": 3000,
+						"wood": 50,
+						"ore": 50,
+						"mercury": 50
+					},
+					"requires": [
+						"trainingHall1"
+					]
+				},
+				"talismanSpecial2": {
+					"id": 227,
+					"name": "符堂二级",
+					"description": "符修培养灵石与主资源 -15%。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50,
+						"mercury": 100
+					},
+					"upgrades": "talismanSpecial1",
+					"requires": [
+						"allOf",
+						[
+							"talismanSpecial1"
+						],
+						[
+							"trainingHall3"
+						]
+					]
+				},
+				"alchemySpecial1": {
+					"id": 228,
+					"name": "丹房一级",
+					"description": "丹修培养回合数 -20%。每城特色建筑限 3 座。",
+					"cost": {
+						"gold": 3000,
+						"wood": 50,
+						"ore": 50,
+						"sulfur": 50
+					},
+					"requires": [
+						"trainingHall1"
+					]
+				},
+				"alchemySpecial2": {
+					"id": 229,
+					"name": "丹房二级",
+					"description": "丹修培养灵石与主资源 -15%。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50,
+						"sulfur": 100
+					},
+					"upgrades": "alchemySpecial1",
+					"requires": [
+						"allOf",
+						[
+							"alchemySpecial1"
+						],
+						[
+							"trainingHall3"
+						]
+					]
+				},
+				"bodySpecial1": {
+					"id": 222,
+					"name": "淬体池一级",
+					"description": "体修培养回合数 -20%。每城特色建筑限 3 座。",
+					"cost": {
+						"gold": 3000,
+						"wood": 50,
+						"ore": 50,
+						"xirang": 50
+					},
+					"requires": [
+						"trainingHall1"
+					]
+				},
+				"bodySpecial2": {
+					"id": 223,
+					"name": "淬体池二级",
+					"description": "体修培养灵石与主资源 -15%。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50,
+						"xirang": 100
+					},
+					"upgrades": "bodySpecial1",
+					"requires": [
+						"allOf",
+						[
+							"bodySpecial1"
+						],
+						[
+							"trainingHall3"
+						]
+					]
+				},
+				"spellSpecial1": {
+					"id": 230,
+					"name": "观法台一级",
+					"description": "法修培养回合数 -20%。建造另需本城灵脉稀有资源 5 份。每城特色建筑限 3 座。",
+					"cost": {
+						"gold": 3000,
+						"wood": 50,
+						"ore": 50
+					},
+					"requires": [
+						"trainingHall1"
+					]
+				},
+				"spellSpecial2": {
+					"id": 231,
+					"name": "观法台二级",
+					"description": "法修培养灵石与主资源 -15%。建造另需本城灵脉稀有资源 10 份。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50
+					},
+					"upgrades": "spellSpecial1",
+					"requires": [
+						"allOf",
+						[
+							"spellSpecial1"
+						],
+						[
+							"trainingHall3"
+						]
+					]
+				},
+				"beastSpecial1": {
+					"id": 224,
+					"name": "灵兽苑一级",
+					"description": "御兽培养回合数 -20%。每城特色建筑限 3 座。",
+					"cost": {
+						"gold": 3000,
+						"wood": 50,
+						"ore": 50,
+						"gems": 50
+					},
+					"requires": [
+						"trainingHall1"
+					]
+				},
+				"beastSpecial2": {
+					"id": 225,
+					"name": "灵兽苑二级",
+					"description": "御兽培养灵石与主资源 -15%。",
+					"cost": {
+						"gold": 5000,
+						"wood": 50,
+						"ore": 50,
+						"gems": 100
+					},
+					"upgrades": "beastSpecial1",
+					"requires": [
+						"allOf",
+						[
+							"beastSpecial1"
+						],
+						[
+							"trainingHall3"
+						]
+					]
+				},
+				"dwellingLvl2": null,
+				"dwellingLvl3": null,
+				"dwellingLvl4": null,
+				"dwellingLvl5": null,
+				"dwellingLvl6": null,
+				"dwellingLvl7": null,
+				"dwellingUpLvl1": null,
+				"dwellingUpLvl2": null,
+				"dwellingUpLvl3": null,
+				"dwellingUpLvl4": null,
+				"dwellingUpLvl5": null,
+				"dwellingUpLvl6": null,
+				"dwellingUpLvl7": null,
+				"horde1": null,
+				"horde1Upgr": null,
+				"blacksmith": {
+					"mode": "special",
+					"requires": [
+						"allOf"
+					]
+				},
+				"special2": {
+					"mode": "special",
+					"requires": [
+						"allOf"
+					]
+				},
+				"special3": {
+					"mode": "special",
+					"requires": [
+						"allOf"
+					]
+				}
+			},
+			"structures": {
+				"discipleCourt2": {
+					"animation": "cultivation/town/castle/dwellingLvl1.json",
+					"x": 219,
+					"y": 164,
+					"z": -1,
+					"border": "cultivation/town/castle/dwellingLvl1-border.png",
+					"area": "cultivation/town/castle/dwellingLvl1-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl1-glow.png"
+				},
+				"discipleCourt3": {
+					"animation": "cultivation/town/castle/dwellingLvl1.json",
+					"x": 219,
+					"y": 164,
+					"z": -1,
+					"border": "cultivation/town/castle/dwellingLvl1-border.png",
+					"area": "cultivation/town/castle/dwellingLvl1-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl1-glow.png"
+				},
+				"guestPeak2": {
+					"animation": "cultivation/town/castle/tavern.json",
+					"x": 493,
+					"y": 264,
+					"z": 4,
+					"border": "cultivation/town/castle/tavern-border.png",
+					"area": "cultivation/town/castle/tavern-area.png",
+					"highlight": "cultivation/town/castle/tavern-glow.png"
+				},
+				"mageGuild5": {
+					"animation": "cultivation/town/castle/mageGuild.json",
+					"x": 528,
+					"y": 31,
+					"z": -4,
+					"border": "cultivation/town/castle/mageGuild-border.png",
+					"area": "cultivation/town/castle/mageGuild-area.png",
+					"highlight": "cultivation/town/castle/mageGuild-glow.png"
+				},
+				"trainingHall1": {
+					"animation": "cultivation/town/castle/dwellingLvl2.json",
+					"x": 483,
+					"y": 162,
+					"z": 0,
+					"border": "cultivation/town/castle/dwellingLvl2-border.png",
+					"area": "cultivation/town/castle/dwellingLvl2-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl2-glow.png"
+				},
+				"trainingHall2": {
+					"animation": "cultivation/town/castle/dwellingLvl2.json",
+					"x": 483,
+					"y": 162,
+					"z": 0,
+					"border": "cultivation/town/castle/dwellingLvl2-border.png",
+					"area": "cultivation/town/castle/dwellingLvl2-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl2-glow.png"
+				},
+				"trainingHall3": {
+					"animation": "cultivation/town/castle/dwellingLvl2.json",
+					"x": 483,
+					"y": 162,
+					"z": 0,
+					"border": "cultivation/town/castle/dwellingLvl2-border.png",
+					"area": "cultivation/town/castle/dwellingLvl2-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl2-glow.png"
+				},
+				"trainingHall4": {
+					"animation": "cultivation/town/castle/dwellingLvl2.json",
+					"x": 483,
+					"y": 162,
+					"z": 0,
+					"border": "cultivation/town/castle/dwellingLvl2-border.png",
+					"area": "cultivation/town/castle/dwellingLvl2-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl2-glow.png"
+				},
+				"trainingHall5": {
+					"animation": "cultivation/town/castle/dwellingLvl2.json",
+					"x": 483,
+					"y": 162,
+					"z": 0,
+					"border": "cultivation/town/castle/dwellingLvl2-border.png",
+					"area": "cultivation/town/castle/dwellingLvl2-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl2-glow.png"
+				},
+				"swordSpecial1": {
+					"animation": "cultivation/town/castle/dwellingLvl3.json",
+					"x": 77,
+					"y": 129,
+					"z": -3,
+					"border": "cultivation/town/castle/dwellingLvl3-border.png",
+					"area": "cultivation/town/castle/dwellingLvl3-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl3-glow.png"
+				},
+				"swordSpecial2": {
+					"animation": "cultivation/town/castle/dwellingLvl3.json",
+					"x": 77,
+					"y": 129,
+					"z": -3,
+					"border": "cultivation/town/castle/dwellingLvl3-border.png",
+					"area": "cultivation/town/castle/dwellingLvl3-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl3-glow.png"
+				},
+				"bodySpecial1": {
+					"animation": "cultivation/town/castle/dwellingLvl4.json",
+					"x": 653,
+					"y": 9,
+					"z": -6,
+					"border": "cultivation/town/castle/dwellingLvl4-border.png",
+					"area": "cultivation/town/castle/dwellingLvl4-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl4-glow.png"
+				},
+				"bodySpecial2": {
+					"animation": "cultivation/town/castle/dwellingLvl4.json",
+					"x": 653,
+					"y": 9,
+					"z": -6,
+					"border": "cultivation/town/castle/dwellingLvl4-border.png",
+					"area": "cultivation/town/castle/dwellingLvl4-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl4-glow.png"
+				},
+				"beastSpecial1": {
+					"animation": "cultivation/town/castle/dwellingLvl5.json",
+					"x": 659,
+					"y": 279,
+					"z": 5,
+					"border": "cultivation/town/castle/dwellingLvl5-border.png",
+					"area": "cultivation/town/castle/dwellingLvl5-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl5-glow.png"
+				},
+				"beastSpecial2": {
+					"animation": "cultivation/town/castle/dwellingLvl5.json",
+					"x": 659,
+					"y": 279,
+					"z": 5,
+					"border": "cultivation/town/castle/dwellingLvl5-border.png",
+					"area": "cultivation/town/castle/dwellingLvl5-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl5-glow.png"
+				},
+				"talismanSpecial1": {
+					"animation": "cultivation/town/castle/dwellingLvl6.json",
+					"x": 561,
+					"y": 162,
+					"z": 1,
+					"border": "cultivation/town/castle/dwellingLvl6-border.png",
+					"area": "cultivation/town/castle/dwellingLvl6-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl6-glow.png"
+				},
+				"talismanSpecial2": {
+					"animation": "cultivation/town/castle/dwellingLvl6.json",
+					"x": 561,
+					"y": 162,
+					"z": 1,
+					"border": "cultivation/town/castle/dwellingLvl6-border.png",
+					"area": "cultivation/town/castle/dwellingLvl6-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl6-glow.png"
+				},
+				"alchemySpecial1": {
+					"animation": "cultivation/town/castle/dwellingLvl7.json",
+					"x": 0,
+					"y": 205,
+					"z": 2,
+					"border": "cultivation/town/castle/dwellingLvl7-border.png",
+					"area": "cultivation/town/castle/dwellingLvl7-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl7-glow.png"
+				},
+				"alchemySpecial2": {
+					"animation": "cultivation/town/castle/dwellingLvl7.json",
+					"x": 0,
+					"y": 205,
+					"z": 2,
+					"border": "cultivation/town/castle/dwellingLvl7-border.png",
+					"area": "cultivation/town/castle/dwellingLvl7-area.png",
+					"highlight": "cultivation/town/castle/dwellingLvl7-glow.png"
+				},
+				"dwellingLvl2": null,
+				"dwellingLvl3": null,
+				"dwellingLvl4": null,
+				"dwellingLvl5": null,
+				"dwellingLvl6": null,
+				"dwellingLvl7": null,
+				"dwellingUpLvl1": null,
+				"dwellingUpLvl2": null,
+				"dwellingUpLvl3": null,
+				"dwellingUpLvl4": null,
+				"dwellingUpLvl5": null,
+				"dwellingUpLvl6": null,
+				"dwellingUpLvl7": null,
+				"horde1": null,
+				"horde1Upgr": null
+			},
+			"hallSlots": [
+				[
+					[
+						"villageHall",
+						"townHall",
+						"cityHall",
+						"capitol"
+					],
+					[
+						"fort",
+						"citadel",
+						"castle"
+					],
+					[
+						"tavern",
+						"guestPeak2"
+					],
+					[
+						"marketplace"
+					]
+				],
+				[
+					[
+						"resourceSilo",
+						"spiritVault2"
+					],
+					[
+						"dwellingLvl1",
+						"discipleCourt2",
+						"discipleCourt3"
+					],
+					[
+						"trainingHall1",
+						"trainingHall2",
+						"trainingHall3",
+						"trainingHall4",
+						"trainingHall5"
+					],
+					[
+						"mageGuild1",
+						"mageGuild2",
+						"mageGuild3",
+						"mageGuild4",
+						"mageGuild5"
+					]
+				],
+				[
+					[
+						"swordSpecial1",
+						"swordSpecial2"
+					],
+					[
+						"bodySpecial1",
+						"bodySpecial2"
+					],
+					[
+						"beastSpecial1",
+						"beastSpecial2"
+					],
+					[
+						"talismanSpecial1",
+						"talismanSpecial2"
+					]
+				],
+				[
+					[
+						"alchemySpecial1",
+						"alchemySpecial2"
+					],
+					[
+						"spellSpecial1",
+						"spellSpecial2"
+					]
+				],
+				[
+					[
+						"shipyard",
+						"special1"
+					]
+				]
+			]
+		}
+	}
+}

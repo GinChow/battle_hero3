@@ -1,21 +1,550 @@
+// 由 tools/core_gen/gen.py 生成，请勿手改；数字来自《修仙宗门争霸_城镇经营数值_v0.3.xlsx》。
 {
-	"name" : "修仙骨架玩法",
-	"description" : "骨架优先计划的玩法数据（纯 JSON）：息壤资源与息壤田、行动力每回合 20 格平地（平地 100、困难 200）、试玩用随机图模板。以后宗门阵营、剑修与体修的兵种和英雄也放在这里。只有引擎会话改这个 mod。2026-11-24，Claude Code。",
-	"version" : "0.1.0",
-	"author" : "Claude Code",
-	"modType" : "Mechanics",
-	"keepDisabled" : true,
-	"depends" : [ "vcmi" ],
-
-	"settings" : {
-		"heroes" : {
-			// 2026-11-24 探路④：陆地行动力和兵速无关，固定 2000（平地每格 100，走 20 格）。原版按最慢兵速取 1300~2000
-			"movementPointsLand" : [ 2000 ]
+	"name": "修仙宗门玩法",
+	"description": "宗门阵营（原版城堡改造）、9 种资源、六流派 18 分支兵种、培养与研究规则（纯 JSON，规则由引擎 lib/cultivation 结算）。数据由 tools/core_gen/gen.py 从设定数值表生成。只有引擎会话改这个 mod。2026-11-24 起，Claude Code。",
+	"version": "0.2.0",
+	"author": "Claude Code",
+	"modType": "Mechanics",
+	"keepDisabled": true,
+	"depends": [
+		"vcmi"
+	],
+	"softDepends": [
+		"chinese-translation",
+		"cultivation-map",
+		"cultivation-town"
+	],
+	"chinese": {
+		"translations": [
+			"config/translations/artifacts-chinese.json",
+			"config/translations/creatures-chinese.json",
+			"config/translations/maps-chinese.json",
+			"config/translations/towns-chinese.json",
+			"config/translations/resources-chinese.json"
+		]
+	},
+	"settings": {
+		"heroes": {
+			"movementPointsLand": [
+				2000
+			]
+		},
+		"creatures": {
+			"allowRandomSpecialWeeks": false,
+			"weekSpecialProbability": 0,
+			"monthDoubleGrowthProbability": 0,
+			"monthPlagueProbability": 0
+		},
+		"cultivation": {
+			"rules": {
+				"enabled": true,
+				"aiAutoManage": true,
+				"factions": [
+					"castle"
+				],
+				"resourceScale": 10,
+				"elements": {
+					"metal": "crystal",
+					"wood": "gems",
+					"water": "mercury",
+					"fire": "sulfur",
+					"earth": "xirang"
+				},
+				"schools": {
+					"sword": {
+						"index": 1,
+						"name": "剑修",
+						"element": "metal",
+						"specialBuildings": [
+							"swordSpecial1",
+							"swordSpecial2"
+						],
+						"heroClasses": [
+							"knight"
+						],
+						"branches": [
+							"flying",
+							"guard",
+							"array"
+						]
+					},
+					"body": {
+						"index": 2,
+						"name": "体修",
+						"element": "earth",
+						"specialBuildings": [
+							"bodySpecial1",
+							"bodySpecial2"
+						],
+						"heroClasses": [
+							"cleric"
+						],
+						"branches": [
+							"berserk",
+							"protect",
+							"escort"
+						]
+					},
+					"beast": {
+						"index": 3,
+						"name": "御兽",
+						"element": "wood",
+						"specialBuildings": [
+							"beastSpecial1",
+							"beastSpecial2"
+						],
+						"heroClasses": [],
+						"branches": [
+							"pack",
+							"armor",
+							"command"
+						]
+					},
+					"talisman": {
+						"index": 4,
+						"name": "符修",
+						"element": "water",
+						"specialBuildings": [
+							"talismanSpecial1",
+							"talismanSpecial2"
+						],
+						"heroClasses": [],
+						"branches": [
+							"blast",
+							"ward",
+							"seal"
+						]
+					},
+					"alchemy": {
+						"index": 5,
+						"name": "丹修",
+						"element": "fire",
+						"specialBuildings": [
+							"alchemySpecial1",
+							"alchemySpecial2"
+						],
+						"heroClasses": [],
+						"branches": [
+							"poison",
+							"healing",
+							"elixir"
+						]
+					},
+					"spell": {
+						"index": 6,
+						"name": "法修",
+						"element": null,
+						"specialBuildings": [
+							"spellSpecial1",
+							"spellSpecial2"
+						],
+						"heroClasses": [],
+						"branches": [
+							"focus",
+							"barrier",
+							"channel"
+						]
+					}
+				},
+				"realms": [
+					"mortal",
+					"qi",
+					"foundation",
+					"core",
+					"nascent",
+					"spirit"
+				],
+				"heroLevelsPerRealm": 5,
+				"startingResources": {
+					"gold": 20000,
+					"wood": 200,
+					"ore": 200,
+					"crystal": 80,
+					"gems": 80,
+					"mercury": 80,
+					"sulfur": 80,
+					"xirang": 80,
+					"yuntie": 0
+				},
+				"buildings": {
+					"trainingHall": [
+						"trainingHall1",
+						"trainingHall2",
+						"trainingHall3",
+						"trainingHall4",
+						"trainingHall5"
+					],
+					"library": [
+						"mageGuild1",
+						"mageGuild2",
+						"mageGuild3",
+						"mageGuild4",
+						"mageGuild5"
+					],
+					"spiritVault": [
+						"resourceSilo",
+						"spiritVault2"
+					],
+					"guestPeak": [
+						"tavern",
+						"guestPeak2"
+					],
+					"market": "marketplace",
+					"specialLimit": 3,
+					"veinCost": {
+						"capitol": 50,
+						"spiritVault2": 50,
+						"trainingHall3": 50,
+						"trainingHall4": 50,
+						"trainingHall5": 80,
+						"mageGuild2": 30,
+						"mageGuild3": 50,
+						"mageGuild4": 40,
+						"mageGuild5": 60,
+						"spellSpecial1": 50,
+						"spellSpecial2": 100
+					},
+					"specialSchool": {
+						"swordSpecial1": "sword",
+						"swordSpecial2": "sword",
+						"talismanSpecial1": "talisman",
+						"talismanSpecial2": "talisman",
+						"alchemySpecial1": "alchemy",
+						"alchemySpecial2": "alchemy",
+						"bodySpecial1": "body",
+						"bodySpecial2": "body",
+						"spellSpecial1": "spell",
+						"spellSpecial2": "spell",
+						"beastSpecial1": "beast",
+						"beastSpecial2": "beast"
+					}
+				},
+				"spiritVault": {
+					"perTurn": [
+						15,
+						30
+					]
+				},
+				"recruit": {
+					"carryOver": false,
+					"fortPercent": [
+						0,
+						50,
+						100
+					]
+				},
+				"training": {
+					"stages": [
+						{
+							"realm": "mortal",
+							"cost": {
+								"gold": 30
+							},
+							"cultivateTurns": 0,
+							"breakthroughTurns": 0
+						},
+						{
+							"realm": "qi",
+							"cost": {
+								"gold": 40,
+								"main": 1
+							},
+							"cultivateTurns": 1,
+							"breakthroughTurns": 1
+						},
+						{
+							"realm": "foundation",
+							"cost": {
+								"gold": 140,
+								"main": 2
+							},
+							"cultivateTurns": 2,
+							"breakthroughTurns": 1
+						},
+						{
+							"realm": "core",
+							"cost": {
+								"gold": 400,
+								"main": 6,
+								"wood": 3,
+								"ore": 3
+							},
+							"cultivateTurns": 3,
+							"breakthroughTurns": 2
+						},
+						{
+							"realm": "nascent",
+							"cost": {
+								"gold": 1150,
+								"main": 15,
+								"wood": 10,
+								"ore": 10
+							},
+							"cultivateTurns": 5,
+							"breakthroughTurns": 3
+						},
+						{
+							"realm": "spirit",
+							"cost": {
+								"gold": 3250,
+								"main": 30,
+								"wood": 15,
+								"ore": 15,
+								"yuntie": 2
+							},
+							"cultivateTurns": 7,
+							"breakthroughTurns": 3
+						}
+					],
+					"queues": [
+						1,
+						1,
+						2,
+						2,
+						3
+					],
+					"capacity": [
+						30,
+						50,
+						80,
+						120,
+						160
+					],
+					"specialTurnPercent": 20,
+					"veinTurnPercent": 10,
+					"specialCostPercent": 15,
+					"rounding": "nearest",
+					"minStageTurns": 1,
+					"refundOnCancel": false
+				},
+				"research": {
+					"realms": [
+						{
+							"realm": "qi",
+							"cost": {
+								"gold": 1500,
+								"main": 30
+							},
+							"turns": 3
+						},
+						{
+							"realm": "foundation",
+							"cost": {
+								"gold": 4000,
+								"main": 60
+							},
+							"turns": 4
+						},
+						{
+							"realm": "core",
+							"cost": {
+								"gold": 10000,
+								"main": 120,
+								"wood": 50,
+								"ore": 50
+							},
+							"turns": 6
+						},
+						{
+							"realm": "nascent",
+							"cost": {
+								"gold": 25000,
+								"main": 250,
+								"wood": 100,
+								"ore": 100
+							},
+							"turns": 8
+						},
+						{
+							"realm": "spirit",
+							"cost": {
+								"gold": 25000,
+								"main": 200,
+								"yuntie": 10
+							},
+							"turns": 12
+						}
+					],
+					"speedPercent": [
+						0,
+						15,
+						30,
+						45,
+						60
+					],
+					"projects": [
+						1,
+						1,
+						2,
+						2,
+						3
+					],
+					"heroBonusPercent": 25
+				},
+				"transfer": [
+					{
+						"realm": "qi",
+						"cost": {
+							"gold": 21,
+							"main": 1
+						},
+						"turns": 1
+					},
+					{
+						"realm": "foundation",
+						"cost": {
+							"gold": 63,
+							"main": 2
+						},
+						"turns": 2
+					},
+					{
+						"realm": "core",
+						"cost": {
+							"gold": 183,
+							"main": 5
+						},
+						"turns": 3
+					},
+					{
+						"realm": "nascent",
+						"cost": {
+							"gold": 528,
+							"main": 12
+						},
+						"turns": 6
+					},
+					{
+						"realm": "spirit",
+						"cost": {
+							"gold": 1503,
+							"main": 27
+						},
+						"turns": 9
+					}
+				],
+				"mercenaries": [
+					{
+						"realm": "qi",
+						"price": 105,
+						"pool": 30,
+						"guestPeakLevel": 1
+					},
+					{
+						"realm": "foundation",
+						"price": 315,
+						"pool": 15,
+						"guestPeakLevel": 1
+					},
+					{
+						"realm": "core",
+						"price": 915,
+						"pool": 8,
+						"guestPeakLevel": 2
+					}
+				],
+				"awakening": {
+					"lastDay": 39,
+					"multiplier": 2
+				},
+				"market": {
+					"rates": [
+						{
+							"buyBasic": 200,
+							"buyRare": 400,
+							"sellBasic": 10,
+							"sellRare": 25,
+							"rareSwap": 4,
+							"basicToRare": 10,
+							"rareCap": 30,
+							"basicCap": 150
+						},
+						{
+							"buyBasic": 150,
+							"buyRare": 300,
+							"sellBasic": 13,
+							"sellRare": 30,
+							"rareSwap": 3,
+							"basicToRare": 8,
+							"rareCap": 60,
+							"basicCap": 300
+						},
+						{
+							"buyBasic": 120,
+							"buyRare": 240,
+							"sellBasic": 15,
+							"sellRare": 38,
+							"rareSwap": 3,
+							"basicToRare": 6,
+							"rareCap": 90,
+							"basicCap": 450
+						},
+						{
+							"buyBasic": 100,
+							"buyRare": 200,
+							"sellBasic": 18,
+							"sellRare": 45,
+							"rareSwap": 2,
+							"basicToRare": 5,
+							"rareCap": 120,
+							"basicCap": 600
+						},
+						{
+							"buyBasic": 80,
+							"buyRare": 160,
+							"sellBasic": 20,
+							"sellRare": 50,
+							"rareSwap": 2,
+							"basicToRare": 4,
+							"rareCap": 150,
+							"basicCap": 600
+						}
+					],
+					"noTrade": [
+						"yuntie"
+					],
+					"basic": [
+						"wood",
+						"ore"
+					],
+					"rare": [
+						"crystal",
+						"gems",
+						"mercury",
+						"sulfur",
+						"xirang"
+					]
+				},
+				"fingerprint": "dfae5182dc9b253ebb5d314152cddd7f2044f6b7"
+			}
 		}
 	},
-
-	"resources" : [ "config/resources.json" ],
-	"objects" : [ "config/objects.json" ],
-	"terrains" : [ "config/terrains.json" ],
-	"templates" : [ "config/rmg/skeleton.json" ]
+	"resources": [
+		"config/resources.json"
+	],
+	"bonuses": [
+		"config/sect/bonuses.json"
+	],
+	"scripts": [
+		"config/sect/scripts.json"
+	],
+	"creatures": [
+		"config/sect/creatures.json"
+	],
+	"factions": [
+		"config/sect/faction.json"
+	],
+	"heroes": [
+		"config/sect/heroes.json"
+	],
+	"objects": [
+		"config/objects.json",
+		"config/sect/mines.json"
+	],
+	"terrains": [
+		"config/terrains.json"
+	],
+	"templates": [
+		"config/rmg/skeleton.json"
+	]
 }

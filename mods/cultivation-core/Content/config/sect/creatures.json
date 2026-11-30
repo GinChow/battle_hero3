@@ -1,0 +1,8382 @@
+// 由 tools/core_gen/gen.py 生成，请勿手改；数字来自《修仙宗门争霸_城镇经营数值_v0.3.xlsx》。
+{
+	"mortal": {
+		"name": {
+			"singular": "凡人",
+			"plural": "凡人"
+		},
+		"description": "宗门招收的凡人弟子。可在修炼院培养成任一已掌握流派的炼气修士。",
+		"faction": "castle",
+		"level": 1,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 100,
+		"speed": 3,
+		"damage": {
+			"min": 20,
+			"max": 20
+		},
+		"cost": {
+			"gold": 30
+		},
+		"fightValue": 37,
+		"aiValue": 37,
+		"growth": 45,
+		"upgrades": [
+			"swordQi",
+			"bodyQi",
+			"beastQi",
+			"talismanQi",
+			"alchemyQi",
+			"spellQi"
+		],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 0
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 0
+			}
+		},
+		"graphics": {
+			"animation": "CPEAS.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:141",
+			"iconLarge": "TWCRPORT.DEF:0:141",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "PSNTATTK.wav",
+			"defend": "PSNTDFND.wav",
+			"killed": "PSNTKILL.wav",
+			"move": "PSNTMOVE.wav",
+			"wince": "PSNTWNCE.wav"
+		}
+	},
+	"swordQi": {
+		"name": {
+			"singular": "剑修炼气",
+			"plural": "剑修炼气"
+		},
+		"description": "剑修炼气。炼气不分支，筑基起须选一条分支。",
+		"faction": "castle",
+		"level": 2,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 160,
+		"speed": 5,
+		"damage": {
+			"min": 50,
+			"max": 50
+		},
+		"cost": {
+			"gold": 70,
+			"crystal": 1
+		},
+		"fightValue": 100,
+		"aiValue": 100,
+		"growth": 1,
+		"upgrades": [
+			"swordFlyingFoundation",
+			"swordGuardFoundation",
+			"swordArrayFoundation"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 20
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordFlyingFoundation": {
+		"name": {
+			"singular": "剑修·御剑筑基",
+			"plural": "剑修·御剑筑基"
+		},
+		"description": "输出分支。筑基入门：御剑斩射程 2 → 3，伤害 1.5 → 1.6pn",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 312,
+		"speed": 5,
+		"damage": {
+			"min": 104,
+			"max": 104
+		},
+		"cost": {
+			"gold": 210,
+			"crystal": 3
+		},
+		"fightValue": 272,
+		"aiValue": 272,
+		"growth": 1,
+		"upgrades": [
+			"swordFlyingCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordGuardFoundation": {
+		"name": {
+			"singular": "剑修·守剑筑基",
+			"plural": "剑修·守剑筑基"
+		},
+		"description": "抗伤分支。筑基入门：守剑式：1.0pn 伤害 + 自身 0.5pn 护盾（2 次行动），替代御剑斩",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 392,
+		"speed": 4,
+		"damage": {
+			"min": 90,
+			"max": 90
+		},
+		"cost": {
+			"gold": 210,
+			"crystal": 3
+		},
+		"fightValue": 283,
+		"aiValue": 283,
+		"growth": 1,
+		"upgrades": [
+			"swordGuardCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordArrayFoundation": {
+		"name": {
+			"singular": "剑修·阵剑筑基",
+			"plural": "剑修·阵剑筑基"
+		},
+		"description": "辅助（增益）分支。筑基入门：剑鸣：普攻与御剑斩命中施加剑痕，目标受我方普通编队伤害 +10%，2 次行动，不消耗",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 372,
+		"speed": 5,
+		"damage": {
+			"min": 94,
+			"max": 94
+		},
+		"cost": {
+			"gold": 210,
+			"crystal": 3
+		},
+		"fightValue": 283,
+		"aiValue": 283,
+		"growth": 1,
+		"upgrades": [
+			"swordArrayCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"jianming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SWORD_MARK",
+					"markValue": 10,
+					"markTurns": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordFlyingCore": {
+		"name": {
+			"singular": "剑修·御剑金丹",
+			"plural": "剑修·御剑金丹"
+		},
+		"description": "输出分支。筑基入门：御剑斩射程 2 → 3，伤害 1.5 → 1.6pn",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 624,
+		"speed": 5,
+		"damage": {
+			"min": 208,
+			"max": 208
+		},
+		"cost": {
+			"gold": 610,
+			"crystal": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 727,
+		"aiValue": 727,
+		"growth": 1,
+		"upgrades": [
+			"swordFlyingNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordGuardCore": {
+		"name": {
+			"singular": "剑修·守剑金丹",
+			"plural": "剑修·守剑金丹"
+		},
+		"description": "抗伤分支。筑基入门：守剑式：1.0pn 伤害 + 自身 0.5pn 护盾（2 次行动），替代御剑斩",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 784,
+		"speed": 4,
+		"damage": {
+			"min": 179,
+			"max": 179
+		},
+		"cost": {
+			"gold": 610,
+			"crystal": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 757,
+		"aiValue": 757,
+		"growth": 1,
+		"upgrades": [
+			"swordGuardNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordArrayCore": {
+		"name": {
+			"singular": "剑修·阵剑金丹",
+			"plural": "剑修·阵剑金丹"
+		},
+		"description": "辅助（增益）分支。筑基入门：剑鸣：普攻与御剑斩命中施加剑痕，目标受我方普通编队伤害 +10%，2 次行动，不消耗",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 744,
+		"speed": 5,
+		"damage": {
+			"min": 189,
+			"max": 189
+		},
+		"cost": {
+			"gold": 610,
+			"crystal": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 756,
+		"aiValue": 756,
+		"growth": 1,
+		"upgrades": [
+			"swordArrayNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"jianming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SWORD_MARK",
+					"markValue": 10,
+					"markTurns": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordFlyingNascent": {
+		"name": {
+			"singular": "剑修·御剑元婴",
+			"plural": "剑修·御剑元婴"
+		},
+		"description": "输出分支。元婴大成：诛邪：对远程单位伤害 +15%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1248,
+		"speed": 5,
+		"damage": {
+			"min": 416,
+			"max": 416
+		},
+		"cost": {
+			"gold": 1760,
+			"crystal": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1927,
+		"aiValue": 1927,
+		"growth": 1,
+		"upgrades": [
+			"swordFlyingSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"zhuxie": {
+				"type": "CULTIVATION_ANTI_RANGED",
+				"val": 15
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordGuardNascent": {
+		"name": {
+			"singular": "剑修·守剑元婴",
+			"plural": "剑修·守剑元婴"
+		},
+		"description": "抗伤分支。元婴大成：拦剑：自身及相邻友军受远程单体攻击 −15%，每轮 1 次",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1568,
+		"speed": 4,
+		"damage": {
+			"min": 358,
+			"max": 358
+		},
+		"cost": {
+			"gold": 1760,
+			"crystal": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 2006,
+		"aiValue": 2006,
+		"growth": 1,
+		"upgrades": [
+			"swordGuardSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"lanjian": {
+				"type": "CULTIVATION_INTERCEPT",
+				"val": 15
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordArrayNascent": {
+		"name": {
+			"singular": "剑修·阵剑元婴",
+			"plural": "剑修·阵剑元婴"
+		},
+		"description": "辅助（增益）分支。元婴大成：剑痕 15%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1488,
+		"speed": 5,
+		"damage": {
+			"min": 378,
+			"max": 378
+		},
+		"cost": {
+			"gold": 1760,
+			"crystal": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 2005,
+		"aiValue": 2005,
+		"growth": 1,
+		"upgrades": [
+			"swordArraySpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"jianming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SWORD_MARK",
+					"markValue": 15,
+					"markTurns": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordFlyingSpirit": {
+		"name": {
+			"singular": "剑修·御剑化神",
+			"plural": "剑修·御剑化神"
+		},
+		"description": "输出分支。元婴大成：诛邪：对远程单位伤害 +15%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2496,
+		"speed": 5,
+		"damage": {
+			"min": 832,
+			"max": 832
+		},
+		"cost": {
+			"gold": 5010,
+			"crystal": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5078,
+		"aiValue": 5078,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"zhuxie": {
+				"type": "CULTIVATION_ANTI_RANGED",
+				"val": 15
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordGuardSpirit": {
+		"name": {
+			"singular": "剑修·守剑化神",
+			"plural": "剑修·守剑化神"
+		},
+		"description": "抗伤分支。元婴大成：拦剑：自身及相邻友军受远程单体攻击 −15%，每轮 1 次",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3136,
+		"speed": 4,
+		"damage": {
+			"min": 717,
+			"max": 717
+		},
+		"cost": {
+			"gold": 5010,
+			"crystal": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5284,
+		"aiValue": 5284,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"lanjian": {
+				"type": "CULTIVATION_INTERCEPT",
+				"val": 15
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"swordArraySpirit": {
+		"name": {
+			"singular": "剑修·阵剑化神",
+			"plural": "剑修·阵剑化神"
+		},
+		"description": "辅助（增益）分支。元婴大成：剑痕 15%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2976,
+		"speed": 5,
+		"damage": {
+			"min": 755,
+			"max": 755
+		},
+		"cost": {
+			"gold": 5010,
+			"crystal": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5282,
+		"aiValue": 5282,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 1
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"tauntImmune": {
+				"type": "CULTIVATION_TAUNT_IMMUNE",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"jianming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SWORD_MARK",
+					"markValue": 15,
+					"markTurns": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CSWORD.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:8",
+			"iconLarge": "TWCRPORT.DEF:0:8",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "SWRDATTK.wav",
+			"defend": "SWRDDFND.wav",
+			"killed": "SWRDKILL.wav",
+			"move": "SWRDMOVE.wav",
+			"wince": "SWRDWNCE.wav"
+		}
+	},
+	"bodyQi": {
+		"name": {
+			"singular": "体修炼气",
+			"plural": "体修炼气"
+		},
+		"description": "体修炼气。炼气不分支，筑基起须选一条分支。",
+		"faction": "castle",
+		"level": 2,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 260,
+		"speed": 3,
+		"damage": {
+			"min": 36,
+			"max": 36
+		},
+		"cost": {
+			"gold": 70,
+			"xirang": 1
+		},
+		"fightValue": 112,
+		"aiValue": 112,
+		"growth": 1,
+		"upgrades": [
+			"bodyBerserkFoundation",
+			"bodyProtectFoundation",
+			"bodyEscortFoundation"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 28
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyBerserkFoundation": {
+		"name": {
+			"singular": "体修·狂战筑基",
+			"plural": "体修·狂战筑基"
+		},
+		"description": "输出分支。筑基入门：血战：镇岳只保留镇守；普攻与反击 +5%，每阵亡开战人数 10% 再 +5%（额外最多 +25%）",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 420,
+		"speed": 3,
+		"damage": {
+			"min": 80,
+			"max": 80
+		},
+		"cost": {
+			"gold": 210,
+			"xirang": 3
+		},
+		"fightValue": 282,
+		"aiValue": 282,
+		"growth": 1,
+		"upgrades": [
+			"bodyBerserkCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 48
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"xuezhan": {
+				"type": "CULTIVATION_BLOOD_FURY",
+				"val": 5
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyProtectFoundation": {
+		"name": {
+			"singular": "体修·守护筑基",
+			"plural": "体修·守护筑基"
+		},
+		"description": "抗伤分支。筑基入门：坚守：镇岳每轮分担 3 → 4；砥柱：相邻友军受范围伤害 −30%",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 520,
+		"speed": 3,
+		"damage": {
+			"min": 62,
+			"max": 62
+		},
+		"cost": {
+			"gold": 210,
+			"xirang": 3
+		},
+		"fightValue": 277,
+		"aiValue": 277,
+		"growth": 1,
+		"upgrades": [
+			"bodyProtectCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 48
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyEscortFoundation": {
+		"name": {
+			"singular": "体修·护卫筑基",
+			"plural": "体修·护卫筑基"
+		},
+		"description": "辅助（护盾）分支。筑基入门：罡气：每次行动后给 2 格内 1 支被贴身的友方编队 0.18pn 护盾（2 次行动）",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 460,
+		"speed": 3,
+		"damage": {
+			"min": 68,
+			"max": 68
+		},
+		"cost": {
+			"gold": 210,
+			"xirang": 3
+		},
+		"fightValue": 272,
+		"aiValue": 272,
+		"growth": 1,
+		"upgrades": [
+			"bodyEscortCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 48
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"gangqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "shield",
+					"value": 18,
+					"targets": 1,
+					"radius": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyBerserkCore": {
+		"name": {
+			"singular": "体修·狂战金丹",
+			"plural": "体修·狂战金丹"
+		},
+		"description": "输出分支。筑基入门：血战：镇岳只保留镇守；普攻与反击 +5%，每阵亡开战人数 10% 再 +5%（额外最多 +25%）",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 840,
+		"speed": 3,
+		"damage": {
+			"min": 160,
+			"max": 160
+		},
+		"cost": {
+			"gold": 610,
+			"xirang": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 754,
+		"aiValue": 754,
+		"growth": 1,
+		"upgrades": [
+			"bodyBerserkNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 68
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"xuezhan": {
+				"type": "CULTIVATION_BLOOD_FURY",
+				"val": 5
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyProtectCore": {
+		"name": {
+			"singular": "体修·守护金丹",
+			"plural": "体修·守护金丹"
+		},
+		"description": "抗伤分支。筑基入门：坚守：镇岳每轮分担 3 → 4；砥柱：相邻友军受范围伤害 −30%",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1040,
+		"speed": 3,
+		"damage": {
+			"min": 125,
+			"max": 125
+		},
+		"cost": {
+			"gold": 610,
+			"xirang": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 742,
+		"aiValue": 742,
+		"growth": 1,
+		"upgrades": [
+			"bodyProtectNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 68
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyEscortCore": {
+		"name": {
+			"singular": "体修·护卫金丹",
+			"plural": "体修·护卫金丹"
+		},
+		"description": "辅助（护盾）分支。筑基入门：罡气：每次行动后给 2 格内 1 支被贴身的友方编队 0.18pn 护盾（2 次行动）",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 920,
+		"speed": 3,
+		"damage": {
+			"min": 136,
+			"max": 136
+		},
+		"cost": {
+			"gold": 610,
+			"xirang": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 728,
+		"aiValue": 728,
+		"growth": 1,
+		"upgrades": [
+			"bodyEscortNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 68
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"gangqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "shield",
+					"value": 18,
+					"targets": 1,
+					"radius": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyBerserkNascent": {
+		"name": {
+			"singular": "体修·狂战元婴",
+			"plural": "体修·狂战元婴"
+		},
+		"description": "输出分支。元婴大成：破军：普攻与反击另对相邻另一敌方 35%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1680,
+		"speed": 3,
+		"damage": {
+			"min": 320,
+			"max": 320
+		},
+		"cost": {
+			"gold": 1760,
+			"xirang": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 2000,
+		"aiValue": 2000,
+		"growth": 1,
+		"upgrades": [
+			"bodyBerserkSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 88
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"xuezhan": {
+				"type": "CULTIVATION_BLOOD_FURY",
+				"val": 5
+			},
+			"pojun": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"splash": 35,
+					"splashFrom": "attacker"
+				}
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyProtectNascent": {
+		"name": {
+			"singular": "体修·守护元婴",
+			"plural": "体修·守护元婴"
+		},
+		"description": "抗伤分支。元婴大成：山岳：分担 50% → 60%，分担部分减免 50% → 60%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2080,
+		"speed": 3,
+		"damage": {
+			"min": 250,
+			"max": 250
+		},
+		"cost": {
+			"gold": 1760,
+			"xirang": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1966,
+		"aiValue": 1966,
+		"growth": 1,
+		"upgrades": [
+			"bodyProtectSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 88
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyEscortNascent": {
+		"name": {
+			"singular": "体修·护卫元婴",
+			"plural": "体修·护卫元婴"
+		},
+		"description": "辅助（护盾）分支。元婴大成：罡气 0.22pn",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1840,
+		"speed": 3,
+		"damage": {
+			"min": 272,
+			"max": 272
+		},
+		"cost": {
+			"gold": 1760,
+			"xirang": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1930,
+		"aiValue": 1930,
+		"growth": 1,
+		"upgrades": [
+			"bodyEscortSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 88
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"gangqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "shield",
+					"value": 22,
+					"targets": 1,
+					"radius": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyBerserkSpirit": {
+		"name": {
+			"singular": "体修·狂战化神",
+			"plural": "体修·狂战化神"
+		},
+		"description": "输出分支。元婴大成：破军：普攻与反击另对相邻另一敌方 35%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3360,
+		"speed": 3,
+		"damage": {
+			"min": 640,
+			"max": 640
+		},
+		"cost": {
+			"gold": 5010,
+			"xirang": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5270,
+		"aiValue": 5270,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 108
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"xuezhan": {
+				"type": "CULTIVATION_BLOOD_FURY",
+				"val": 5
+			},
+			"pojun": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"splash": 35,
+					"splashFrom": "attacker"
+				}
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyProtectSpirit": {
+		"name": {
+			"singular": "体修·守护化神",
+			"plural": "体修·守护化神"
+		},
+		"description": "抗伤分支。元婴大成：山岳：分担 50% → 60%，分担部分减免 50% → 60%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 4160,
+		"speed": 3,
+		"damage": {
+			"min": 499,
+			"max": 499
+		},
+		"cost": {
+			"gold": 5010,
+			"xirang": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5180,
+		"aiValue": 5180,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 108
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"bodyEscortSpirit": {
+		"name": {
+			"singular": "体修·护卫化神",
+			"plural": "体修·护卫化神"
+		},
+		"description": "辅助（护盾）分支。元婴大成：罡气 0.22pn",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3680,
+		"speed": 3,
+		"damage": {
+			"min": 544,
+			"max": 544
+		},
+		"cost": {
+			"gold": 5010,
+			"xirang": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5086,
+		"aiValue": 5086,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 2
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 108
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"gangqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "shield",
+					"value": 22,
+					"targets": 1,
+					"radius": 2
+				}
+			}
+		},
+		"graphics": {
+			"animation": "COGRE.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:92",
+			"iconLarge": "TWCRPORT.DEF:0:92",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "OGREATTK.wav",
+			"defend": "OGREDFND.wav",
+			"killed": "OGREKILL.wav",
+			"move": "OGREMOVE.wav",
+			"wince": "OGREWNCE.wav"
+		}
+	},
+	"beastQi": {
+		"name": {
+			"singular": "御兽炼气",
+			"plural": "御兽炼气"
+		},
+		"description": "御兽炼气。炼气不分支，筑基起须选一条分支。",
+		"faction": "castle",
+		"level": 2,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 200,
+		"speed": 4,
+		"damage": {
+			"min": 36,
+			"max": 36
+		},
+		"cost": {
+			"gold": 70,
+			"gems": 1
+		},
+		"fightValue": 95,
+		"aiValue": 95,
+		"growth": 1,
+		"upgrades": [
+			"beastPackFoundation",
+			"beastArmorFoundation",
+			"beastCommandFoundation"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 20
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastPackFoundation": {
+		"name": {
+			"singular": "御兽·兽群筑基",
+			"plural": "御兽·兽群筑基"
+		},
+		"description": "输出分支。筑基入门：本命灵兽；群袭：普攻后灵兽追击身边一敌（灵兽普攻 100%）；灵兽攻击 ×0.7",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 400,
+		"speed": 4,
+		"damage": {
+			"min": 76,
+			"max": 76
+		},
+		"cost": {
+			"gold": 210,
+			"gems": 3
+		},
+		"fightValue": 263,
+		"aiValue": 263,
+		"growth": 1,
+		"upgrades": [
+			"beastPackCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastPackFoundation",
+					"percent": 50,
+					"rounds": 4
+				}
+			},
+			"qunxi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"followUp": 100
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastArmorFoundation": {
+		"name": {
+			"singular": "御兽·灵甲筑基",
+			"plural": "御兽·灵甲筑基"
+		},
+		"description": "抗伤分支。筑基入门：本命灵兽；兽甲：灵兽生命 ×1.3、攻击 ×0.4，兽契 −20%",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 440,
+		"speed": 4,
+		"damage": {
+			"min": 66,
+			"max": 66
+		},
+		"cost": {
+			"gold": 210,
+			"gems": 3
+		},
+		"fightValue": 258,
+		"aiValue": 258,
+		"growth": 1,
+		"upgrades": [
+			"beastArmorCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 20
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastArmorFoundation",
+					"percent": 50,
+					"rounds": 4
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastCommandFoundation": {
+		"name": {
+			"singular": "御兽·驭灵筑基",
+			"plural": "御兽·驭灵筑基"
+		},
+		"description": "辅助（增益）分支。筑基入门：本命灵兽；包夹：友方普攻与本编队或其灵兽相邻的目标 +12%",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 380,
+		"speed": 4,
+		"damage": {
+			"min": 76,
+			"max": 76
+		},
+		"cost": {
+			"gold": 210,
+			"gems": 3
+		},
+		"fightValue": 256,
+		"aiValue": 256,
+		"growth": 1,
+		"upgrades": [
+			"beastCommandCore"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastCommandFoundation",
+					"percent": 50,
+					"rounds": 4
+				}
+			},
+			"baojia": {
+				"type": "CULTIVATION_FLANK",
+				"val": 12
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastPackCore": {
+		"name": {
+			"singular": "御兽·兽群金丹",
+			"plural": "御兽·兽群金丹"
+		},
+		"description": "输出分支。筑基入门：本命灵兽；群袭：普攻后灵兽追击身边一敌（灵兽普攻 100%）；灵兽攻击 ×0.7",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 800,
+		"speed": 4,
+		"damage": {
+			"min": 152,
+			"max": 152
+		},
+		"cost": {
+			"gold": 610,
+			"gems": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 704,
+		"aiValue": 704,
+		"growth": 1,
+		"upgrades": [
+			"beastPackNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastPackCore",
+					"percent": 50,
+					"rounds": 4
+				}
+			},
+			"qunxi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"followUp": 100
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastArmorCore": {
+		"name": {
+			"singular": "御兽·灵甲金丹",
+			"plural": "御兽·灵甲金丹"
+		},
+		"description": "抗伤分支。筑基入门：本命灵兽；兽甲：灵兽生命 ×1.3、攻击 ×0.4，兽契 −20%",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 880,
+		"speed": 4,
+		"damage": {
+			"min": 133,
+			"max": 133
+		},
+		"cost": {
+			"gold": 610,
+			"gems": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 690,
+		"aiValue": 690,
+		"growth": 1,
+		"upgrades": [
+			"beastArmorNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 20
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastArmorCore",
+					"percent": 50,
+					"rounds": 4
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastCommandCore": {
+		"name": {
+			"singular": "御兽·驭灵金丹",
+			"plural": "御兽·驭灵金丹"
+		},
+		"description": "辅助（增益）分支。筑基入门：本命灵兽；包夹：友方普攻与本编队或其灵兽相邻的目标 +12%",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 760,
+		"speed": 4,
+		"damage": {
+			"min": 152,
+			"max": 152
+		},
+		"cost": {
+			"gold": 610,
+			"gems": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 686,
+		"aiValue": 686,
+		"growth": 1,
+		"upgrades": [
+			"beastCommandNascent"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastCommandCore",
+					"percent": 50,
+					"rounds": 4
+				}
+			},
+			"baojia": {
+				"type": "CULTIVATION_FLANK",
+				"val": 12
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastPackNascent": {
+		"name": {
+			"singular": "御兽·兽群元婴",
+			"plural": "御兽·兽群元婴"
+		},
+		"description": "输出分支。元婴大成：凶性：灵兽攻击 ×0.85",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1600,
+		"speed": 4,
+		"damage": {
+			"min": 304,
+			"max": 304
+		},
+		"cost": {
+			"gold": 1760,
+			"gems": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1866,
+		"aiValue": 1866,
+		"growth": 1,
+		"upgrades": [
+			"beastPackSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastPackNascent",
+					"percent": 50,
+					"rounds": 6
+				}
+			},
+			"qunxi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"followUp": 100
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastArmorNascent": {
+		"name": {
+			"singular": "御兽·灵甲元婴",
+			"plural": "御兽·灵甲元婴"
+		},
+		"description": "抗伤分支。元婴大成：护群：与灵兽相邻的友方编队受伤 −10%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1760,
+		"speed": 4,
+		"damage": {
+			"min": 266,
+			"max": 266
+		},
+		"cost": {
+			"gold": 1760,
+			"gems": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1829,
+		"aiValue": 1829,
+		"growth": 1,
+		"upgrades": [
+			"beastArmorSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 20
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastArmorNascent",
+					"percent": 50,
+					"rounds": 6
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastCommandNascent": {
+		"name": {
+			"singular": "御兽·驭灵元婴",
+			"plural": "御兽·驭灵元婴"
+		},
+		"description": "辅助（增益）分支。元婴大成：包夹 13%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1520,
+		"speed": 4,
+		"damage": {
+			"min": 304,
+			"max": 304
+		},
+		"cost": {
+			"gold": 1760,
+			"gems": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1818,
+		"aiValue": 1818,
+		"growth": 1,
+		"upgrades": [
+			"beastCommandSpirit"
+		],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastCommandNascent",
+					"percent": 50,
+					"rounds": 6
+				}
+			},
+			"baojia": {
+				"type": "CULTIVATION_FLANK",
+				"val": 13
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastPackSpirit": {
+		"name": {
+			"singular": "御兽·兽群化神",
+			"plural": "御兽·兽群化神"
+		},
+		"description": "输出分支。元婴大成：凶性：灵兽攻击 ×0.85",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3200,
+		"speed": 4,
+		"damage": {
+			"min": 608,
+			"max": 608
+		},
+		"cost": {
+			"gold": 5010,
+			"gems": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4915,
+		"aiValue": 4915,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastPackSpirit",
+					"percent": 50,
+					"rounds": 6
+				}
+			},
+			"qunxi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"followUp": 100
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastArmorSpirit": {
+		"name": {
+			"singular": "御兽·灵甲化神",
+			"plural": "御兽·灵甲化神"
+		},
+		"description": "抗伤分支。元婴大成：护群：与灵兽相邻的友方编队受伤 −10%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3520,
+		"speed": 4,
+		"damage": {
+			"min": 531,
+			"max": 531
+		},
+		"cost": {
+			"gold": 5010,
+			"gems": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4819,
+		"aiValue": 4819,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 20
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastArmorSpirit",
+					"percent": 50,
+					"rounds": 6
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"beastCommandSpirit": {
+		"name": {
+			"singular": "御兽·驭灵化神",
+			"plural": "御兽·驭灵化神"
+		},
+		"description": "辅助（增益）分支。元婴大成：包夹 13%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3040,
+		"speed": 4,
+		"damage": {
+			"min": 608,
+			"max": 608
+		},
+		"cost": {
+			"gold": 5010,
+			"gems": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4790,
+		"aiValue": 4790,
+		"growth": 1,
+		"upgrades": [],
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 3
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shouqi": {
+				"type": "CULTIVATION_BEAST_PACT",
+				"val": 15
+			},
+			"benming": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"creature": "cultivation-core:spiritBeastCommandSpirit",
+					"percent": 50,
+					"rounds": 6
+				}
+			},
+			"baojia": {
+				"type": "CULTIVATION_FLANK",
+				"val": 13
+			}
+		},
+		"graphics": {
+			"animation": "CBWLFR.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:88",
+			"iconLarge": "TWCRPORT.DEF:0:88",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "GWRDATTK.wav",
+			"defend": "GWRDDFND.wav",
+			"killed": "GWRDKILL.wav",
+			"move": "GWRDMOVE.wav",
+			"wince": "GWRDWNCE.wav"
+		}
+	},
+	"talismanQi": {
+		"name": {
+			"singular": "符修炼气",
+			"plural": "符修炼气"
+		},
+		"description": "符修炼气。炼气不分支，筑基起须选一条分支。",
+		"faction": "castle",
+		"level": 2,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 160,
+		"speed": 3,
+		"damage": {
+			"min": 46,
+			"max": 46
+		},
+		"cost": {
+			"gold": 70,
+			"mercury": 1
+		},
+		"fightValue": 96,
+		"aiValue": 96,
+		"growth": 1,
+		"upgrades": [
+			"talismanBlastFoundation",
+			"talismanWardFoundation",
+			"talismanSealFoundation"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 20
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanBlastFoundation": {
+		"name": {
+			"singular": "符修·爆符筑基",
+			"plural": "符修·爆符筑基"
+		},
+		"description": "输出分支。筑基入门：爆裂：普攻波及目标身边另一敌人 35%，按范围伤害结算",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 312,
+		"speed": 3,
+		"damage": {
+			"min": 94,
+			"max": 94
+		},
+		"cost": {
+			"gold": 210,
+			"mercury": 3
+		},
+		"fightValue": 259,
+		"aiValue": 259,
+		"growth": 1,
+		"upgrades": [
+			"talismanBlastCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"baolie": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"splash": 35,
+					"splashFrom": "target"
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanWardFoundation": {
+		"name": {
+			"singular": "符修·护符筑基",
+			"plural": "符修·护符筑基"
+		},
+		"description": "抗伤分支。筑基入门：替身符：每次行动后给 2 格内 1 支友方编队，下一次受单体攻击 −18%",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 360,
+		"speed": 3,
+		"damage": {
+			"min": 82,
+			"max": 82
+		},
+		"cost": {
+			"gold": 210,
+			"mercury": 3
+		},
+		"fightValue": 259,
+		"aiValue": 259,
+		"growth": 1,
+		"upgrades": [
+			"talismanWardCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"tishen": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "substitute",
+					"value": 18,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanSealFoundation": {
+		"name": {
+			"singular": "符修·禁符筑基",
+			"plural": "符修·禁符筑基"
+		},
+		"description": "辅助（削弱）分支。筑基入门：封灵：普攻命中后目标造成伤害 −12%，2 次行动",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 320,
+		"speed": 3,
+		"damage": {
+			"min": 92,
+			"max": 92
+		},
+		"cost": {
+			"gold": 210,
+			"mercury": 3
+		},
+		"fightValue": 259,
+		"aiValue": 259,
+		"growth": 1,
+		"upgrades": [
+			"talismanSealCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"fengling": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SEAL_MARK",
+					"markValue": 12,
+					"markTurns": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanBlastCore": {
+		"name": {
+			"singular": "符修·爆符金丹",
+			"plural": "符修·爆符金丹"
+		},
+		"description": "输出分支。筑基入门：爆裂：普攻波及目标身边另一敌人 35%，按范围伤害结算",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 624,
+		"speed": 3,
+		"damage": {
+			"min": 189,
+			"max": 189
+		},
+		"cost": {
+			"gold": 610,
+			"mercury": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 693,
+		"aiValue": 693,
+		"growth": 1,
+		"upgrades": [
+			"talismanBlastNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"baolie": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"splash": 35,
+					"splashFrom": "target"
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanWardCore": {
+		"name": {
+			"singular": "符修·护符金丹",
+			"plural": "符修·护符金丹"
+		},
+		"description": "抗伤分支。筑基入门：替身符：每次行动后给 2 格内 1 支友方编队，下一次受单体攻击 −18%",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 720,
+		"speed": 3,
+		"damage": {
+			"min": 163,
+			"max": 163
+		},
+		"cost": {
+			"gold": 610,
+			"mercury": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 692,
+		"aiValue": 692,
+		"growth": 1,
+		"upgrades": [
+			"talismanWardNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"tishen": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "substitute",
+					"value": 18,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanSealCore": {
+		"name": {
+			"singular": "符修·禁符金丹",
+			"plural": "符修·禁符金丹"
+		},
+		"description": "辅助（削弱）分支。筑基入门：封灵：普攻命中后目标造成伤害 −12%，2 次行动",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 640,
+		"speed": 3,
+		"damage": {
+			"min": 184,
+			"max": 184
+		},
+		"cost": {
+			"gold": 610,
+			"mercury": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 693,
+		"aiValue": 693,
+		"growth": 1,
+		"upgrades": [
+			"talismanSealNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"fengling": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SEAL_MARK",
+					"markValue": 12,
+					"markTurns": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanBlastNascent": {
+		"name": {
+			"singular": "符修·爆符元婴",
+			"plural": "符修·爆符元婴"
+		},
+		"description": "输出分支。元婴大成：爆裂 50%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1248,
+		"speed": 3,
+		"damage": {
+			"min": 378,
+			"max": 378
+		},
+		"cost": {
+			"gold": 1760,
+			"mercury": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1836,
+		"aiValue": 1836,
+		"growth": 1,
+		"upgrades": [
+			"talismanBlastSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"baolie": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"splash": 50,
+					"splashFrom": "target"
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanWardNascent": {
+		"name": {
+			"singular": "符修·护符元婴",
+			"plural": "符修·护符元婴"
+		},
+		"description": "抗伤分支。元婴大成：每次 2 支",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1440,
+		"speed": 3,
+		"damage": {
+			"min": 326,
+			"max": 326
+		},
+		"cost": {
+			"gold": 1760,
+			"mercury": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1834,
+		"aiValue": 1834,
+		"growth": 1,
+		"upgrades": [
+			"talismanWardSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"tishen": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "substitute",
+					"value": 18,
+					"targets": 2,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanSealNascent": {
+		"name": {
+			"singular": "符修·禁符元婴",
+			"plural": "符修·禁符元婴"
+		},
+		"description": "辅助（削弱）分支。元婴大成：封灵 −18%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1280,
+		"speed": 3,
+		"damage": {
+			"min": 368,
+			"max": 368
+		},
+		"cost": {
+			"gold": 1760,
+			"mercury": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1836,
+		"aiValue": 1836,
+		"growth": 1,
+		"upgrades": [
+			"talismanSealSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"fengling": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SEAL_MARK",
+					"markValue": 18,
+					"markTurns": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanBlastSpirit": {
+		"name": {
+			"singular": "符修·爆符化神",
+			"plural": "符修·爆符化神"
+		},
+		"description": "输出分支。元婴大成：爆裂 50%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2496,
+		"speed": 3,
+		"damage": {
+			"min": 755,
+			"max": 755
+		},
+		"cost": {
+			"gold": 5010,
+			"mercury": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4837,
+		"aiValue": 4837,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"baolie": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"splash": 50,
+					"splashFrom": "target"
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanWardSpirit": {
+		"name": {
+			"singular": "符修·护符化神",
+			"plural": "符修·护符化神"
+		},
+		"description": "抗伤分支。元婴大成：每次 2 支",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2880,
+		"speed": 3,
+		"damage": {
+			"min": 653,
+			"max": 653
+		},
+		"cost": {
+			"gold": 5010,
+			"mercury": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4832,
+		"aiValue": 4832,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"tishen": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "substitute",
+					"value": 18,
+					"targets": 2,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"talismanSealSpirit": {
+		"name": {
+			"singular": "符修·禁符化神",
+			"plural": "符修·禁符化神"
+		},
+		"description": "辅助（削弱）分支。元婴大成：封灵 −18%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2560,
+		"speed": 3,
+		"damage": {
+			"min": 736,
+			"max": 736
+		},
+		"cost": {
+			"gold": 5010,
+			"mercury": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4837,
+		"aiValue": 4837,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 4
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"fengling": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"mark": "CULTIVATION_SEAL_MARK",
+					"markValue": 18,
+					"markTurns": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGE.DEF",
+			"missile": {
+				"projectile": "PMAGEX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:36",
+			"iconLarge": "TWCRPORT.DEF:0:36",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MAGEATTK.wav",
+			"defend": "MAGEDFND.wav",
+			"killed": "MAGEKILL.wav",
+			"move": "MAGEMOVE.wav",
+			"shoot": "MAGESHOT.wav",
+			"wince": "MAGEWNCE.wav"
+		}
+	},
+	"alchemyQi": {
+		"name": {
+			"singular": "丹修炼气",
+			"plural": "丹修炼气"
+		},
+		"description": "丹修炼气。炼气不分支，筑基起须选一条分支。",
+		"faction": "castle",
+		"level": 2,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 180,
+		"speed": 3,
+		"damage": {
+			"min": 40,
+			"max": 40
+		},
+		"cost": {
+			"gold": 70,
+			"sulfur": 1
+		},
+		"fightValue": 95,
+		"aiValue": 95,
+		"growth": 1,
+		"upgrades": [
+			"alchemyPoisonFoundation",
+			"alchemyHealingFoundation",
+			"alchemyElixirFoundation"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 20
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyPoisonFoundation": {
+		"name": {
+			"singular": "丹修·毒丹筑基",
+			"plural": "丹修·毒丹筑基"
+		},
+		"description": "输出分支。筑基入门：丹毒：普攻命中后中毒，目标行动开始时 0.08pn，共 2 次",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 340,
+		"speed": 3,
+		"damage": {
+			"min": 92,
+			"max": 92
+		},
+		"cost": {
+			"gold": 210,
+			"sulfur": 3
+		},
+		"fightValue": 267,
+		"aiValue": 267,
+		"growth": 1,
+		"upgrades": [
+			"alchemyPoisonCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"dandu": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"poison": 8
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyHealingFoundation": {
+		"name": {
+			"singular": "丹修·回春筑基",
+			"plural": "丹修·回春筑基"
+		},
+		"description": "抗伤（治疗）分支。筑基入门：药气：每次行动后 2 格内缺口最大的友方恢复 0.08pn，溢出转余药护盾",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 400,
+		"speed": 3,
+		"damage": {
+			"min": 79,
+			"max": 79
+		},
+		"cost": {
+			"gold": 210,
+			"sulfur": 3
+		},
+		"fightValue": 269,
+		"aiValue": 269,
+		"growth": 1,
+		"upgrades": [
+			"alchemyHealingCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "heal",
+					"value": 8,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyElixirFoundation": {
+		"name": {
+			"singular": "丹修·灵丹筑基",
+			"plural": "丹修·灵丹筑基"
+		},
+		"description": "辅助（增益）分支。筑基入门：药引：每次行动后给 2 格内 1 支友方编队药力，下一次普攻 +8%（2 次行动内）",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 360,
+		"speed": 3,
+		"damage": {
+			"min": 88,
+			"max": 88
+		},
+		"cost": {
+			"gold": 210,
+			"sulfur": 3
+		},
+		"fightValue": 269,
+		"aiValue": 269,
+		"growth": 1,
+		"upgrades": [
+			"alchemyElixirCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoyin": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "elixir",
+					"value": 8,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyPoisonCore": {
+		"name": {
+			"singular": "丹修·毒丹金丹",
+			"plural": "丹修·毒丹金丹"
+		},
+		"description": "输出分支。筑基入门：丹毒：普攻命中后中毒，目标行动开始时 0.08pn，共 2 次",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 680,
+		"speed": 3,
+		"damage": {
+			"min": 184,
+			"max": 184
+		},
+		"cost": {
+			"gold": 610,
+			"sulfur": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 714,
+		"aiValue": 714,
+		"growth": 1,
+		"upgrades": [
+			"alchemyPoisonNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"dandu": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"poison": 8
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyHealingCore": {
+		"name": {
+			"singular": "丹修·回春金丹",
+			"plural": "丹修·回春金丹"
+		},
+		"description": "抗伤（治疗）分支。筑基入门：药气：每次行动后 2 格内缺口最大的友方恢复 0.08pn，溢出转余药护盾",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 800,
+		"speed": 3,
+		"damage": {
+			"min": 158,
+			"max": 158
+		},
+		"cost": {
+			"gold": 610,
+			"sulfur": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 718,
+		"aiValue": 718,
+		"growth": 1,
+		"upgrades": [
+			"alchemyHealingNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "heal",
+					"value": 8,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyElixirCore": {
+		"name": {
+			"singular": "丹修·灵丹金丹",
+			"plural": "丹修·灵丹金丹"
+		},
+		"description": "辅助（增益）分支。筑基入门：药引：每次行动后给 2 格内 1 支友方编队药力，下一次普攻 +8%（2 次行动内）",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 720,
+		"speed": 3,
+		"damage": {
+			"min": 176,
+			"max": 176
+		},
+		"cost": {
+			"gold": 610,
+			"sulfur": 9,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 718,
+		"aiValue": 718,
+		"growth": 1,
+		"upgrades": [
+			"alchemyElixirNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoyin": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "elixir",
+					"value": 8,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyPoisonNascent": {
+		"name": {
+			"singular": "丹修·毒丹元婴",
+			"plural": "丹修·毒丹元婴"
+		},
+		"description": "输出分支。元婴大成：0.11pn",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1360,
+		"speed": 3,
+		"damage": {
+			"min": 368,
+			"max": 368
+		},
+		"cost": {
+			"gold": 1760,
+			"sulfur": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1892,
+		"aiValue": 1892,
+		"growth": 1,
+		"upgrades": [
+			"alchemyPoisonSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"dandu": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"poison": 11
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyHealingNascent": {
+		"name": {
+			"singular": "丹修·回春元婴",
+			"plural": "丹修·回春元婴"
+		},
+		"description": "抗伤（治疗）分支。元婴大成：0.11pn",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1600,
+		"speed": 3,
+		"damage": {
+			"min": 317,
+			"max": 317
+		},
+		"cost": {
+			"gold": 1760,
+			"sulfur": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1904,
+		"aiValue": 1904,
+		"growth": 1,
+		"upgrades": [
+			"alchemyHealingSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "heal",
+					"value": 11,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyElixirNascent": {
+		"name": {
+			"singular": "丹修·灵丹元婴",
+			"plural": "丹修·灵丹元婴"
+		},
+		"description": "辅助（增益）分支。元婴大成：凝香：丹香范围 2 → 3 格",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1440,
+		"speed": 3,
+		"damage": {
+			"min": 352,
+			"max": 352
+		},
+		"cost": {
+			"gold": 1760,
+			"sulfur": 24,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1904,
+		"aiValue": 1904,
+		"growth": 1,
+		"upgrades": [
+			"alchemyElixirSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoyin": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "elixir",
+					"value": 8,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyPoisonSpirit": {
+		"name": {
+			"singular": "丹修·毒丹化神",
+			"plural": "丹修·毒丹化神"
+		},
+		"description": "输出分支。元婴大成：0.11pn",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2720,
+		"speed": 3,
+		"damage": {
+			"min": 736,
+			"max": 736
+		},
+		"cost": {
+			"gold": 5010,
+			"sulfur": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4985,
+		"aiValue": 4985,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"dandu": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectAttack",
+				"val": 1,
+				"addInfo": {
+					"poison": 11
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyHealingSpirit": {
+		"name": {
+			"singular": "丹修·回春化神",
+			"plural": "丹修·回春化神"
+		},
+		"description": "抗伤（治疗）分支。元婴大成：0.11pn",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3200,
+		"speed": 3,
+		"damage": {
+			"min": 634,
+			"max": 634
+		},
+		"cost": {
+			"gold": 5010,
+			"sulfur": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5018,
+		"aiValue": 5018,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoqi": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "heal",
+					"value": 11,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"alchemyElixirSpirit": {
+		"name": {
+			"singular": "丹修·灵丹化神",
+			"plural": "丹修·灵丹化神"
+		},
+		"description": "辅助（增益）分支。元婴大成：凝香：丹香范围 2 → 3 格",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2880,
+		"speed": 3,
+		"damage": {
+			"min": 704,
+			"max": 704
+		},
+		"cost": {
+			"gold": 5010,
+			"sulfur": 54,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 5018,
+		"aiValue": 5018,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 5
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yaoyin": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSupport",
+				"val": 1,
+				"addInfo": {
+					"kind": "elixir",
+					"value": 8,
+					"targets": 1,
+					"radius": 2
+				}
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMONKK.DEF",
+			"missile": {
+				"projectile": "CPRZEAX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:10",
+			"iconLarge": "TWCRPORT.DEF:0:10",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MONKATTK.wav",
+			"defend": "MONKDFND.wav",
+			"killed": "MONKKILL.wav",
+			"move": "MONKMOVE.wav",
+			"shoot": "MONKSHOT.wav",
+			"wince": "MONKWNCE.wav"
+		}
+	},
+	"spellQi": {
+		"name": {
+			"singular": "法修炼气",
+			"plural": "法修炼气"
+		},
+		"description": "法修炼气。炼气不分支，筑基起须选一条分支。",
+		"faction": "castle",
+		"level": 2,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 160,
+		"speed": 3,
+		"damage": {
+			"min": 48,
+			"max": 48
+		},
+		"cost": {
+			"gold": 70
+		},
+		"fightValue": 96,
+		"aiValue": 96,
+		"growth": 1,
+		"upgrades": [
+			"spellFocusFoundation",
+			"spellBarrierFoundation",
+			"spellChannelFoundation"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 15
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellFocusFoundation": {
+		"name": {
+			"singular": "法修·凝聚筑基",
+			"plural": "法修·凝聚筑基"
+		},
+		"description": "输出分支。筑基入门：凝元：普攻附带半量元素效果",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 300,
+		"speed": 3,
+		"damage": {
+			"min": 98,
+			"max": 98
+		},
+		"cost": {
+			"gold": 210
+		},
+		"fightValue": 256,
+		"aiValue": 256,
+		"growth": 1,
+		"upgrades": [
+			"spellFocusCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 35
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellBarrierFoundation": {
+		"name": {
+			"singular": "法修·结界筑基",
+			"plural": "法修·结界筑基"
+		},
+		"description": "抗伤分支。筑基入门：元界：2 格内友方受伤 −5%；敌方近战攻击结界内友军时中半量元素效果",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 380,
+		"speed": 3,
+		"damage": {
+			"min": 77,
+			"max": 77
+		},
+		"cost": {
+			"gold": 210
+		},
+		"fightValue": 255,
+		"aiValue": 255,
+		"growth": 1,
+		"upgrades": [
+			"spellBarrierCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 35
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yuanjie": {
+				"type": "CULTIVATION_BARRIER",
+				"val": 5
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellChannelFoundation": {
+		"name": {
+			"singular": "法修·灵引筑基",
+			"plural": "法修·灵引筑基"
+		},
+		"description": "辅助分支。筑基入门：附灵：每次行动后给 2 格内 1 支友方编队，接下来 2 次普攻附带半量元素效果",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 320,
+		"speed": 3,
+		"damage": {
+			"min": 92,
+			"max": 92
+		},
+		"cost": {
+			"gold": 210
+		},
+		"fightValue": 256,
+		"aiValue": 256,
+		"growth": 1,
+		"upgrades": [
+			"spellChannelCore"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 35
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellFocusCore": {
+		"name": {
+			"singular": "法修·凝聚金丹",
+			"plural": "法修·凝聚金丹"
+		},
+		"description": "输出分支。筑基入门：凝元：普攻附带半量元素效果",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 600,
+		"speed": 3,
+		"damage": {
+			"min": 197,
+			"max": 197
+		},
+		"cost": {
+			"gold": 610,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 685,
+		"aiValue": 685,
+		"growth": 1,
+		"upgrades": [
+			"spellFocusNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 55
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellBarrierCore": {
+		"name": {
+			"singular": "法修·结界金丹",
+			"plural": "法修·结界金丹"
+		},
+		"description": "抗伤分支。筑基入门：元界：2 格内友方受伤 −5%；敌方近战攻击结界内友军时中半量元素效果",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 760,
+		"speed": 3,
+		"damage": {
+			"min": 154,
+			"max": 154
+		},
+		"cost": {
+			"gold": 610,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 681,
+		"aiValue": 681,
+		"growth": 1,
+		"upgrades": [
+			"spellBarrierNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 55
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yuanjie": {
+				"type": "CULTIVATION_BARRIER",
+				"val": 5
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellChannelCore": {
+		"name": {
+			"singular": "法修·灵引金丹",
+			"plural": "法修·灵引金丹"
+		},
+		"description": "辅助分支。筑基入门：附灵：每次行动后给 2 格内 1 支友方编队，接下来 2 次普攻附带半量元素效果",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 640,
+		"speed": 3,
+		"damage": {
+			"min": 184,
+			"max": 184
+		},
+		"cost": {
+			"gold": 610,
+			"wood": 3,
+			"ore": 3
+		},
+		"fightValue": 684,
+		"aiValue": 684,
+		"growth": 1,
+		"upgrades": [
+			"spellChannelNascent"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 55
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellFocusNascent": {
+		"name": {
+			"singular": "法修·凝聚元婴",
+			"plural": "法修·凝聚元婴"
+		},
+		"description": "输出分支。元婴大成：普攻附带全量元素效果",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1200,
+		"speed": 3,
+		"damage": {
+			"min": 394,
+			"max": 394
+		},
+		"cost": {
+			"gold": 1760,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1815,
+		"aiValue": 1815,
+		"growth": 1,
+		"upgrades": [
+			"spellFocusSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 75
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellBarrierNascent": {
+		"name": {
+			"singular": "法修·结界元婴",
+			"plural": "法修·结界元婴"
+		},
+		"description": "抗伤分支。元婴大成：结界减伤 −8%",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1520,
+		"speed": 3,
+		"damage": {
+			"min": 307,
+			"max": 307
+		},
+		"cost": {
+			"gold": 1760,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1805,
+		"aiValue": 1805,
+		"growth": 1,
+		"upgrades": [
+			"spellBarrierSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 75
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yuanjie": {
+				"type": "CULTIVATION_BARRIER",
+				"val": 8
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellChannelNascent": {
+		"name": {
+			"singular": "法修·灵引元婴",
+			"plural": "法修·灵引元婴"
+		},
+		"description": "辅助分支。元婴大成：每次 2 支",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1280,
+		"speed": 3,
+		"damage": {
+			"min": 368,
+			"max": 368
+		},
+		"cost": {
+			"gold": 1760,
+			"wood": 13,
+			"ore": 13
+		},
+		"fightValue": 1813,
+		"aiValue": 1813,
+		"growth": 1,
+		"upgrades": [
+			"spellChannelSpirit"
+		],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 75
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellFocusSpirit": {
+		"name": {
+			"singular": "法修·凝聚化神",
+			"plural": "法修·凝聚化神"
+		},
+		"description": "输出分支。元婴大成：普攻附带全量元素效果",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2400,
+		"speed": 3,
+		"damage": {
+			"min": 787,
+			"max": 787
+		},
+		"cost": {
+			"gold": 5010,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4782,
+		"aiValue": 4782,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 95
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellBarrierSpirit": {
+		"name": {
+			"singular": "法修·结界化神",
+			"plural": "法修·结界化神"
+		},
+		"description": "抗伤分支。元婴大成：结界减伤 −8%",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 3040,
+		"speed": 3,
+		"damage": {
+			"min": 614,
+			"max": 614
+		},
+		"cost": {
+			"gold": 5010,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4755,
+		"aiValue": 4755,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 95
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"yuanjie": {
+				"type": "CULTIVATION_BARRIER",
+				"val": 8
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spellChannelSpirit": {
+		"name": {
+			"singular": "法修·灵引化神",
+			"plural": "法修·灵引化神"
+		},
+		"description": "辅助分支。元婴大成：每次 2 支",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2560,
+		"speed": 3,
+		"damage": {
+			"min": 736,
+			"max": 736
+		},
+		"cost": {
+			"gold": 5010,
+			"wood": 28,
+			"ore": 28,
+			"yuntie": 2
+		},
+		"fightValue": 4776,
+		"aiValue": 4776,
+		"growth": 1,
+		"upgrades": [],
+		"shots": 24,
+		"abilities": {
+			"school": {
+				"type": "CULTIVATION_SCHOOL",
+				"val": 6
+			},
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"branch": {
+				"type": "CULTIVATION_BRANCH",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 95
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"shooter": {
+				"type": "SHOOTER"
+			},
+			"shootingRange": {
+				"type": "LIMITED_SHOOTING_RANGE",
+				"val": 3
+			}
+		},
+		"graphics": {
+			"animation": "CMAGOG.DEF",
+			"missile": {
+				"projectile": "CPRGOGX.DEF",
+				"frameAngles": [
+					0
+				],
+				"offset": {
+					"upperX": 30,
+					"upperY": -50,
+					"middleX": 30,
+					"middleY": -30,
+					"lowerX": 30,
+					"lowerY": -10
+				},
+				"attackClimaxFrame": 4
+			},
+			"iconSmall": "CPRSMALL.DEF:0:47",
+			"iconLarge": "TWCRPORT.DEF:0:47",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "MGOGATTK.wav",
+			"defend": "MGOGDFND.wav",
+			"killed": "MGOGKILL.wav",
+			"move": "MGOGMOVE.wav",
+			"shoot": "SPONTCOMB.wav",
+			"wince": "MGOGWNCE.wav"
+		}
+	},
+	"spiritBeastQi": {
+		"name": {
+			"singular": "唤灵灵兽·炼气",
+			"plural": "唤灵灵兽·炼气"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 2,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 160,
+		"speed": 4,
+		"damage": {
+			"min": 24,
+			"max": 24
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 30,
+		"aiValue": 30,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 1
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 20
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastPackFoundation": {
+		"name": {
+			"singular": "兽群本命灵兽·筑基",
+			"plural": "兽群本命灵兽·筑基"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 320,
+		"speed": 4,
+		"damage": {
+			"min": 56,
+			"max": 56
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 81,
+		"aiValue": 81,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastArmorFoundation": {
+		"name": {
+			"singular": "灵甲本命灵兽·筑基",
+			"plural": "灵甲本命灵兽·筑基"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 520,
+		"speed": 4,
+		"damage": {
+			"min": 32,
+			"max": 32
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 81,
+		"aiValue": 81,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastCommandFoundation": {
+		"name": {
+			"singular": "驭灵本命灵兽·筑基",
+			"plural": "驭灵本命灵兽·筑基"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 3,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 320,
+		"speed": 4,
+		"damage": {
+			"min": 48,
+			"max": 48
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 81,
+		"aiValue": 81,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 2
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 40
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastPackCore": {
+		"name": {
+			"singular": "兽群本命灵兽·金丹",
+			"plural": "兽群本命灵兽·金丹"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 640,
+		"speed": 4,
+		"damage": {
+			"min": 112,
+			"max": 112
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 217,
+		"aiValue": 217,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastArmorCore": {
+		"name": {
+			"singular": "灵甲本命灵兽·金丹",
+			"plural": "灵甲本命灵兽·金丹"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1040,
+		"speed": 4,
+		"damage": {
+			"min": 64,
+			"max": 64
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 217,
+		"aiValue": 217,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastCommandCore": {
+		"name": {
+			"singular": "驭灵本命灵兽·金丹",
+			"plural": "驭灵本命灵兽·金丹"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 4,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 640,
+		"speed": 4,
+		"damage": {
+			"min": 96,
+			"max": 96
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 217,
+		"aiValue": 217,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 3
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 60
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastPackNascent": {
+		"name": {
+			"singular": "兽群本命灵兽·元婴",
+			"plural": "兽群本命灵兽·元婴"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1280,
+		"speed": 4,
+		"damage": {
+			"min": 272,
+			"max": 272
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 574,
+		"aiValue": 574,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastArmorNascent": {
+		"name": {
+			"singular": "灵甲本命灵兽·元婴",
+			"plural": "灵甲本命灵兽·元婴"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2080,
+		"speed": 4,
+		"damage": {
+			"min": 128,
+			"max": 128
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 574,
+		"aiValue": 574,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			},
+			"huqun": {
+				"type": "CULTIVATION_PACK_GUARD",
+				"val": 10
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastCommandNascent": {
+		"name": {
+			"singular": "驭灵本命灵兽·元婴",
+			"plural": "驭灵本命灵兽·元婴"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 5,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 1280,
+		"speed": 4,
+		"damage": {
+			"min": 192,
+			"max": 192
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 574,
+		"aiValue": 574,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 4
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 80
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastPackSpirit": {
+		"name": {
+			"singular": "兽群本命灵兽·化神",
+			"plural": "兽群本命灵兽·化神"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2560,
+		"speed": 4,
+		"damage": {
+			"min": 544,
+			"max": 544
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 1513,
+		"aiValue": 1513,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastArmorSpirit": {
+		"name": {
+			"singular": "灵甲本命灵兽·化神",
+			"plural": "灵甲本命灵兽·化神"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 4160,
+		"speed": 4,
+		"damage": {
+			"min": 256,
+			"max": 256
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 1513,
+		"aiValue": 1513,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			},
+			"huqun": {
+				"type": "CULTIVATION_PACK_GUARD",
+				"val": 10
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	},
+	"spiritBeastCommandSpirit": {
+		"name": {
+			"singular": "驭灵本命灵兽·化神",
+			"plural": "驭灵本命灵兽·化神"
+		},
+		"description": "御兽编队召唤的灵兽，战后消散。",
+		"faction": "castle",
+		"level": 6,
+		"special": true,
+		"advMapAmount": {
+			"min": 10,
+			"max": 30
+		},
+		"attack": 0,
+		"defense": 0,
+		"hitPoints": 2560,
+		"speed": 4,
+		"damage": {
+			"min": 384,
+			"max": 384
+		},
+		"cost": {
+			"gold": 0
+		},
+		"fightValue": 1513,
+		"aiValue": 1513,
+		"growth": 0,
+		"upgrades": [],
+		"abilities": {
+			"realm": {
+				"type": "CULTIVATION_REALM",
+				"val": 5
+			},
+			"defense": {
+				"type": "CULTIVATION_DEFENSE",
+				"val": 100
+			},
+			"summoned": {
+				"type": "CULTIVATION_SPIRIT_BEAST",
+				"val": 1
+			},
+			"guard": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectGuard",
+				"val": 1
+			},
+			"expire": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "sectSpiritBeast",
+				"val": 1,
+				"addInfo": {
+					"expire": true
+				}
+			}
+		},
+		"graphics": {
+			"animation": "CHHOUN.DEF",
+			"iconSmall": "CPRSMALL.DEF:0:48",
+			"iconLarge": "TWCRPORT.DEF:0:48",
+			"animationTime": {
+				"attack": 1.0,
+				"walk": 1.0,
+				"idle": 1.0
+			},
+			"timeBetweenFidgets": 1
+		},
+		"sound": {
+			"attack": "HHNDATTK.wav",
+			"defend": "HHNDDFND.wav",
+			"killed": "HHNDKILL.wav",
+			"move": "HHNDMOVE.wav",
+			"wince": "HHNDWNCE.wav"
+		}
+	}
+}

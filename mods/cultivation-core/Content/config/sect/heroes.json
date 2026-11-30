@@ -1,0 +1,147 @@
+// 由 tools/core_gen/gen.py 生成，请勿手改；数字来自《修仙宗门争霸_城镇经营数值_v0.3.xlsx》。
+{
+	"core:orrin": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:valeska": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:edric": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:sylvia": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:lordHaart": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:sorsha": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:christian": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:tyris": {
+		"army": [
+			{
+				"creature": "swordQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:rion": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:adela": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:cuthbert": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:adelaide": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:ingham": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:sanya": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:loynis": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	},
+	"core:caitlin": {
+		"army": [
+			{
+				"creature": "bodyQi",
+				"min": 20,
+				"max": 20
+			}
+		]
+	}
+}

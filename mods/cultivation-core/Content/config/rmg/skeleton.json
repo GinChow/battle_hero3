@@ -14,6 +14,7 @@
 				"owner" : 1,
 				"monsters" : "normal",
 				"playerTowns" : { "castles" : 1 },
+				"allowedTowns" : [ "castle" ], // 2026-11-30：所有城都是宗门（原版城堡改造）
 				"mines" : { "wood" : 1, "ore" : 1, "crystal" : 1, "xirang" : 1, "gold" : 1 },
 				"treasure" :
 				[
@@ -29,6 +30,7 @@
 				"owner" : 2,
 				"monsters" : "normal",
 				"playerTowns" : { "castles" : 1 },
+				"allowedTowns" : [ "castle" ], // 2026-11-30：所有城都是宗门（原版城堡改造）
 				"minesLikeZone" : 1,
 				"treasureLikeZone" : 1
 			},
@@ -39,6 +41,7 @@
 				"owner" : 3,
 				"monsters" : "normal",
 				"playerTowns" : { "castles" : 1 },
+				"allowedTowns" : [ "castle" ], // 2026-11-30：所有城都是宗门（原版城堡改造）
 				"minesLikeZone" : 1,
 				"treasureLikeZone" : 1
 			},
@@ -49,6 +52,7 @@
 				"owner" : 4,
 				"monsters" : "normal",
 				"playerTowns" : { "castles" : 1 },
+				"allowedTowns" : [ "castle" ], // 2026-11-30：所有城都是宗门（原版城堡改造）
 				"minesLikeZone" : 1,
 				"treasureLikeZone" : 1
 			}

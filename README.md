@@ -37,9 +37,19 @@ cd /Users/jin/Projects/battle_hero3 && tools/playtest.sh
 
 骨架的玩法数据（纯 JSON）放在外层仓库 `mods/cultivation-core/`，进外层 git；`engine/Mods/cultivation-core` 是指向它的相对符号链接（`../../mods/cultivation-core`，engine 的 `.gitignore` 排除整个 `/Mods/`，链接本身不进任何 git，`tools/playtest.sh` 会在缺失时补建）。验证过：`build-sdl3/bin/Mods` 本身就是 CMake `create_link.cmake` 建的指向 `engine/Mods` 的链接，VCMI 的文件加载器用 `follow_directory_symlink` 遍历，服务器、客户端、各实验 HOME 都能加载（日志 `Parsing mod: OK (cultivation-core)`）。没有改 engine 的 `.gitignore`。
 
-- 现在的内容：息壤（第 8 种资源，编号 7）、息壤田（矿，借原版硫磺矿外观 AVMsulf0，cultivation-map 已把它画成息壤田）、息壤堆（借原版硫磺堆外观）；陆地行动力固定 2000；地形费用平地 100、困难 200；“修仙骨架 2-4 人”随机地图模板。
+- 2026-11-24 的内容：息壤（第 8 种资源，编号 7）、息壤田（矿，借原版硫磺矿外观 AVMsulf0，cultivation-map 已把它画成息壤田）、息壤堆（借原版硫磺堆外观）；陆地行动力固定 2000；地形费用平地 100、困难 200；“修仙骨架 2-4 人”随机地图模板。
 - 息壤图标用美术会话 2026-11-24 出的正式图（`h3_art_design/resource-xirang-2026-11-24`），1/2/3 倍放在 `Content/Sprites`、`Sprites2x`、`Sprites3x` 的 `cultivation-core/` 下；引擎在放大滤镜为 xbrz2/xbrz3 且开着高清纹理时按 `SPRITES2X/`、`SPRITES3X/` 前缀取高清图。王国总览里息壤田的小图还是占位图（`Content/Sprites/cultivation-core/placeholder/`），等美术出图。
-- 子模组 `Mods/lab-fork-upgrade` 是探路实验③的临时内容（把城堡 1 级兵换成凡人，可二选一升级成剑修炼气、体修炼气），只在实验 HOME 里开，第 2 周做宗门阵营后删除。
+- ~~子模组 `Mods/lab-fork-upgrade`~~：探路实验③的临时内容，2026-11-30 已删除（宗门阵营取代）。
+
+### 宗门玩法（2026-11-30 · Claude）
+
+按《流派分支与城镇经营 引擎改造方案》（`documents/2026-11-30-流派分支与城镇经营-引擎改造方案.md`）全面实现，分三层：
+
+- **数据**：`tools/core_gen/gen.py` 从设定库的《城镇经营数值 v0.3.xlsx》生成 `mods/cultivation-core/Content/config/sect/` 下的阵营补丁（原版城堡改成宗门，37 个建筑等级）、92 个兵种（凡人、六流派炼气、18 分支 × 筑基至化神、御兽本命灵兽）、英雄开局部队、矿点产量、标签加成、战斗脚本注册表，以及 `mod.json` 里的规则表 `settings.cultivation.rules`。**设定改数字就重跑生成脚本，不手改生成文件**：`uv run --with openpyxl python tools/core_gen/gen.py`。
+- **规则（C++）**：`engine/lib/cultivation/`（规则解析、计算）、`engine/server/processors/CultivationProcessor.*`（唯一改状态的地方：开局灵脉与起始资源、修炼院批次、藏经阁研究、散修池、坊市额度、电脑托管）、`engine/client/windows/cultivation/`（修炼院、藏经阁、散修的灰盒窗口）。规则表没启用时引擎保持原版行为。
+- **战斗（Lua）**：`mods/cultivation-core/Content/scripts/`：`damage/sectFormula.lua`（防御系数、境界压制 1.25^Δ、分支增减伤），`combat/sect*.lua`（剑痕、封灵、丹毒、破军、爆裂、群袭、罡气、药气、药引、替身符、本命灵兽、护盾）。
+- **计量**：灵石以外的资源 ×10。资源编号：灵木 0、玄冥汞 1、灵矿 2、赤炎晶 3、庚金 4、灵乳 5、灵石 6、息壤 7、陨铁 8。模组资源按键名字母序编号，所以陨铁键名用拼音 `yuntie`，必须排在 `xirang` 后面。
+- **验证**：`AI30_HOME=$PWD/build/sect-home python3 tools/ai30/run.py sect-72-s20261130 --days 42 --port 3161 --name d42`，再 `python3 tools/core_gen/verify_run.py results/2026-11-30-sect/d42/VCMI_Client_log.txt` 逐条核对扣费和回合。`build/sect-home` 是本会话建的独立环境（不进 git）。
 - 只有引擎会话改这个模组；美术会话的 cultivation-map、cultivation-town、cultivation-ui 和以后的 cultivation-units 只放图。
 
 ## 运行
