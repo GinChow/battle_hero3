@@ -14,6 +14,10 @@
 - sect/bonuses.json   流派、境界、分支、防御等标签加成
 - mod.json            顶层 settings.cultivation.rules（引擎 lib/cultivation 读取的规则表）
 - translations/towns-chinese.json 中城堡建筑的中文名与说明（与 faction.json 同源，避免被旧译名盖掉）
+- Content/scripts/    手写的 Lua 战斗脚本，从本目录的 scripts/ 原样拷过去（源文件只改那边）
+
+2026-12-01 起整个 mods/ 不进 git（用户要求外层仓库只推代码，模组资源靠 NAS 备份）：生成出来的文件、美术图都只在本机和 NAS；
+进 git 的是本脚本、scripts/ 下的 Lua 源文件和设定数值表（在设定库）。
 
 计量：灵石以外的资源一律 ×10（骨架规则子集 v1“计量单位”，2026-11-24 用户确认）。
 用法：uv run --with openpyxl python tools/core_gen/gen.py [--xlsx 路径]
@@ -27,6 +31,7 @@ import json
 import math
 import os
 import re
+import shutil
 from collections import OrderedDict
 from pathlib import Path
 
@@ -36,6 +41,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ENGINE = ROOT / "engine"
 MOD = ROOT / "mods" / "cultivation-core"
 OUT = MOD / "Content" / "config"
+# 手写的 Lua 战斗脚本：源文件在这里进 git，生成时整目录拷到 Content/scripts/（2026-12-01 起 mods/ 不进 git，见 README）
+SCRIPTS_SRC = Path(__file__).resolve().parent / "scripts"
 DEFAULT_XLSX = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents/my_dev/修仙游戏设定/修仙宗门争霸_城镇经营数值_v0.3.xlsx"
 TOWN_ART = ENGINE / "Mods" / "cultivation-town" / "Content" / "config" / "castle.json"
 
@@ -969,8 +976,15 @@ def build_bonuses():
 	return b
 
 
+def copy_scripts():
+	"""把手写的 Lua 战斗脚本（SCRIPTS_SRC）整目录拷进模组的 Content/scripts/，先清掉旧的，免得删掉的脚本还留在模组里。"""
+	dest = MOD / "Content" / "scripts"
+	shutil.rmtree(dest, ignore_errors=True)
+	shutil.copytree(SCRIPTS_SRC, dest)
+
+
 def build_scripts():
-	"""战斗脚本注册表：伤害公式补丁 + 分支事件脚本（脚本在 Content/scripts/ 下，手写）。"""
+	"""战斗脚本注册表：伤害公式补丁 + 分支事件脚本（手写，源文件在 tools/core_gen/scripts/，生成时拷进 Content/scripts/）。"""
 	def schema(props):
 		return {"properties": OrderedDict((k, {"type": t}) for k, t in props.items()), "additionalProperties": False}
 
@@ -1104,6 +1118,7 @@ def main():
 	write_json(OUT / "sect" / "mines.json", build_mines(sheet))
 	write_json(OUT / "sect" / "bonuses.json", build_bonuses())
 	write_json(OUT / "sect" / "scripts.json", build_scripts())
+	copy_scripts()
 	update_translations(faction)
 	write_mod_json(rules)
 	n_branch = sum(1 for c in creatures if c != "mortal" and not c.endswith("Qi") and not c.startswith("spiritBeast"))
