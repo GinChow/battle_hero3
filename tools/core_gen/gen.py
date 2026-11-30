@@ -8,7 +8,7 @@
 
 生成（都在 mods/cultivation-core/Content/config/ 下）：
 - sect/faction.json   把原版城堡阵营改成“宗门”：37 个建筑等级、兵营只放凡人、大殿布局、城镇画面建筑位
-- sect/creatures.json 凡人 + 六流派炼气 + 18 分支 × 筑基至化神 + 御兽本命灵兽
+- sect/creatures.json 凡人 + 六流派炼气 + 18 分支 × 筑基至化神 + 御兽本命灵兽（外观借原版兵种；ART_GRAPHICS 里的兵种用本模组的正式美术）
 - sect/heroes.json    城堡英雄开局带 20 名本流派炼气弟子
 - sect/mines.json     矿点产量（×10 计量）
 - sect/bonuses.json   流派、境界、分支、防御等标签加成
@@ -80,7 +80,16 @@ REALM_SUFFIX = {"qi": "Qi", "foundation": "Foundation", "core": "Core", "nascent
 
 RANGED_SHOTS = 24        # 设定没有弹药概念，给一个足够大的数
 SPIRIT_BEAST_BASE = "hellHound"
-MORTAL_BASE = "peasant"
+MORTAL_BASE = "peasant"  # 数值模板与音效仍借原版农民；战斗动画和头像已换成 ART_GRAPHICS 里的正式美术
+
+# 已有正式美术的兵种：动画路径（Content/Sprites*/ 下，同名 .json 是动画描述），头像在同目录的 portrait-small/large.png。
+# 图由美术仓库 h3_art_design/unit-sprites-2026-11-26 的 `tools/export.py <兵种> --core` 导进本模组，这里只负责指过去。
+# 2026-12-01 凡人换上原创形象（十三四岁的杂役弟子，设定在 h3_art_design/mortal-2026-12-01），不再借原版农民的动画和头像。
+ART_GRAPHICS = {
+	"mortal": "cultivation-core/units/mortal/fanren",
+}
+# 美术帧按 frames.py 的节奏出：攻击、受击、防御、死亡每秒 20 帧（帧数即时长），待机每秒 10 帧
+ART_ANIMATION_TIME = OrderedDict([("attack", 1.0), ("walk", 1.0), ("idle", 10.0), ("frameRate", 20.0)])
 
 # 建筑：设定建筑名 + 等级 → (VCMI 建筑键, 自定义编号或 None)。None 表示用原版同名建筑位
 BUILDING_KEYS = {
@@ -415,6 +424,17 @@ def creature_graphics(base: dict):
 	return g, base["sound"]
 
 
+def art_graphics(path: str):
+	"""正式美术兵种的外观：动画、头像都在本模组 Sprites*/<path>/ 下（见 ART_GRAPHICS）。"""
+	g = OrderedDict()
+	g["animation"] = path
+	g["iconSmall"] = f"{path}/portrait-small.png"
+	g["iconLarge"] = f"{path}/portrait-large.png"
+	g["animationTime"] = OrderedDict(ART_ANIMATION_TIME)
+	g["timeBetweenFidgets"] = 1
+	return g
+
+
 # ---------------------------------------------------------------------------
 # 四、兵种
 # ---------------------------------------------------------------------------
@@ -525,6 +545,8 @@ def build_creatures(sheet: Sheet, base_creatures: dict):
 	def make(cid, name, level, hp, attack, defense, speed, ranged, base_key, cost, upgrades, tags, power, description):
 		base = base_creatures[base_key]
 		g, sound = creature_graphics(base)
+		if cid in ART_GRAPHICS:
+			g = art_graphics(ART_GRAPHICS[cid])
 		c = OrderedDict()
 		c["name"] = {"singular": name, "plural": name}
 		c["description"] = description
