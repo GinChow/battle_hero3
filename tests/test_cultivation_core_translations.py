@@ -209,7 +209,8 @@ def merged_town_factions(mod):
 
     for path in mod["factions"]:
         for full_id, patch in load_engine_json(CORE_MOD / "Content" / path).items():
-            merge(factions[full_id.split(":", 1)[-1]], patch)
+            # 带前缀的是补丁（core:castle），不带的是本模组新增的阵营（妖兽，没有城镇）
+            merge(factions.setdefault(full_id.split(":", 1)[-1], {}), patch)
     return factions
 
 

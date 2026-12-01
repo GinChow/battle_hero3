@@ -24,6 +24,19 @@
 - **自测**：`ai30_tool gen "cultivation-core:修仙骨架 2-4 人" 72 20261201 3` 出图 `playtest-selftest-72-s20261201.vmap`，用 `tools/playtest.sh --testmap … --spectate --spectate-skip-battle …` 让 3 家 Nullkiller2 跑到第 11 天开始（约 5 分钟），不崩；ERROR 只有 1276 条 `FIXME: battleGetFightingHero access check`（引擎原有提示，11-30 的 42 天跑局里有 5028 条）。`verify_run.py`：研究立项 3 次，不符 0 处（10 天内还没有培养阶段）。日志、截图在 `results/2026-12-01-playtest/`：`02-resource-bar-9.png` 资源栏 9 种（灵石 17000、灵木 150、灵矿 200、五种稀有与息壤各 80、陨铁 0），游戏窗口逻辑宽在 999–1365，用的是 W 档。客户端收 SIGTERM 不退出，用 kill -9 关掉了本次启动的那一个进程。
 - **没验证 / 要试玩时看的**：旁观模式下资源栏数字和日期一直停在第 1 天、右栏一直是“察看世界”图例，不确定是旁观界面本身如此还是 cultivation-ui 的问题，正常开局要看；日期显示成“月: 1, 周: 1, 日: 1”；王国总览底栏烘焙的仍是 7 种资源（记进 BACKLOG-美术）。
 
+### 野外妖兽替换随机图野怪（用户 17:4x 追加）
+
+用户：“把测试地图中的野外生物换成目前已经制作好 sprite 的那批妖兽”；用户选“随机图只出妖兽”（不是做一张固定图）。
+
+- **做法**：没有改原版兵种。原因：美术 11-29 让妖兽顶替的是豺狼人、穴居人等，而 Codex 11-27 已把这 11 个妖兽名挂在长相相近的另一批原版兵种上（地狱犬=铁脊苍狼、凤凰=毕方……），给宿主改名要连带改十几个升级形态、九个城镇的巢穴说明和地图事件文本。改为在 cultivation-core 新增 11 个兵种（gen.py `BEASTS`，`config/beasts/creatures.json`），归新阵营“妖兽”（`config/beasts/faction.json`，不建城），模板四个区 `allowedMonsters: ["beast"]`。数值照抄宿主兵种（CRTRAITS.TXT：如铁脊苍狼 = 豺狼人 生命 6、攻 3、防 5、伤害 2–3、AI 价值 56），能力、音效从引擎 JSON 拷，`upgrades` 置空。守军强度区间：模板守军约 2000～2 万，这 11 只覆盖 1540～76500，不会落到引擎的“青龙兜底”。
+- **图**：给美术目录的 `beasts-2026-11-29/tools/export_beasts.py` 加 `--core`，导到 `Sprites*/cultivation-core/units/beast/`，大地图动画是每只自己的 `<键>-map.json`（兵种 `graphics.map` 指过去），不覆盖原版 AVW*。帧与测试模组逐像素一致。
+- **核对**：先在会话临时副本上跑（当时用户的游戏开着，没碰正式模组）：gen.py 产出相对正式模组只多 `config/beasts/`、模板、mod.json 两行；译名测试 19 项通过（测试的阵营合并改为能接新阵营）。用户关游戏后正式导出、重跑 gen.py，正式模组与临时副本完全一致。
+- **随机图**：用加载副本模组的独立运行目录出 3 张图（种子 20261201～03）：85 / 56 / 47 堆野怪全是妖兽，11 种都出现过，大地图模板都是新动画；宝库仍是原版（飞龙巢、美杜莎宝库等）。
+- **战斗**：纯战斗模式开着宗门规则会一开局就判结束（美术会话 12-01 也遇到过），照它的做法用改名、去掉规则的临时模组 core-art-check（`Content` 链正式模组，放在临时 HOME 的 Mods），剑修炼气 20、凡人 30、体修炼气 20 对 7 只妖兽，cua-driver 后台按 A 两边托管打完：站位、镜像、行动顺序栏头像都对，近战攻击 12、受击 5、倒地 7、移动 20，和妖兽有关的报错 0 条。截图 `results/2026-12-01-playtest/05-battle-beasts-start.png`、`06-battle-beasts-fighting.png`。
+- **旁观模式看战斗会崩**：`--spectate` 不加 `--spectate-skip-battle` 时，客户端在战斗行动顺序栏重画时崩（`BattleStacksController::getActiveStack` 空指针，日志刷 `Cannot find player red in battle!`）。用原版野怪的旧图对照也一样崩，和妖兽无关；正常对战（上面的纯战斗）不崩。只影响旁观自测，没修。
+- **试玩目录**：我下午的 `--testmap` 自测把 `settings.json` 的 `general.lastMap` 写成了自测图（用户 17:25 那局进大厅时可能默认选中它），已清掉；删了自测时生成的两张图，留下全妖兽的 `Maps/playtest-beasts-72-s20261201.vmap`。用户 17:25–17:38 那局的日志备份在 `results/2026-12-01-playtest/user-session-1725/`（开了地图、两次作弊码、没打仗、无报错）。
+- **待设定定**：原版那 11 个兵种上的妖兽名（及派生的巢穴、宝库、升级名）要不要改，记在 NAMING.md“野外妖兽兵种”一节；妖兽的设定技能、数值未接。
+
 ## 2026-11-30 · Claude · 流派分支与城镇经营：全面实现与无界面验证
 
 按《流派分支与城镇经营 引擎改造方案》（`documents/2026-11-30-流派分支与城镇经营-引擎改造方案.md`），用户 2026-11-30 选“现在全面开工”。全部在 `build-sdl3` 上编译（`vcmiclient`、`vcmiserver` 通过）；未打开 `ENABLE_TEST`，没写 googletest（原因见下）。

@@ -490,6 +490,28 @@
 
 4 个保留单位仍按原配置禁用。器械作为战斗单位时有独立文本，命名分别指其作战时的形态。
 
+## 野外妖兽兵种（2026-12-01 · Claude，供审阅）
+
+用户 2026-12-01 要求试玩随机图的野怪换成美术已做好 sprite 的妖兽。cultivation-core 新增 11 个兵种（`tools/core_gen/gen.py` 的 `BEASTS`，归新阵营“妖兽” `beast`，模板“修仙骨架 2-4 人”只放这个阵营的野怪）。
+名字取设定《野外妖兽与首领 v0.1》第四节（九尾狐取第六节妖王），说明沿用上文 Codex 按设定写的妖兽文本、按设定外形略补。数值、能力、音效暂照抄美术测试时顶替的原版兵种（设定还没有野怪数值）。
+
+| 键 | 采用 | 数值借 | 等级 |
+| --- | --- | --- | ---: |
+| `beastWolf` | 铁脊苍狼 | `gnoll` | 1 |
+| `beastQingshe` | 青鳞蛇 | `troglodyte` | 1 |
+| `beastShijin` | 噬金虫 | `gremlin` | 1 |
+| `beastXingxing` | 狌狌 | `hobgoblin` | 1 |
+| `beastHuoya` | 火鸦 | `harpy` | 2 |
+| `beastBifang` | 毕方 | `serpentFly` | 3 |
+| `beastHuashe` | 化蛇 | `mummy` | 3 |
+| `beastXuangui` | 旋龟 | `stoneGolem` | 3 |
+| `beastZheng` | 狰 | `demon` | 4 |
+| `beastShanxiao` | 山魈 | `hornedDemon` | 4 |
+| `beastJiuwei` | 九尾狐 | `pitFiend` | 5 |
+
+**待设定定（重名）**：上文“兵种和野怪”表里，这 11 个名字仍挂在长相相近的原版兵种上（`hellHound` 铁脊苍狼、`medusa` 青鳞蛇、`serpentFly` 噬金虫、`gremlin` 狌狌、`firebird` 火鸦、`phoenix` 毕方、`wyvern` 化蛇、`basilisk` 旋龟、`gorgon` 狰、`troglodyte` 山魈、`fairieDragon` 九尾狐），
+派生名（巢穴、宝库、升级形态如 赤翅噬金虫、玄甲旋龟、青鳞蛇姬）也跟着它们。随机图上这些原版兵种已不作野怪出现，但宝库（如“守护宝库·青鳞蛇”里的原版美杜莎）还会遇到同名不同形的情况。原版这批要不要改名、改成什么，待设定会话定；本次没改。
+
 ## 地图物件、城镇建筑与资源统计
 
 | 内容 | 名称条目 | 设定 | 美术表或指定美术名 | 补充 | 沿用前轮或地图翻译 |

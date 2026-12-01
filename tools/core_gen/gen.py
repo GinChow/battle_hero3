@@ -12,6 +12,7 @@
 - sect/heroes.json    城堡英雄开局带 20 名本流派炼气弟子
 - sect/mines.json     矿点产量（×10 计量）
 - sect/bonuses.json   流派、境界、分支、防御等标签加成
+- beasts/creatures.json、beasts/faction.json  野外妖兽：11 个新兵种（见 BEASTS）和它们的“妖兽”阵营（不建城，随机图模板只放这个阵营的野怪）
 - mod.json            顶层 settings.cultivation.rules（引擎 lib/cultivation 读取的规则表）
 - translations/towns-chinese.json 中城堡建筑的中文名与说明（与 faction.json 同源，避免被旧译名盖掉）
 - Content/scripts/    手写的 Lua 战斗脚本，从本目录的 scripts/ 原样拷过去（源文件只改那边）
@@ -107,6 +108,44 @@ ART_SCHOOLS = ("sword", "body")
 ART_REALM_DIRS = {"qi": "lianqi", "foundation": "zhuji", "core": "jindan", "nascent": "yuanying", "spirit": "huashen"}
 # 美术帧按 frames.py 的节奏出：攻击、受击、防御、死亡每秒 20 帧（帧数即时长），待机每秒 10 帧
 ART_ANIMATION_TIME = OrderedDict([("attack", 1.0), ("walk", 1.0), ("idle", 10.0), ("frameRate", 20.0)])
+
+# 野外妖兽（2026-12-01，用户：“把测试地图中的野外生物换成目前已经制作好 sprite 的那批妖兽”）：
+# 美术 h3_art_design/beasts-2026-11-29 做好战斗帧、头像、大地图形象的 11 只（野生妖兽 10 只 + 妖王九尾狐），
+# 由该目录 `tools/export_beasts.py --core` 导到 Sprites*/cultivation-core/units/beast/<键>/（大地图动画 <键>-map.json）。
+# 这里生成 11 个新兵种，归“妖兽”阵营（beasts/faction.json，不建城），随机图模板“修仙骨架 2-4 人”只放这个阵营的野怪。
+# 设定《野外妖兽与首领 v0.1》还没有野怪数值，数值、能力、音效先照抄美术测试时顶替的原版兵种（host 列；
+# 数值取自英雄无敌 3 的 CRTRAITS.TXT，引擎 config/creatures 里没有，所以写在这里），强度和原来随机图上的原版野怪一样。
+# 名字、说明取自 creatures-chinese.json 里 Codex 11-27 按设定写的妖兽文本（那批名字挂在长得像的原版兵种上，见 NAMING.md），
+# 按设定的外形（毕方独足、化蛇人面豺身、旋龟鸟首虺尾、狰五尾一角）略作补充。原版兵种上的同名暂未改，要不要改名待设定定。
+BEAST_STAT_KEYS = ("gold", "fightValue", "aiValue", "growth", "horde", "hitPoints", "speed", "attack", "defense",
+				   "dmgMin", "dmgMax", "advMin", "advMax")
+BEASTS = OrderedDict([
+	# 键: (美术键, 名, 原版兵种, 等级, 数值（BEAST_STAT_KEYS 顺序）, 说明)
+	("beastWolf", ("wolf", "铁脊苍狼", "gnoll", 1, (50, 70, 56, 12, 6, 6, 4, 3, 5, 2, 3, 20, 50),
+				   "铁背苍毫的群猎妖兽，循山径伏行，扑咬时彼此照应。")),
+	("beastQingshe", ("qingshe", "青鳞蛇", "troglodyte", 1, (50, 73, 59, 14, 7, 5, 4, 4, 3, 1, 3, 20, 50),
+					  "青鳞覆体的蛇妖，常藏于阴湿岩穴，蓄势后猛然出击。")),
+	("beastShijin", ("shijin", "噬金虫", "gremlin", 1, (30, 55, 44, 16, 0, 4, 4, 3, 3, 1, 2, 20, 50),
+					 "以矿砂和金铁为食的妖虫，常从矿脉附近成群涌出。")),
+	("beastXingxing", ("xingxing", "狌狌", "hobgoblin", 1, (50, 65, 78, 15, 8, 5, 7, 5, 3, 1, 2, 20, 30),
+					   "林中白耳猿灵，相传识人声名，伏行如猿，奔走如人。")),
+	("beastHuoya", ("huoya", "火鸦", "harpy", 2, (130, 140, 154, 8, 0, 14, 6, 6, 5, 1, 4, 16, 30),
+					"衔火灵禽，多成群绕树而飞，翅影掠过即留几点火星。")),
+	("beastBifang", ("bifang", "毕方", "serpentFly", 3, (220, 215, 268, 8, 0, 20, 9, 7, 9, 2, 5, 10, 20),
+					 "青羽赤纹的独足火禽，相传它出现的地方常起异火。")),
+	("beastHuashe", ("huashe", "化蛇", "mummy", 3, (300, 270, 270, 7, 0, 30, 5, 7, 7, 3, 5, 12, 25),
+					 "人面豺身、生翼蛇行的水泽异兽，出没时水气骤涨，啸声如叱。")),
+	("beastXuangui", ("xuangui", "旋龟", "stoneGolem", 3, (200, 412, 412, 6, 0, 35, 5, 9, 10, 4, 5, 12, 20),
+					  "鸟首虺尾的旋龟，甲壳厚重，遇敌会伏低身子，守在泥石之间。")),
+	("beastZheng", ("zheng", "狰", "demon", 4, (250, 445, 445, 4, 0, 35, 5, 10, 10, 7, 9, 10, 20),
+					"状如赤豹、五尾一角的狰兽，以犄角与獠牙抵敌，啸声如石相击。")),
+	("beastShanxiao", ("shanxiao", "山魈", "hornedDemon", 4, (270, 480, 480, 4, 0, 40, 6, 10, 10, 7, 9, 10, 16),
+					   "潜行于深山的精怪，入夜后啸声回荡山壑。")),
+	("beastJiuwei", ("jiuwei", "九尾狐", "pitFiend", 5, (500, 765, 765, 3, 0, 45, 6, 13, 13, 13, 17, 8, 16),
+					 "世代隐居青丘的灵狐，抬尾时灵光忽明忽灭，令人难辨虚实。")),
+])
+BEAST_ART = "cultivation-core/units/beast"
+BEAST_FACTION = "beast"
 
 # 建筑：设定建筑名 + 等级 → (VCMI 建筑键, 自定义编号或 None)。None 表示用原版同名建筑位
 BUILDING_KEYS = {
@@ -1004,6 +1043,47 @@ def copy_static():
 			shutil.copyfile(src, dest)
 
 
+def build_beasts(base_creatures: dict):
+	"""野外妖兽：11 个新兵种 + “妖兽”阵营（见 BEASTS）。返回 (creatures, faction)。"""
+	creatures = OrderedDict()
+	for cid, (art, name, host, level, stats, description) in BEASTS.items():
+		s = dict(zip(BEAST_STAT_KEYS, stats))
+		base = base_creatures[host]
+		c = OrderedDict()
+		c["name"] = {"singular": name, "plural": name}
+		c["description"] = description
+		c["faction"] = BEAST_FACTION
+		c["level"] = level
+		c["cost"] = {"gold": s["gold"]}
+		c["fightValue"] = s["fightValue"]
+		c["aiValue"] = s["aiValue"]
+		c["growth"] = s["growth"]
+		c["horde"] = s["horde"]
+		c["hitPoints"] = s["hitPoints"]
+		c["speed"] = s["speed"]
+		c["attack"] = s["attack"]
+		c["defense"] = s["defense"]
+		c["damage"] = {"min": s["dmgMin"], "max": s["dmgMax"]}
+		c["advMapAmount"] = {"min": s["advMin"], "max": s["advMax"]}
+		c["upgrades"] = []  # 不能在野外升级点升成原版兵种
+		c["abilities"] = OrderedDict(base.get("abilities", {}))  # 原版能力（飞行、施法等）照抄，设定的妖兽技能以后接
+		g = art_graphics(f"{BEAST_ART}/{art}")
+		g["map"] = f"{BEAST_ART}/{art}-map"
+		g["mapMask"] = ["VV", "VA"]  # 原版大地图怪物的 2×2 占格，右下格可访问
+		c["graphics"] = g
+		c["sound"] = base["sound"]
+		creatures[cid] = c
+	faction = OrderedDict([(BEAST_FACTION, OrderedDict([
+		("name", "妖兽"),
+		("description", "野外妖兽，不建城，只作为大地图上的游荡妖兽与守军出现。"),
+		("alignment", "none"),
+		("nativeTerrain", "none"),
+		("boat", "boatFortress"),
+		("creatureBackground", {"120px": "TPCASNEU", "130px": "CRBKGNEU"}),  # 借原版中立兵种的兵种卡底图
+	]))])
+	return creatures, faction
+
+
 def build_scripts():
 	"""战斗脚本注册表：伤害公式补丁 + 分支事件脚本（手写，源文件在 tools/core_gen/scripts/，生成时拷进 Content/scripts/）。"""
 	def schema(props):
@@ -1097,8 +1177,8 @@ MOD_JSON_TEMPLATE = OrderedDict([
 	("resources", ["config/resources.json"]),
 	("bonuses", ["config/sect/bonuses.json"]),
 	("scripts", ["config/sect/scripts.json"]),
-	("creatures", ["config/sect/creatures.json"]),
-	("factions", ["config/sect/faction.json"]),
+	("creatures", ["config/sect/creatures.json", "config/beasts/creatures.json"]),
+	("factions", ["config/sect/faction.json", "config/beasts/faction.json"]),
 	("heroes", ["config/sect/heroes.json"]),
 	("objects", ["config/objects.json", "config/sect/mines.json"]),
 	("terrains", ["config/terrains.json"]),
@@ -1138,13 +1218,16 @@ def main():
 	write_json(OUT / "sect" / "heroes.json", build_heroes())
 	write_json(OUT / "sect" / "mines.json", build_mines(sheet))
 	write_json(OUT / "sect" / "bonuses.json", build_bonuses())
+	beasts, beast_faction = build_beasts(base)
+	write_json(OUT / "beasts" / "creatures.json", beasts)
+	write_json(OUT / "beasts" / "faction.json", beast_faction)
 	write_json(OUT / "sect" / "scripts.json", build_scripts())
 	copy_scripts()
 	copy_static()  # 须在 update_translations 之前：它在 towns-chinese.json 底稿上写城堡建筑译名
 	update_translations(faction)
 	write_mod_json(rules)
 	n_branch = sum(1 for c in creatures if c != "mortal" and not c.endswith("Qi") and not c.startswith("spiritBeast"))
-	print(f"兵种 {len(creatures)} 个（分支兵种 {n_branch}），建筑 {sum(1 for b in faction['core:castle']['town']['buildings'].values() if b and b.get('mode') != 'special')} 个等级")
+	print(f"妖兽 {len(beasts)} 个；兵种 {len(creatures)} 个（分支兵种 {n_branch}），建筑 {sum(1 for b in faction['core:castle']['town']['buildings'].values() if b and b.get('mode') != 'special')} 个等级")
 
 
 if __name__ == "__main__":
