@@ -8,7 +8,7 @@
 
 生成（都在 mods/cultivation-core/Content/config/ 下）：
 - sect/faction.json   把原版城堡阵营改成“宗门”：37 个建筑等级、兵营只放凡人、大殿布局、城镇画面建筑位
-- sect/creatures.json 凡人 + 六流派炼气 + 18 分支 × 筑基至化神 + 御兽本命灵兽（外观借原版兵种；ART_GRAPHICS 里的兵种用本模组的正式美术）
+- sect/creatures.json 凡人 + 六流派炼气 + 18 分支 × 筑基至化神 + 御兽本命灵兽（外观借原版兵种；凡人和剑修、体修共 27 个用本模组的正式美术，见 ART_GRAPHICS、ART_SCHOOLS）
 - sect/heroes.json    城堡英雄开局带 20 名本流派炼气弟子
 - sect/mines.json     矿点产量（×10 计量）
 - sect/bonuses.json   流派、境界、分支、防御等标签加成
@@ -101,6 +101,10 @@ MORTAL_BASE = "peasant"  # 数值模板与音效仍借原版农民；战斗动�
 ART_GRAPHICS = {
 	"mortal": "cultivation-core/units/mortal/fanren",
 }
+# 2026-12-01 剑修、体修转正：美术按境界出帧（导到 Sprites*/cultivation-core/units/<流派>/<境界目录>/），
+# 炼气一个兵种用一套；筑基到化神每境三条分支各一个兵种，先共用该境界的帧，分支外观以后再画。数值模板和音效仍借 SCHOOLS 的 base。
+ART_SCHOOLS = ("sword", "body")
+ART_REALM_DIRS = {"qi": "lianqi", "foundation": "zhuji", "core": "jindan", "nascent": "yuanying", "spirit": "huashen"}
 # 美术帧按 frames.py 的节奏出：攻击、受击、防御、死亡每秒 20 帧（帧数即时长），待机每秒 10 帧
 ART_ANIMATION_TIME = OrderedDict([("attack", 1.0), ("walk", 1.0), ("idle", 10.0), ("frameRate", 20.0)])
 
@@ -555,11 +559,12 @@ def build_creatures(sheet: Sheet, base_creatures: dict):
 	creatures = OrderedDict()
 	std = sheet.realm_stats
 
-	def make(cid, name, level, hp, attack, defense, speed, ranged, base_key, cost, upgrades, tags, power, description):
+	def make(cid, name, level, hp, attack, defense, speed, ranged, base_key, cost, upgrades, tags, power, description, art=None):
 		base = base_creatures[base_key]
 		g, sound = creature_graphics(base)
-		if cid in ART_GRAPHICS:
-			g = art_graphics(ART_GRAPHICS[cid])
+		art = art or ART_GRAPHICS.get(cid)
+		if art:
+			g = art_graphics(art)
 		c = OrderedDict()
 		c["name"] = {"singular": name, "plural": name}
 		c["description"] = description
@@ -652,8 +657,9 @@ def build_creatures(sheet: Sheet, base_creatures: dict):
 				else:
 					strength = strength_ratio
 				power = s["power"] * math.sqrt(strength)
+				art = f"cultivation-core/units/{school}/{ART_REALM_DIRS[realm]}" if school in ART_SCHOOLS else None
 				make(creature_id(school, bkey, realm), name, realm_index + 1, hp, attack, defense, speed,
-					 attr["range"] if attr["ranged"] else 0, info["base"], cost, upgrades, tags, power, desc)
+					 attr["range"] if attr["ranged"] else 0, info["base"], cost, upgrades, tags, power, desc, art)
 
 	def beast_tags(bkey, realm, realm_index, s):
 		t = OrderedDict([("realm", tag("CULTIVATION_REALM", realm_index)), ("defense", tag("CULTIVATION_DEFENSE", s["defense"])),
