@@ -13,6 +13,7 @@
 
 - gen.py 不生成的 10 个文件挪进 `tools/core_gen/static/`（目录结构与模组相同，用户选“全部挪”）：`config/terrains.json`、`objects.json`、`resources.json`、`rmg/skeleton.json`、`translations/` 下 artifacts / creatures / maps / resources 四份译名、`NAMING.md`，以及 `towns-chinese.json` 的底稿（其他城镇建筑译名 600 条，去掉了 gen.py 会重写的 74 条城堡建筑键）。gen.py 新增 `copy_static()`，在 `update_translations` 之前拷进模组。
 - 逐字节核对：改动前给 `mods/cultivation-core` 拍快照（771 个文件）。① 挪完重跑 gen.py，`diff -rq` 全部相同；② 删掉模组里这 10 个文件再跑，仍全部相同（新机器能从 git 复原）；③ 沙地 100 → 200 后再跑，只有 `terrains.json` 不同：注释两行、`core:sand` 一行。设定数值表 11-24 以后没改过。
+- 译名测试 `tests/test_cultivation_core_translations.py`（Codex 11-27，原先未跟踪）：改动前 19 项里 18 项报错，都是测试落后于 11-30 的宗门数据。用户选“改到跟上现状再提交”：城堡按 sect/faction.json 补丁合并后核对（弟子院招凡人，去掉的建筑不要译名，gen.py 禁用的铁匠铺、special2、special3 不要求文案），原来核对 castle-building-text.json 的那项改成“faction.json 与 towns-chinese.json 的宗门建筑名称、说明一致”，资源 8 → 9 种并核对陨铁，内部用语正则放行“英雄候选”。改后 19 项全部通过。
 - 沙地改 200 的原因：mapgen 火灵脉的平地是熔岩、困难地形是沙地，沙地 100 时火区困难地形实际是平地。现在开 cultivation-core 时沼泽、荒地、雪、沙都是 200，和 mapgen 的“困难 = 2 点”一致；`mapgen/SCHEMA.md` 11.8 补了一句。
 
 ## 2026-11-30 · Claude · 流派分支与城镇经营：全面实现与无界面验证
