@@ -5,11 +5,13 @@
   "_mods_note": "建图时只加载 vcmi（原版物件），地图因此不依赖任何修仙模组；游戏里开着 cultivation-map 等模组时自动显示水墨美术",
 
   "terrain": {
-    "_note": "平地、道路 → 草地（移动费用 100）；林地、山地（困难，mapgen 费用 2）→ 沼泽（费用 175，原版陆地里最接近 2 倍，且 cultivation-map 有水墨沼泽图块）；乱石、山崖（不可通行）→ 草地上铺满不可通行装饰物（引擎地图编辑器的障碍物填充，草地可用的山、树、石、湖等），盖不住的格改成岩石地形兜底",
+    "_note": "平地、道路 → 草地（移动费用 100）；林地、山地（困难，mapgen 费用 2）→ 沼泽（费用 175，原版陆地里最接近 2 倍，且 cultivation-map 有水墨沼泽图块）；乱石、山崖（不可通行）→ 草地上铺满不可通行装饰物（引擎地图编辑器的障碍物填充，草地可用的山、树、石、湖等），盖不住的格改成岩石地形兜底。xiuxian-mapgen/3 起有 ground 地表层时按 ground 写地形（五行地表：草地、泥土、熔岩、沙、雪、沼泽、荒地；河道与海为水），map 只在旧格式（无 ground）时用；山脉 ^ 与乱石同样铺障碍物；浅滩 % 是可走的陆地，画 waterRiver 河流贴图",
     "map": {".": "grass", "=": "grass", "f": "swamp", "h": "swamp", "x": "grass", "#": "grass"},
     "base": "grass",
-    "obstacle_chars": ["x", "#"],
-    "road_chars": ["="],
+    "obstacle_chars": ["x", "#", "^"],
+    "road_chars": ["=", ":"], "river_chars": ["%"], "river_type": "waterRiver",
+    "ground": {"g": "grass", "d": "dirt", "l": "lava", "s": "sand", "n": "snow", "m": "swamp", "r": "rough",
+               "w": "water", "u": "subterra", "k": "rock"},
     "road_type": "cobblestoneRoad",
     "decorations_percentage": 8
   },
@@ -100,16 +102,20 @@
     "portal":              {"candidates": [["monolithTwoWay", "@monolith"]]},
     "auspicious_beast":    {"candidates": [["faerieRing", "faerieRing"], ["fountainOfFortune", "fountainOfFortune"]]},
     "wandering":           {"candidates": [["monster", "@guard_creature"]], "builtin_guard": true},
-    "gate_guard":          {"candidates": [["garrisonHorizontal", "normal"], ["garrisonVertical", "normal"]], "builtin_guard": true}
+    "ferry":               {"candidates": [["shipyard", "object"], ["boat", "boatCastle"]], "boat": "boatCastle", "_note": "渡口 → 原版船坞；出船格（引擎 CGShipyard 的顺序里第一个空水面）上放一条船（设定：每个渡口停 1 条渡船）。原版船坞只能从下方进入，朝南的海岸放不下时兜底：只在渡口旁的水面上停一条船（不能再买船）"},
+    "sea_guard":           {"candidates": [["monster", "@guard_creature"]], "builtin_guard": true, "_note": "海路守军：站在小岛登岸滩上的野怪（鳞、介两类）"},
+    "underground_gate":    {"candidates": [["subterraneanGate", "object"]], "_note": "地下通道：原版地下入口，两端成对"},
+    "gate_guard":          {"candidates": [["garrisonHorizontal", "normal"], ["garrisonVertical", "normal"], ["monster", "@guard_creature"]], "builtin_guard": true,
+                            "_note": "关口守军 → 驻军（两侧都要能进）；VCMI 地形校正把关口一侧改成水、驻军放不下时，兜底改成同战力的野怪站在关口上"}
   },
 
   "shift": {
     "_note": "原版物件多为多格、只能从下方或侧面进入。mapgen 的格放不下时，访问格可在这个半径内平移（不平移到道路、障碍格上）；关口、禁制、首领双巢不平移；金丹禁制密室（3×3）里最多平移 1 格，中枢内室最多 2 格（墓穴三格宽，要给洗髓池让出位置）",
     "default": 3, "in_pocket": 1, "in_hub_room": 2,
     "by_type": {"gate_guard": 0, "seal_jindan": 0, "seal_yuanying": 0, "boss_lair": 0, "town": 4, "city_site": 4,
-                "mine_lingshi": 3, "mine_wood": 3, "mine_ore": 3, "mine_element": 3},
-    "retry_extra": 3,
-    "_retry_extra_note": "正常半径放不下时，再放宽 retry_extra 格重试一轮（平移半径为 0 的物件不放宽）",
+                "mine_lingshi": 3, "mine_wood": 3, "mine_ore": 3, "mine_element": 3, "ferry": 5, "underground_gate": 1},
+    "retry_extra": 5,
+    "_retry_extra_note": "正常半径放不下时，再放宽 retry_extra 格重试一轮（平移半径为 0 的物件不放宽）。第八轮从 3 改 5：带水预设边长缩小后窄陆地上物件更密，原版物件占 2–4 格宽，放不下的变多（16 张抽样图里 4 张 → 1 张）",
     "allow_road": ["town", "city_site"],
     "_allow_road_note": "城镇 5×3 占地大，平移后仍放不下时最后一轮允许压住道路格（不压关口通道和已保留的访问格），连通性由引擎读回检查把关"
   },
@@ -146,7 +152,7 @@
     "境界":     {"limiter": {"heroLevel": 10}, "reward": {"spells": ["core:dimensionDoor"]}}
   },
 
-  "order": ["town", "gate_guard", "seal_yuanying", "seal_jindan", "portal", "boss_lair", "city_site",
+  "order": ["town", "ferry", "underground_gate", "sea_guard", "gate_guard", "seal_yuanying", "seal_jindan", "portal", "boss_lair", "city_site",
             "secret_realm", "vault", "seated_cave", "adventure", "marrow_pool", "dao_platform",
             "mine_lingshi", "mine_wood", "mine_ore", "mine_element", "rogue_camp", "beast_nest", "observatory",
             "bounty", "tomb", "spring", "enlightenment_stele", "post_station", "wild_field", "auspicious_beast",

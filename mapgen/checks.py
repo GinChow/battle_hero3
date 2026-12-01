@@ -1,5 +1,6 @@
 """生成后自动检查。每项返回 {"name", "ok", "detail"}。"""
 import math
+import statistics
 from collections import Counter
 
 from .grid import CENTER, rot_zone, zone_id, zone_name
@@ -44,7 +45,7 @@ def run_checks(st, cfg, objects, lineages):
     def add(name, ok, detail):
         res.append({"name": name, "ok": bool(ok), "detail": detail})
 
-    cell_of = lambda o: g.idx(o["x"], o["y"])
+    cell_of = lambda o: g.idx(o["x"], o["y"], o.get("level", 0))
     town_dist = [st.dist_from([t]) for t in st.towns]
     st.town_dist = town_dist
 
@@ -69,7 +70,7 @@ def run_checks(st, cfg, objects, lineages):
         allowed.add((gt["a"], gt["b"]))
         allowed.add((gt["b"], gt["a"]))
     leaks = set()
-    for i in range(g.n):
+    for i in g.surface():
         if not st.passable(i):
             continue
         for j in g.neighbors8[i]:
@@ -77,6 +78,16 @@ def run_checks(st, cfg, objects, lineages):
                 leaks.add((zone_name(st.zone[i]), zone_name(st.zone[j])))
     add("分区只经关口相通", not leaks, ("越界 %s" % sorted(leaks)) if leaks else "%d 个关口，出生区之间不直连" % len(st.gates))
 
+    if st.fair:
+        _fair_checks(st, cfg, objects, town_dist, add, cell_of)
+    else:
+        _rotational_checks(st, cfg, objects, town_dist, add, cell_of)
+    _common_checks(st, cfg, objects, lineages, town_dist, add, cell_of)
+    return res
+
+
+def _rotational_checks(st, cfg, objects, town_dist, add, cell_of):
+    g = st.grid
     # 4. 地形与分区旋转对称
     asym = [i for i in range(g.n)
             if st.terrain[g.rot(i)] != st.terrain[i] or st.zone[g.rot(i)] != rot_zone(st.zone[i], 1)]
@@ -129,6 +140,8 @@ def run_checks(st, cfg, objects, lineages):
         "%d 类物件逐类比较四家路程多重集合：%d 类完全相同（含首领双巢、元婴禁制）；中枢内室成对物件（洗髓池、#14、#15）最大差 %s 点（容差 %s）"
         % (len(cats), len([c for c in cats if c not in CENTER_PAIR]), _fmt(pair_gap), tol))
 
+
+def _common_checks(st, cfg, objects, lineages, town_dist, add, cell_of):
     # 8. 数量与预算
     have = Counter()
     for o in objects:
@@ -168,14 +181,18 @@ def run_checks(st, cfg, objects, lineages):
     target = [round(n * f) for f in wv["neutral_split"]]
     if n and any(abs(a - b) > 1 for a, b in zip(split["Z0"], target)):
         errs.append("中立区分波 %s 偏离 %s" % (split["Z0"], target))
-    limit = getattr(st, "wave3_limit", None)
-    if limit is not None:
+    limits = getattr(st, "wave3_limits", None)
+    limit = None
+    if limits is not None:
+        limit = "/".join(str(_fmt(limits[k])) for k in range(4)) if len(set(limits.values())) > 1 else _fmt(limits[0])
         far3 = []
+        under = getattr(st, "wave3_limits_under", None) or limits
         for o in objects:
             if o["zone_kind"] == "neutral" and o["wave"] == 3:
                 k = zone_id(o["zone"]) - 4
                 c = cell_of(o)
-                if min(town_dist[k][c], town_dist[(k + 1) % 4][c]) > limit:
+                lim_k = (under if o.get("level") else limits)[k]          # 地下的第三波另有上限
+                if min(town_dist[k][c], town_dist[(k + 1) % 4][c]) > lim_k:
                     far3.append(o["id"])
         if far3:
             errs.append("第三波不在近出生区一带 %s" % far3[:5])
@@ -224,7 +241,163 @@ def run_checks(st, cfg, objects, lineages):
     n_center = sum(1 for o in objects if o["zone_kind"] == "center" and types[o["type"]].get("one_time"))
     add("中央一次性物件守军不低于元婴档", not weak,
         ("守军不足 %s" % weak[:6]) if weak else "中央区 %d 处一次性物件都有元婴或化神守军（等效战力 ≥ %s）" % (n_center, lo))
-    return res
+    if st.boats or any(st.water):
+        _water_checks(st, cfg, objects, town_dist, add, cell_of)
+    if st.levels > 1:
+        _underground_checks(st, cfg, objects, town_dist, add, cell_of)
+
+
+def _underground_checks(st, cfg, objects, town_dist, add, cell_of):
+    """地下：各中立区挪到地下的一次性内容逐波相同、比例约为 underground_share；洞与洞之间隔着岩壁；
+    每个洞都有地下通道；地下物件四家都到得了（已在“主城可达全部物件”里）。"""
+    from .underground import ug_opts
+    g = st.grid
+    types = cfg["object_types"]
+    on, n, share, cshare = ug_opts(cfg)
+    errs = []
+    per = {}
+    tot = {}
+    for o in objects:
+        if 4 <= zone_id(o["zone"]) < 8 and types[o["type"]].get("one_time") and o["wave"]:
+            tot.setdefault(o["zone"], Counter())[o["wave"]] += 1
+            if o.get("level"):
+                per.setdefault(o["zone"], Counter())[o["wave"]] += 1
+    rows = {z: tuple(per.get(z, Counter()).get(w, 0) for w in (1, 2, 3)) for z in ("Z0", "Z1", "Z2", "Z3")}
+    if len(set(rows.values())) != 1:
+        errs.append("四个中立区地下各波数量不同 %s" % rows)
+    t0 = sum(tot.get("Z0", Counter()).values())
+    u0 = sum(rows["Z0"])
+    want = tuple(st.ug_moved.get("neutral_wave%d" % w, 0) for w in (1, 2, 3))   # 每波 round(share × 件数)，不超过可挪的件数
+    if rows["Z0"] != want:
+        errs.append("地下各波 %s，应为 %s" % (list(rows["Z0"]), list(want)))
+    owner = {}
+    for cave in st.caves:
+        for u in cave["cells"]:
+            owner[u] = cave["index"]
+    touch = 0
+    for u, ci in owner.items():
+        if not st.passable(u):
+            continue
+        for v in g.neighbors8[u]:
+            if v in owner and owner[v] != ci and st.passable(v):
+                touch += 1
+    if touch:
+        errs.append("不同洞穴之间有 %d 处没隔岩壁" % touch)
+    with_pass = {p["cave"] for p in st.passages}
+    lost = [c["index"] for c in st.caves if c["index"] not in with_pass]
+    if lost:
+        errs.append("洞穴 %s 没有地下通道" % lost)
+    if any(o.get("formation_lineage") and o["wave"] != 1 for o in objects):
+        errs.append("地下阵图不在第一波")
+    add("地下规则", not errs, "; ".join(errs) if errs else
+        "洞穴 %d 个、地下通道 %d 对；每个中立区地下一次性内容按波 %s（共 %d / %d，约 %.0f%%）%s；洞与洞之间隔着岩壁"
+        % (len(st.caves), len(st.passages), list(rows["Z0"]), u0, t0, 100 * u0 / max(1, t0),
+           "；中央区挪下 %d 处" % st.ug_moved.get("center", 0) if st.ug_moved.get("center") else ""))
+
+
+def _water_checks(st, cfg, objects, town_dist, add, cell_of):
+    """水域：每个出生区有渡口；要坐船才能到的一次性内容只在中立区、中央区；大陆数；中枢所在陆地四家都能到；河道不连海。"""
+    from .grid import travel
+    from .water import water_opts
+    g = st.grid
+    types = cfg["object_types"]
+    errs = []
+    ferries = Counter(o["zone"] for o in objects if o["type"] == "ferry")
+    for k in range(4):
+        if not ferries.get("B%d" % k):
+            errs.append("B%d 没有渡口" % k)
+    cost = [st.cost_table.get(t) for t in st.terrain]
+    land = [travel(g, [t], cost, st.links()) for t in st.towns]            # 不坐船（可走传送阵、地下通道）
+    # 要坐船才能到：四家主城都没法不坐船走到（小岛、海峡小岛等）
+    boat_only = [o for o in objects if all(math.isinf(land[k][cell_of(o)]) for k in range(4))]
+    bad = [o["id"] for o in boat_only if types[o["type"]].get("one_time") and o["zone_kind"] == "birth"]
+    if bad:
+        errs.append("出生区有要坐船才能到的一次性内容 %s" % bad[:4])
+    for k in range(4):
+        miss = [o["id"] for o in objects if o["zone"] == "B%d" % k and math.isinf(land[k][cell_of(o)])]
+        if miss:
+            errs.append("B%d 自家物件陆路到不了 %s" % (k, miss[:3]))
+    walk = [travel(g, [t], cost, None) for t in st.towns]                    # 只靠步行
+    groups = []
+    for k in range(4):
+        for grp in groups:
+            if not math.isinf(walk[k][st.towns[grp[0]]]):
+                grp.append(k)
+                break
+        else:
+            groups.append([k])
+    want = water_opts(cfg)[1]
+    if len(groups) != want:
+        errs.append("步行相连的大陆 %d 块（应 %d 块）：%s" % (len(groups), want, groups))
+    if any(math.isinf(town_dist[k][st.hub]) for k in range(4)):
+        errs.append("中枢所在陆地有主城到不了")
+    river_sea = sum(1 for i in g.surface() if st.terrain[i] == "river" and any(st.water[j] for j in g.neighbors8[i]))
+    if river_sea:
+        errs.append("河道与水面相连 %d 格" % river_sea)
+    n_boat = sum(1 for o in boat_only if types[o["type"]].get("one_time"))
+    add("水路规则", not errs, "; ".join(errs[:5]) if errs else
+        "渡口 %d 个（出生区各 %d）；要坐船才能到的一次性内容 %d 处，全在中立区或中央区；步行相连的大陆 %d 块 %s；四家都能到中枢；河道不连海"
+        % (sum(ferries.values()), ferries.get("B0", 0), n_boat, len(groups), ["/".join("B%d" % k for k in grp) for grp in groups]))
+
+
+def fairness_rows(st, cfg, objects, town_dist, cell_of):
+    """fair 模式的物件级公平检查（布局级的在 natural.layout_fairness）。每行四个数（四家），要求 max ≤ min × tolerance。
+    “顺时针侧”指 B_k 与 Z_k（B_k 顺时针方向的邻区），“逆时针侧”指 B_k 与 Z_(k-1)。"""
+    from .content import wave_groups
+    from .natural import ratio
+    tol = cfg["fairness"]["tolerance"]
+    types = cfg["object_types"]
+    rows = []
+
+    def add(name, vals, group):
+        r = ratio(vals)
+        rows.append({"name": name, "group": group, "values": [round(v, 2) for v in vals], "ratio": round(r, 4),
+                     "ok": r <= tol + 1e-9})
+
+    one = lambda o: types[o["type"]].get("one_time", False)
+    by_zone = {}
+    for o in objects:
+        by_zone.setdefault(o["zone"], []).append(o)
+    sides = (("顺时针侧", lambda k: k), ("逆时针侧", lambda k: (k - 1) % 4))
+    for side, zk in sides:
+        add("主城→%s中立区一次性物件中位路程" % side,
+            [statistics.median(town_dist[k][cell_of(o)] for o in by_zone["Z%d" % zk(k)] if one(o)) for k in range(4)],
+            "相邻中立区")
+    for t in sorted({o["type"] for o in by_zone["B0"]}):
+        if t == "town":
+            continue
+        vals = []
+        for k in range(4):
+            ds = [town_dist[k][cell_of(o)] for o in by_zone["B%d" % k] if o["type"] == t]
+            vals.append(sum(ds) / len(ds))
+        add("出生区 %s 平均路程" % types[t]["name"], vals, "出生区物件")
+    wg = wave_groups(objects, town_dist, types, key_zone=lambda o: zone_id(o["zone"]), cell=cell_of)
+    for w in (1, 2, 3):
+        for s, (side, _) in enumerate(sides):
+            add("中立区第 %d 波（%s）中位路程" % (w, side), wg.get((w, s), [0, 0, 0, 0]), "中立区分波")
+    return rows
+
+
+def _fair_checks(st, cfg, objects, town_dist, add, cell_of):
+    # 4'. 出生区内容同类同量：守军、奖励、波次逐件相同（位置不同）
+    bkey = lambda o: (o["type"], repr(o.get("guard")), repr(o.get("reward")), o.get("wave"), o.get("adventure_id"))
+    sets = [sorted(bkey(o) for o in objects if o["zone"] == "B%d" % k) for k in range(4)]
+    counts = Counter(o["type"] for o in objects if o["zone"] == "B0")
+    add("出生区内容同类同量", all(x == sets[0] for x in sets),
+        "每家 %d 件，类型、守军、奖励逐件相同（位置不同）：%s" % (len(sets[0]), "、".join(
+            "%s %d" % (cfg["object_types"][t]["name"], n) for t, n in sorted(counts.items())))
+        if all(x == sets[0] for x in sets) else "四家出生区内容不一致")
+    # 5'. 布局级公平（生成时已检查，这里按最终地形重算）
+    from .natural import layout_fairness
+    lay = layout_fairness(st, town_dist)
+    rows = fairness_rows(st, cfg, objects, town_dist, cell_of)
+    st.fairness = lay + rows
+    tol = cfg["fairness"]["tolerance"]
+    for name, part in (("公平：布局（主城到相邻中立区、中枢，出生区面积）", lay), ("公平：物件路程（出生区、相邻中立区、各波）", rows)):
+        bad = [r for r in part if not r["ok"]]
+        worst = max(part, key=lambda r: r["ratio"])
+        add(name, not bad, ("超出容差：" + "；".join("%s %s（%.3f）" % (r["name"], r["values"], r["ratio"]) for r in bad[:4]))
+            if bad else "%d 组全部 ≤ ×%.2f，最大偏差 %.1f%%（%s）" % (len(part), tol, (worst["ratio"] - 1) * 100, worst["name"]))
 
 
 def _fmt(v):

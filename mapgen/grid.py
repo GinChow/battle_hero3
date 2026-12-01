@@ -39,25 +39,36 @@ def rot_zone(z, k):
 
 
 class Grid:
-    def __init__(self, w, h):
-        assert w == h, "旋转对称要求正方形地图"
-        self.w, self.h, self.n = w, h, w * h
+    """levels=2 时下标 [0, w*h) 为地表、[w*h, 2*w*h) 为地下；邻格只在同一层内，跨层只经地下通道（portals）。"""
+
+    def __init__(self, w, h, levels=1):
+        assert w == h, "地图须为正方形"
+        self.w, self.h, self.levels = w, h, levels
+        self.plane = w * h
+        self.n = self.plane * levels
         self._rot = [self._rot_index(i) for i in range(self.n)]
         self.neighbors8 = [self._nbrs(i, True) for i in range(self.n)]
         self.neighbors4 = [self._nbrs(i, False) for i in range(self.n)]
 
     def xy(self, i):
+        i %= self.plane
         return i % self.w, i // self.w
 
-    def idx(self, x, y):
-        return y * self.w + x
+    def level(self, i):
+        return i // self.plane
+
+    def idx(self, x, y, level=0):
+        return level * self.plane + y * self.w + x
+
+    def surface(self):
+        return range(self.plane)
 
     def inside(self, x, y):
         return 0 <= x < self.w and 0 <= y < self.h
 
     def _rot_index(self, i):
         x, y = self.xy(i)
-        return self.idx(self.w - 1 - y, x)
+        return self.idx(self.w - 1 - y, x, self.level(i))
 
     def rot(self, i, k=1):
         for _ in range(k % 4):
@@ -86,6 +97,7 @@ class Grid:
 
     def _nbrs(self, i, diag):
         x, y = self.xy(i)
+        lv = self.level(i)
         out = []
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
@@ -95,10 +107,12 @@ class Grid:
                     continue
                 nx, ny = x + dx, y + dy
                 if self.inside(nx, ny):
-                    out.append(self.idx(nx, ny))
+                    out.append(self.idx(nx, ny, lv))
         return out
 
     def cheb(self, a, b):
+        if self.level(a) != self.level(b):
+            return 10 ** 6
         ax, ay = self.xy(a)
         bx, by = self.xy(b)
         return max(abs(ax - bx), abs(ay - by))
@@ -132,30 +146,68 @@ class ValueNoise:
         return a * (1 - ty) + b * ty
 
 
-def dijkstra(grid, sources, step_cost, portals=None, diag_factor=1.0, limit=None):
-    """多源最短路。step_cost(i) 返回进入 i 的费用，None 表示不可通行。
-    portals: {i: j} 传送阵，站在 i 上可 0 费用到 j（双向需两条都给）。"""
+class FractalNoise:
+    """分形噪声（若干层值噪声叠加，每层格距减半、振幅乘 persistence），可选域扭曲（domain warp）：
+    先用两张低频噪声把采样坐标推开 warp 格，等高线就不再是规整的方块/圆弧。取值约 [0, 1]。"""
+
+    def __init__(self, rng, w, h, cell, octaves=4, persistence=0.5, warp=0.0, warp_cell=None):
+        self.layers = []
+        amp, c, tot = 1.0, float(cell), 0.0
+        for _ in range(octaves):
+            self.layers.append((amp, ValueNoise(rng, w + 2 * int(warp) + 4, h + 2 * int(warp) + 4, max(2, int(round(c))))))
+            tot += amp
+            amp *= persistence
+            c /= 2
+        self.tot = tot
+        self.warp = warp
+        self.off = int(warp) + 2
+        if warp:
+            wc = max(2, int(round(warp_cell or cell)))
+            self.wx = ValueNoise(rng, w + 4, h + 4, wc)
+            self.wy = ValueNoise(rng, w + 4, h + 4, wc)
+
+    def __call__(self, x, y):
+        if self.warp:
+            x, y = x + self.warp * (2 * self.wx(x, y) - 1), y + self.warp * (2 * self.wy(x, y) - 1)
+        x, y = x + self.off, y + self.off
+        return sum(a * nz(x, y) for a, nz in self.layers) / self.tot
+
+
+def travel(grid, sources, cost, portals=None, water=None, boats=None, board=2, land=2, sail=1, limit=None):
+    """多源最短路（8 方向，斜走同价）。cost[i] 为走进陆地格 i 的点数，None 不可走。
+    water[i] 为真的是可行船的水格：只能从 boats（渡口格）登船进入（board 点），水格之间每格 sail 点，
+    从水格上岸到任何可走的陆地格 land 点（不看该格地形费用）。portals {i: j}：站在 i 上 0 点到 j（地下通道也按此连）。"""
     inf = float("inf")
-    dist = [inf] * grid.n
+    n = grid.n
+    dist = [inf] * n
     heap = []
     for s in sources:
         dist[s] = 0
         heap.append((0, s))
     heapq.heapify(heap)
-    w = grid.w
+    nb = grid.neighbors8
     while heap:
         d, i = heapq.heappop(heap)
         if d > dist[i]:
             continue
         if limit is not None and d > limit:
             break
-        ix = i % w
-        for j in grid.neighbors8[i]:
-            c = step_cost(j)
-            if c is None:
-                continue
-            if diag_factor != 1.0 and (j % w) != ix and (j - i) not in (w, -w):
-                c = c * diag_factor
+        on_water = water is not None and water[i]
+        can_board = boats is not None and i in boats
+        for j in nb[i]:
+            if water is not None and water[j]:
+                if on_water:
+                    c = sail
+                elif can_board:
+                    c = board
+                else:
+                    continue
+            else:
+                c = cost[j]
+                if c is None:
+                    continue
+                if on_water:
+                    c = land
             nd = d + c
             if nd < dist[j]:
                 dist[j] = nd

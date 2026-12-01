@@ -1,4 +1,6 @@
 """2026-11-19 · Claude：大地图随机生成器 mapgen 的可复现、对称、连通、数量预算、波次、阵图分配、中央中枢与地图尺寸校验。
+2026-11-26 · Claude：第七轮起默认 fair（公平但不对称）；MapgenTests 里原有的对称类断言改为显式用 rotational，
+FairMapTests 校验 fair 模式（不对称、出生区同类同量、±10% 公平检查用 map.json 重算、五行地表、河道与浅滩）。
 
 连通与路程用 map.json 自己的数据重新算一遍，不依赖生成器内部实现。
 """
@@ -17,15 +19,16 @@ sys.path.insert(0, ROOT)
 
 from mapgen import generate, load_config  # noqa: E402
 
-COST = {".": 1, "=": 1, "f": 2, "h": 2}
+COST = {".": 1, "=": 1, "f": 2, "h": 2, "%": 1, ":": 2}
 SEEDS = (3, 42)
+FAIR_SEEDS = (2, 9)
 _CACHE = {}
 
 
-def gen(seed, lineages=None, size=None):
-    key = (seed, tuple(lineages or ()), size)
+def gen(seed, lineages=None, size=None, symmetry="rotational"):
+    key = (seed, tuple(lineages or ()), size, symmetry)
     if key not in _CACHE:
-        _CACHE[key] = generate(seed, size=size, lineages=lineages)
+        _CACHE[key] = generate(seed, size=size, lineages=lineages, options={"symmetry": symmetry})
     return _CACHE[key]
 
 
@@ -35,12 +38,15 @@ def rot(w, x, y, k=1):
     return x, y
 
 
-def dijkstra(m, start):
+def dijkstra(m, start, boats=True):
+    """8 方向最短路；传送阵 0 点；有水时从渡口登船进相邻水格 2 点、水格之间 1 点、上岸 2 点（boats=False 时不坐船）。"""
     w, h = m["width"], m["height"]
     portals = {}
     for p in m["portals"]:
         a, b = map(tuple, p["ends"])
         portals[a], portals[b] = b, a
+    ferries = {(f["x"], f["y"]) for f in (m.get("water") or {}).get("ferries", [])} if boats else set()
+    wet = lambda x, y: m["terrain"][y][x] == "w"
     dist = {start: 0}
     heap = [(0, start)]
     while heap:
@@ -50,10 +56,18 @@ def dijkstra(m, start):
         nxt = [((x + dx, y + dy), None) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
         if (x, y) in portals:
             nxt.append((portals[(x, y)], 0))
+        on_water = wet(x, y)
         for (nx, ny), fixed in nxt:
             if not (0 <= nx < w and 0 <= ny < h):
                 continue
-            c = fixed if fixed is not None else COST.get(m["terrain"][ny][nx])
+            if fixed is not None:
+                c = fixed
+            elif wet(nx, ny):
+                c = 1 if on_water else (2 if (x, y) in ferries else None)
+            else:
+                c = COST.get(m["terrain"][ny][nx])
+                if c is not None and on_water:
+                    c = 2
             if c is None:
                 continue
             if d + c < dist.get((nx, ny), math.inf):
@@ -79,8 +93,10 @@ class MapgenTests(unittest.TestCase):
             with open(os.path.join(tmp, "seed-42", "map.json"), encoding="utf-8") as f:
                 cli = json.load(f)
             self.assertTrue(os.path.getsize(os.path.join(tmp, "seed-42", "preview.html")) > 10000)
-        mine = json.loads(json.dumps(gen(42), ensure_ascii=False))
+        mine = json.loads(json.dumps(gen(42, symmetry="fair"), ensure_ascii=False))
         self.assertEqual(cli, mine)
+        self.assertEqual(cli["format"], "xiuxian-mapgen/3")
+        self.assertEqual(cli["params"]["options"]["symmetry"], "fair")
         self.assertEqual((cli["width"], cli["height"]), (97, 97))
         self.assertNotEqual(gen(3)["terrain"], gen(42)["terrain"])
 
@@ -345,15 +361,15 @@ class MapgenTests(unittest.TestCase):
             generate(1, ["剑修", "体修", "符修", "丹修"])
         with tempfile.TemporaryDirectory() as tmp:
             out = subprocess.run([sys.executable, "-m", "mapgen", "--seeds", "42,3", "--size", "73", "--no-preview",
-                                  "--out", tmp], cwd=ROOT, capture_output=True, text=True)
+                                  "--symmetry", "rotational", "--out", tmp], cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr + out.stdout)
-            self.assertEqual(sorted(os.listdir(tmp)), ["seed-3-s73", "seed-42-s73"])
-            self.assertFalse(os.path.exists(os.path.join(tmp, "seed-42-s73", "preview.html")))
-            with open(os.path.join(tmp, "seed-42-s73", "map.json"), encoding="utf-8") as f:
+            self.assertEqual(sorted(os.listdir(tmp)), ["seed-3-s73-rot", "seed-42-s73-rot"])
+            self.assertFalse(os.path.exists(os.path.join(tmp, "seed-42-s73-rot", "preview.html")))
+            with open(os.path.join(tmp, "seed-42-s73-rot", "map.json"), encoding="utf-8") as f:
                 self.assertEqual(json.load(f), json.loads(json.dumps(m73, ensure_ascii=False)))
 
     def test_same_lineage_for_all_houses_and_free_rewards_still_generate(self):
-        m = generate(5, lineages=["剑修"] * 4)
+        m = generate(5, lineages=["剑修"] * 4)          # 默认 fair
         self.assertTrue(all(c["ok"] for c in m["checks"]))
         per = Counter(o["formation_lineage"] for o in m["objects"] if o.get("formation_lineage"))
         self.assertEqual(per["剑修"], 4)
@@ -361,7 +377,7 @@ class MapgenTests(unittest.TestCase):
         self.assertTrue(m["warnings"])
         cfg = load_config()
         cfg["copy_rewards"] = False
-        m = generate(42, config=cfg)
+        m = generate(42, config=cfg, options={"symmetry": "rotational"})
         by_grade = cfg["zone_content"]["neutral"]["vault"]["guard_by_grade"]
         for o in m["objects"]:
             if o["type"] == "vault":
@@ -404,6 +420,469 @@ class MapgenTests(unittest.TestCase):
                 self.fail("中央区不放游荡妖兽")
         caves = [o["guard"]["head"]["name"] for o in m["objects"] if o["type"] == "seated_cave"]
         self.assertEqual(len(set(caves)), 4)
+
+
+def median(v):
+    v = sorted(v)
+    n = len(v)
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+
+
+def ratio(v):
+    return max(v) / min(v) if min(v) > 0 else math.inf
+
+
+def fair_groups(tc, m):
+    """用 map.json 重算 fair 模式的公平检查各组（四家数值），顺带断言四家能到全部物件。"""
+    types = load_config()["object_types"]
+    d = [dijkstra(m, (t["x"], t["y"])) for t in towns(m)]
+    for k in range(4):
+        missing = [o["id"] for o in m["objects"] if (o["x"], o["y"]) not in d[k]]
+        tc.assertEqual(missing, [], "B%d 到不了" % k)
+    zone_cells = {}
+    for (x, y) in d[0]:
+        if m["terrain"][y][x] in COST:
+            zone_cells.setdefault(m["legend"]["zones"][m["zones"][y][x]], []).append((x, y))
+    groups = {}
+    for side, zk in (("cw", lambda k: k), ("ccw", lambda k: (k - 1) % 4)):
+        groups["nearest-" + side] = [min(d[k][c] for c in zone_cells["Z%d" % zk(k)]) for k in range(4)]
+        for w in (1, 2, 3):
+            groups["wave%d-%s" % (w, side)] = [median(d[k][(o["x"], o["y"])] for o in m["objects"]
+                                                      if o["zone"] == "Z%d" % zk(k) and o["wave"] == w
+                                                      and types[o["type"]].get("one_time")) for k in range(4)]
+    c = tuple(m["center"])
+    groups["hub"] = [d[k][c] for k in range(4)]
+    for t in {o["type"] for o in m["objects"] if o["zone"] == "B0" and o["type"] not in ("town", "ferry")}:
+        groups["birth-" + t] = [sum(d[k][(o["x"], o["y"])] for o in m["objects"] if o["zone"] == "B%d" % k
+                                    and o["type"] == t) / sum(1 for o in m["objects"] if o["zone"] == "B%d" % k
+                                                              and o["type"] == t) for k in range(4)]
+    bf = {o["zone"]: (o["x"], o["y"]) for o in m["objects"] if o["type"] == "ferry" and o.get("ferry_kind") == "birth"}
+    if bf:
+        groups["ferry"] = [d[k][bf["B%d" % k]] for k in range(4)]
+    return groups
+
+
+class FairMapTests(unittest.TestCase):
+    """fair 模式：整图不对称，四家出生区内容同类同量，路程按 ±10% 检查（全部用 map.json 重算）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = load_config()
+        cls.tol = cls.cfg["fairness"]["tolerance"]
+
+    def test_not_rotation_copied_but_birth_content_matches(self):
+        for seed in FAIR_SEEDS:
+            m = gen(seed, symmetry="fair")
+            self.assertEqual(m["params"]["options"]["symmetry"], "fair")
+            w = m["width"]
+            same = sum(1 for y in range(w) for x in range(w)
+                       if m["terrain"][rot(w, x, y)[1]][rot(w, x, y)[0]] == m["terrain"][y][x])
+            self.assertLess(same / (w * w), 0.8, "fair 模式的地形不应是旋转复制")
+            key = lambda o: (o["type"], json.dumps(o.get("guard"), sort_keys=True), json.dumps(o.get("reward"), sort_keys=True),
+                             o.get("wave"), o.get("adventure_id"))
+            sets = [sorted(key(o) for o in m["objects"] if o["zone"] == "B%d" % k) for k in range(4)]
+            self.assertTrue(all(s == sets[0] for s in sets))
+            self.assertTrue(all(c["ok"] for c in m["checks"]), [c for c in m["checks"] if not c["ok"]])
+
+    def test_fairness_recomputed_from_map_json(self):
+        for seed in FAIR_SEEDS:
+            m = gen(seed, symmetry="fair")
+            for name, v in fair_groups(self, m).items():
+                self.assertLessEqual(ratio(v), self.tol + 1e-9, (seed, name, v))
+            self.assertLessEqual(m["fairness"]["max_ratio"], self.tol)
+            passable = [sum(1 for y in range(m["width"]) for x in range(m["width"])
+                            if m["zones"][y][x] == str(k) and m["terrain"][y][x] in COST) for k in range(4)]
+            self.assertLessEqual(ratio(passable), self.cfg["fairness"]["birth_area_tolerance"] + 1e-9, passable)
+
+    def test_terrain_by_element_rivers_and_gates(self):
+        gc = self.cfg["natural"]["ground"]
+        for seed in FAIR_SEEDS:
+            m = gen(seed, symmetry="fair")
+            w = m["width"]
+            g2n = {c: v["ground"] for c, v in m["legend"]["ground"].items()}
+            zinfo = {z["char"]: z for z in m["zone_info"]}
+            for z in m["zone_info"]:
+                if z["element"]:
+                    self.assertEqual(z["ground"], gc["elements"][z["element"]], z["id"])
+            for y in range(w):
+                for x in range(w):
+                    t, gd = m["terrain"][y][x], g2n[m["ground"][y][x]]
+                    if t in ".=":
+                        self.assertIn(gd, gc["plain_types"], (x, y))
+                    if t in "fh:":
+                        self.assertEqual(gd, zinfo[m["zones"][y][x]]["ground"][1], (x, y))
+                    if t == "~":
+                        self.assertEqual(gd, "water")
+                    self.assertNotEqual(t, "#", "fair 模式不用 2 格山崖")
+            kinds = Counter(c["kind"] for c in m["connections"])
+            self.assertEqual(sum(kinds.values()), 12)
+            for c in m["connections"]:
+                if c["kind"] == "ford":
+                    self.assertTrue(any(m["terrain"][p[1]][p[0]] == "%" for p in c["passage"]))
+            for r in m["rivers"]:
+                self.assertTrue(all(m["terrain"][y][x] in "~%" for x, y in r["cells"]))
+        self.assertTrue(any(gen(s, symmetry="fair")["rivers"] for s in FAIR_SEEDS))
+
+    def test_bad_option_is_rejected(self):
+        for bad in ({"water_ratio": 0.7}, {"continents": 3}, {"islands": 13}, {"center_island": "yes"},
+                    {"symmetry": "rotational", "water_ratio": 0.2}, {"no_such_option": 1}):
+            with self.assertRaises(ValueError, msg=bad):
+                generate(1, options=bad)
+        with self.assertRaises(ValueError):
+            generate(1, options={"symmetry": "mirror"})
+        with self.assertRaises(ValueError):
+            generate(1, options={"preset": "不存在的预设"})
+
+
+WATER_CASES = (("内海", 4), ("群岛", 4))
+
+
+class WaterMapTests(unittest.TestCase):
+    """阶段 B：水域、渡口、海路守军、大陆数、坐船可达（全部用 map.json 重算）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = load_config()
+        cls.maps = {p: generate(seed, options={"preset": p}) for p, seed in WATER_CASES}
+
+    def test_presets_keep_totals_and_pass_checks(self):
+        base = Counter(o["type"] for o in gen(42, symmetry="rotational")["objects"])
+        for p, m in self.maps.items():
+            spec = self.cfg["presets"][p]
+            self.assertEqual(m["params"]["options"]["preset"], p)
+            self.assertAlmostEqual(m["water"]["ratio"], spec["water_ratio"], delta=0.06)
+            self.assertTrue(all(c["ok"] for c in m["checks"]), (p, [c for c in m["checks"] if not c["ok"]]))
+            have = Counter(o["type"] for o in m["objects"])
+            for t, n in base.items():
+                if t != "gate_guard":
+                    self.assertEqual(have[t], n, (p, t))
+            self.assertEqual(have["gate_guard"], 12)
+            self.assertEqual(have["ferry"], len(m["water"]["ferries"]))
+            self.assertEqual(have["sea_guard"], len(m["water"]["sea_guards"]))
+        # 自动放大：陆地面积 ≈ water.land_area_factor（0.9）× 97 格、0.15 水面时的陆地面积（第八轮）
+        self.assertEqual(self.maps["群岛"]["width"], 121)
+        self.assertEqual(self.maps["内海"]["width"], 99)
+
+    def test_fairness_and_ferries(self):
+        tol = self.cfg["fairness"]["tolerance"]
+        for p, m in self.maps.items():
+            groups = fair_groups(self, m)
+            self.assertIn("ferry", groups)
+            for name, v in groups.items():
+                self.assertLessEqual(ratio(v), tol + 1e-9, (p, name, v))
+            for k in range(4):
+                self.assertTrue(any(o["type"] == "ferry" and o["zone"] == "B%d" % k for o in m["objects"]), (p, k))
+
+    def test_boats_continents_and_birth_land(self):
+        types = self.cfg["object_types"]
+        for p, m in self.maps.items():
+            land = [dijkstra(m, (t["x"], t["y"]), boats=False) for t in towns(m)]
+            for o in m["objects"]:
+                cell = (o["x"], o["y"])
+                if o["zone_kind"] == "birth":
+                    k = int(o["zone"][1])
+                    self.assertIn(cell, land[k], (p, o["id"]))
+                if types[o["type"]].get("one_time") and all(cell not in land[k] for k in range(4)):
+                    self.assertNotEqual(o["zone_kind"], "birth", (p, o["id"]))
+            # 只靠步行（不坐船、不走传送阵）相连的大陆块数
+            walk_m = dict(m, portals=[])
+            ts = towns(m)
+            groups = []
+            for k, t in enumerate(ts):
+                d = dijkstra(walk_m, (t["x"], t["y"]), boats=False)
+                for grp in groups:
+                    if (ts[grp[0]]["x"], ts[grp[0]]["y"]) in d:
+                        grp.append(k)
+                        break
+                else:
+                    groups.append([k])
+            self.assertEqual(len(groups), self.cfg["presets"][p]["continents"], (p, groups))
+            w = m["width"]
+            for y in range(w):
+                for x in range(w):
+                    if m["terrain"][y][x] == "~":
+                        for dx in (-1, 0, 1):
+                            for dy in (-1, 0, 1):
+                                if 0 <= x + dx < w and 0 <= y + dy < w:
+                                    self.assertNotEqual(m["terrain"][y + dy][x + dx], "w", (p, x, y))
+
+    def test_sea_guards_use_scale_and_shell_beasts(self):
+        sea = set(self.cfg["water"]["sea_species"])
+        for p, m in self.maps.items():
+            per_zone = Counter(g["zone"] for g in m["water"]["sea_guards"])
+            n = self.cfg["presets"][p]["islands"]
+            self.assertEqual(sum(per_zone.values()), n, p)
+            self.assertEqual(len({per_zone.get("Z%d" % k, 0) for k in range(4)}), 1, (p, per_zone))
+            for o in m["objects"]:
+                if o["type"] == "sea_guard" or (o["type"] == "gate_guard" and o["id"] in m["water"]["sea_gate_guards"]):
+                    self.assertTrue({u["name"] for u in o["guard"]["units"]} <= sea, (p, o["id"], o["guard"]))
+            self.assertEqual(len(m["water"]["sea_gate_guards"]), 4)
+            self.assertTrue(all(c["kind"] == "sea" for c in m["connections"] if "C" in c["between"]))
+
+
+def dijkstra3(m, start):
+    """两层地图的最短路：格为 (x, y, 层)；地下通道两端 0 点互通，传送阵同 dijkstra()；有水时坐船规则同 dijkstra()。"""
+    w = m["width"]
+    layers = [m["terrain"], m["underground"]["terrain"]]
+    links = {}
+    for p in m["portals"]:
+        a, b = (tuple(p["ends"][0]) + (0,)), (tuple(p["ends"][1]) + (0,))
+        links[a], links[b] = b, a
+    for o in m["objects"]:
+        if o.get("tunnel_to"):
+            links[(o["x"], o["y"], o.get("level", 0))] = tuple(o["tunnel_to"])
+    ferries = {(f["x"], f["y"], 0) for f in (m.get("water") or {}).get("ferries", [])}
+    wet = lambda x, y, l: layers[l][y][x] == "w"
+    dist = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        d, (x, y, l) = heapq.heappop(heap)
+        if d > dist[(x, y, l)]:
+            continue
+        nxt = [((x + dx, y + dy, l), None) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+        if (x, y, l) in links:
+            nxt.append((links[(x, y, l)], 0))
+        on_water = wet(x, y, l)
+        for (nx, ny, nl), fixed in nxt:
+            if not (0 <= nx < w and 0 <= ny < w):
+                continue
+            if fixed is not None:
+                c = fixed
+            elif wet(nx, ny, nl):
+                c = 1 if on_water else (2 if (x, y, l) in ferries else None)
+            else:
+                c = COST.get(layers[nl][ny][nx])
+                if c is not None and on_water:
+                    c = 2
+            if c is None:
+                continue
+            if d + c < dist.get((nx, ny, nl), math.inf):
+                dist[(nx, ny, nl)] = d + c
+                heapq.heappush(heap, (d + c, (nx, ny, nl)))
+    return dist
+
+
+UG_CASES = (("地下", 2, {"preset": "地下"}), ("八洞", 3, {"preset": "地下", "caves": 8, "underground_share": 0.3}),
+            ("一波0.2", 4, {"preset": "地下", "underground_share_w1": 0.2}))
+
+
+class Round9Tests(unittest.TestCase):
+    """第九轮：两个命令共用生成参数、--caves 自动开地下层、文件名 / 地图名带参数、中文报错、默认结果不变。"""
+
+    def _parse(self, prog, argv):
+        import argparse
+        from mapgen.cli_options import add_generation_args, options_from_args
+        ap = argparse.ArgumentParser(prog=prog)
+        add_generation_args(ap)
+        return options_from_args(ap.parse_args(argv))
+
+    def test_both_commands_share_options(self):
+        import argparse
+        from mapgen import __main__ as cli, export_vmap
+        from mapgen.cli_options import options_from_args
+        argv = ["--seed", "7", "--water-ratio", "0.3", "--continents", "2", "--islands", "6", "--caves", "4"]
+        got = {}
+        for name, mod in (("mapgen", cli), ("export", export_vmap)):
+            seen = {}
+
+            def fake_parse(self, args=None, namespace=None, _seen=seen):
+                ns = _orig(self, args, namespace)
+                _seen["ns"] = ns
+                raise SystemExit(0)
+            _orig = argparse.ArgumentParser.parse_args
+            argparse.ArgumentParser.parse_args = fake_parse
+            try:
+                with self.assertRaises(SystemExit):
+                    mod.main(argv)
+            finally:
+                argparse.ArgumentParser.parse_args = _orig
+            got[name] = options_from_args(seen["ns"])
+        self.assertEqual(got["mapgen"], got["export"])
+        self.assertEqual((got["mapgen"]["water_ratio"], got["mapgen"]["continents"], got["mapgen"]["islands"],
+                          got["mapgen"]["caves"]), (0.3, 2, 6, 4))
+
+    def test_caves_turns_on_underground_and_defaults(self):
+        from mapgen.generator import resolve_options
+        cfg = load_config()
+        o = resolve_options(cfg, self._parse("x", ["--caves", "2"]))
+        self.assertTrue(o["underground"])
+        self.assertEqual(o["caves"], 2)
+        d = resolve_options(cfg, self._parse("x", []))         # 不带参数：第八轮默认
+        self.assertEqual((d["symmetry"], d["water_ratio"], d["continents"], d["islands"], d["underground"], d["caves"],
+                          d["underground_share_w1"], d["underground_share"]), ("fair", 0.15, 1, 0, False, 4, 0.1, 0.25))
+        self.assertFalse(resolve_options(cfg, self._parse("x", ["--preset", "群岛"]))["underground"])
+
+    def test_chinese_errors_name_the_option(self):
+        from mapgen.generator import resolve_options
+        cfg = load_config()
+        for argv, words in ((["--continents", "3"], ("--continents", "1、2、4")),
+                            (["--symmetry", "rotational", "--water-ratio", "0.3"], ("rotational", "--water-ratio 0.3")),
+                            (["--symmetry", "rotational", "--caves", "4"], ("rotational", "--caves")),
+                            (["--water-ratio", "0", "--islands", "4"], ("--islands 4", "需要水面")),
+                            (["--caves", "9"], ("--caves", "1–8")),
+                            (["--water-ratio", "0.7"], ("--water-ratio", "0–0.6")),
+                            (["--underground-share-w1", "0.8"], ("--underground-share-w1", "0–0.6"))):
+            with self.assertRaises(ValueError) as cm:
+                resolve_options(cfg, self._parse("x", argv))
+            for w in words:
+                self.assertIn(w, str(cm.exception), argv)
+        with self.assertRaises(ValueError) as cm:
+            self._parse("x", ["--water-ratio", "abc"])
+        self.assertIn("--water-ratio 应为数字", str(cm.exception))
+
+    def test_tag_and_title(self):
+        from mapgen.cli_options import option_tag, option_title
+        from mapgen.generator import resolve_options
+        cfg = load_config()
+        cases = (({}, "", "修仙宗门争霸 · seed 7 · 水15% · 1陆 · 0岛"),
+                 ({"preset": "群岛"}, "-群岛", "修仙宗门争霸 · seed 7 · 群岛 · 水50% · 4陆 · 12岛"),
+                 ({"preset": "地下"}, "-地下", "修仙宗门争霸 · seed 7 · 地下 · 水15% · 1陆 · 0岛 · 4洞"),
+                 ({"symmetry": "rotational"}, "-rot", "修仙宗门争霸 · seed 7 · 旋转对称"),
+                 ({"water_ratio": 0.3, "continents": 2, "islands": 6, "caves": 4}, "-w30-c2-i6-cv4",
+                  "修仙宗门争霸 · seed 7 · 水30% · 2陆 · 6岛 · 4洞"),
+                 ({"preset": "群岛", "islands": 8}, "-群岛-i8", None),
+                 ({"water_ratio": 0.15}, "", None))           # 显式给出默认值：与默认图同名（内容也相同）
+        for o, tag, title in cases:
+            r = resolve_options(cfg, dict(o))
+            self.assertEqual(option_tag(cfg, r), tag, o)
+            if title:
+                self.assertEqual(option_title(cfg, r, 7), title, o)
+
+    def test_cli_rejects_bad_options_before_generating(self):
+        import contextlib
+        import io
+        from mapgen import __main__ as cli, export_vmap
+        for mod, argv in ((cli, ["--seed", "7", "--continents", "3"]), (export_vmap, ["--seed", "7", "--continents", "3"]),
+                          (export_vmap, ["--map-json", "x.json", "--water-ratio", "0.3"]),
+                          (cli, ["--seed", "7", "--symmetry", "rotational", "--caves", "4", "--install"])):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(mod.main(argv), 1, argv)
+            self.assertIn("参数错误", err.getvalue(), argv)
+
+    def test_remainder_islands_around_center(self):
+        """小岛数不是 4 的倍数时余数放在中央区周围：它们不能被当成中央岛的岸（第九轮之前这类组合必失败）。"""
+        m = generate(7, options={"water_ratio": 0.3, "continents": 2, "islands": 6, "caves": 4})
+        self.assertTrue(all(c["ok"] for c in m["checks"]), [c for c in m["checks"] if not c["ok"]])
+        self.assertEqual(len(m["water"]["islands"]), 6)
+        self.assertEqual(sum(1 for i in m["water"]["islands"] if i["zone"] == "C"), 2)
+        self.assertIsNotNone(m["underground"])
+
+
+class Round8Tests(unittest.TestCase):
+    """第八轮：守军战力落在档位区间内、地下分波比例的选项解析、带水预设的自动边长。"""
+
+    def test_guard_roller_stays_in_tier_band(self):
+        import random
+        from mapgen.content import GuardRoller
+        cfg = load_config()
+        gr = GuardRoller(cfg)
+        for name, tier in cfg["guard_tiers"].items():
+            if name.startswith("_"):
+                continue
+            lo, hi = tier["power"]
+            for s in range(3000):       # 改之前 birth_mine / birth_weak / neutral_light 每几千次有一次凑不进区间
+                for pool in (None, cfg["water"]["sea_species"]):
+                    g = gr.roll(name, random.Random(s), pool=pool)
+                    self.assertTrue(lo <= g["power"] <= hi, (name, s, g))
+
+    def test_underground_wave_share_options(self):
+        from mapgen.generator import resolve_options
+        cfg = load_config()
+        o = resolve_options(cfg, {"preset": "地下"})
+        self.assertEqual((o["underground_share"], o["underground_share_w1"]), (0.25, 0.1))
+        o = resolve_options(cfg, {"preset": "地下", "underground_share": 0.4})
+        self.assertEqual((o["underground_share"], o["underground_share_w1"]), (0.4, 0.1))   # 只作用于第二、三波
+        o = resolve_options(cfg, {"preset": "地下", "underground_share_w1": 0})
+        self.assertEqual(o["underground_share_w1"], 0.0)
+        with self.assertRaises(ValueError):
+            resolve_options(cfg, {"preset": "地下", "underground_share_w1": 0.9})
+
+    def test_auto_size_land_area_factor(self):
+        from mapgen.water import auto_size
+        cfg = load_config()
+        self.assertEqual([auto_size(cfg, r) for r in (0.15, 0.25, 0.35, 0.5)], [97, 99, 107, 121])
+        cfg["water"]["land_area_factor"] = 1.0       # 第七轮的做法（陆地面积不变）
+        self.assertEqual([auto_size(cfg, r) for r in (0.25, 0.35, 0.5)], [105, 111, 127])
+
+
+class UndergroundMapTests(unittest.TestCase):
+    """阶段 C：地下层、洞穴、地下通道、挪到地下的内容（用 map.json 重算）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = load_config()
+        cls.maps = {name: generate(seed, options=opts) for name, seed, opts in UG_CASES}
+
+    def test_layer_caves_and_passages(self):
+        for name, m in self.maps.items():
+            ug = m["underground"]
+            w = m["width"]
+            self.assertEqual((len(ug["terrain"]), len(ug["terrain"][0])), (w, w))
+            self.assertTrue(set("".join(ug["ground"])) <= {"u", "k"}, name)
+            caves = m["params"]["options"]["caves"]
+            self.assertEqual(len(ug["caves"]), caves if caves % 4 == 0 else len(ug["caves"]))
+            gates = [o for o in m["objects"] if o["type"] == "underground_gate"]
+            self.assertEqual(len(gates), 2 * len(ug["passages"]))
+            self.assertTrue(all(c["ok"] for c in m["checks"]), (name, [c for c in m["checks"] if not c["ok"]]))
+            # 洞与洞之间隔着岩壁：可走的地下格连通块数 = 洞数（每个洞恰有自己的通道）
+            cells = {(x, y) for y in range(w) for x in range(w) if ug["terrain"][y][x] in COST}
+            seen, comps = set(), 0
+            for c in sorted(cells):
+                if c in seen:
+                    continue
+                comps += 1
+                stack = [c]
+                while stack:
+                    x, y = stack.pop()
+                    if (x, y) in seen:
+                        continue
+                    seen.add((x, y))
+                    stack += [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (x + dx, y + dy) in cells]
+            self.assertEqual(comps, len(ug["caves"]), name)
+
+    def test_moved_content_keeps_totals_and_wave_ratio(self):
+        types = self.cfg["object_types"]
+        base = Counter(o["type"] for o in gen(42, symmetry="rotational")["objects"])
+        for name, m in self.maps.items():
+            share = m["params"]["options"]["underground_share"]
+            have = Counter(o["type"] for o in m["objects"])
+            for t, n in base.items():
+                self.assertEqual(have[t], n, (name, t))
+            per = {}
+            for o in m["objects"]:
+                if o["zone_kind"] == "neutral" and types[o["type"]].get("one_time"):
+                    c = per.setdefault(o["zone"], Counter())
+                    c[(o["wave"], bool(o.get("level")))] += 1
+            rows = {z: tuple(c[(w, True)] for w in (1, 2, 3)) for z, c in per.items()}
+            self.assertEqual(len(set(rows.values())), 1, (name, rows))
+            for w, n_all in ((1, 32), (2, 11), (3, 10)):
+                self.assertEqual(per["Z0"][(w, True)] + per["Z0"][(w, False)], n_all, (name, w))
+            # 第一波按 underground_share_w1、第二三波按 underground_share，各自四舍五入（第八轮）
+            ws = m["underground"]["wave_share"]
+            self.assertEqual(ws["2"], share)
+            self.assertEqual(ws["1"], m["params"]["options"]["underground_share_w1"])
+            want = tuple(int(round(ws[str(w)] * n_all)) for w, n_all in ((1, 32), (2, 11), (3, 10)))
+            self.assertEqual(rows["Z0"], want, name)
+            for o in m["objects"]:
+                if o.get("formation_lineage"):
+                    self.assertEqual(o["wave"], 1)
+                if o.get("level"):
+                    self.assertEqual(m["underground"]["terrain"][o["y"]][o["x"]], ".", (name, o["id"]))
+
+    def test_reachable_through_tunnels_and_fair_entrances(self):
+        tol = self.cfg["fairness"]["tolerance"]
+        for name, m in self.maps.items():
+            ts = towns(m)
+            d = [dijkstra3(m, (t["x"], t["y"], 0)) for t in ts]
+            for k in range(4):
+                miss = [o["id"] for o in m["objects"] if (o["x"], o["y"], o.get("level", 0)) not in d[k]]
+                self.assertEqual(miss, [], (name, k))
+            ents = [(p["surface"][0], p["surface"][1], 0) for p in m["underground"]["passages"]]
+            near = [min(d[k][e] for e in ents) for k in range(4)]
+            self.assertLessEqual(ratio(near), tol + 1e-9, (name, near))
+            row = next(r for r in m["fairness"]["rows"] if r["name"] == "主城→最近地下入口")
+            self.assertEqual(row["values"], [round(v, 2) for v in near])
 
 
 if __name__ == "__main__":

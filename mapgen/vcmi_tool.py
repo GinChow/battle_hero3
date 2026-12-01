@@ -117,9 +117,10 @@ def log_problems(log_path):
     if not os.path.exists(log_path):
         return []
     out = []
-    for line in open(log_path, encoding="utf-8", errors="replace"):
-        if " ERROR " in line or " WARN " in line or "[ERROR]" in line or "[WARN]" in line:
-            msg = line.strip()
-            if msg not in out:
-                out.append(msg)
+    with open(log_path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if " ERROR " in line or " WARN " in line or "[ERROR]" in line or "[WARN]" in line:
+                msg = line.strip()
+                if msg not in out:
+                    out.append(msg)
     return out

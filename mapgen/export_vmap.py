@@ -20,6 +20,7 @@ import sys
 from collections import Counter
 
 from . import vcmi_tool
+from .cli_options import add_generation_args, option_tag, option_title, options_from_args
 from .generator import generate, load_config
 from .layout import hub_kind
 
@@ -51,8 +52,13 @@ class Exporter:
         self.terrain = m["terrain"]
         self.zones = m["zones"]
         tmap = mapping["terrain"]
-        self.passable = {(x, y) for y in range(self.w) for x in range(self.w) if self.terrain[y][x] in ".=fh"}
-        self.obj_cells = {(o["x"], o["y"]) for o in m["objects"]}
+        self.passable = {(x, y) for y in range(self.w) for x in range(self.w) if self.terrain[y][x] in ".=fh%:"}
+        ug = m.get("underground")
+        self.ug_passable = ({(x, y) for y in range(self.w) for x in range(self.w) if ug["terrain"][y][x] in ".=fh%:"}
+                            if ug else set())
+        self.obj_cells = {(o["x"], o["y"]) for o in m["objects"] if not o.get("level")}
+        self.ug_obj_cells = {(o["x"], o["y"]) for o in m["objects"] if o.get("level")}
+        self.sea_gate_guards = set((m.get("water") or {}).get("sea_gate_guards", []))
         lins = [L["lineage"] for L in m["params"]["lineages"]]
         fac = mapping["factions"]
         if factions:
@@ -68,7 +74,7 @@ class Exporter:
 
     # ---------------------------------------------------------------- 工具
     def _town_distance(self):
-        cost = {".": 1, "=": 1, "f": 2, "h": 2}
+        cost = {".": 1, "=": 1, "f": 2, "h": 2, "%": 1, ":": 2}
         dist = {}
         heap = []
         for o in self.m["objects"]:
@@ -89,6 +95,14 @@ class Exporter:
                             dist[n] = nd
                             heapq.heappush(heap, (nd, n))
         return dist
+
+    def title(self, seed_label):
+        """游戏里显示的地图名，带上生成参数（第九轮），如「修仙宗门争霸 · seed 7 · 水30% · 2陆 · 6岛 · 4洞」。
+        第三版以前的 map.json 没有完整的生成选项，沿用旧名字。"""
+        try:
+            return option_title(load_config(), self.m["params"]["options"], seed_label)
+        except (KeyError, TypeError, ValueError):
+            return "修仙宗门争霸 · mapgen seed %s" % seed_label
 
     def _neighbors(self, x, y):
         return [(x + dx, y + dy) for dy in (-1, 0, 1) for dx in (-1, 0, 1)
@@ -140,10 +154,11 @@ class Exporter:
         stacks[0]["power"] = round(stacks[0]["power"] + self._head_power(guard), 2)
         return stacks
 
-    def guard_near(self, x, y):
-        cells = [n for n in self._neighbors(x, y) if n in self.passable and n not in self.obj_cells]
-        cells.sort(key=lambda n: (self.town_dist.get(n, math.inf), abs(n[0] - x) + abs(n[1] - y), n))
-        return [list(n) for n in cells]
+    def guard_near(self, x, y, level=0):
+        passable, occ = (self.ug_passable, self.ug_obj_cells) if level else (self.passable, self.obj_cells)
+        cells = [n for n in self._neighbors(x, y) if n in passable and n not in occ]
+        cells.sort(key=lambda n: (self.town_dist.get(n, math.inf) if not level else 0, abs(n[0] - x) + abs(n[1] - y), n))
+        return [list(n) + ([level] if level else []) for n in cells]
 
     def _zone_of(self, x, y):
         return self.zones[y][x]
@@ -187,12 +202,13 @@ class Exporter:
             return {"amount": int(o["reward"]["choose_one"][0]["灵石"])}
         if t == "spirit_item":
             return {"amount": int(o["reward"]["amount"])}
-        if t == "wandering":
+        if t in ("wandering", "sea_guard") or (t == "gate_guard" and o["id"] in self.sea_gate_guards):
             return {"power": self.monster_for(o["guard"])["power"]}
         if t == "boss_lair":
             return {"power": self.mp["boss_lair"]["power"], "neverFlees": True}
         if t == "gate_guard":
-            return {"army": self.army_for(o["guard"])}
+            # army：驻军（关隘）；power：放不下驻军时兜底的野怪
+            return {"army": self.army_for(o["guard"]), "power": self.monster_for(o["guard"])["power"]}
         if t in ("seal_jindan", "seal_yuanying"):
             s = self.mp["seals"][t]
             return {"army": [{"creature": self._creature(s["class"], s["realm"]), "power": s["power"]}]}
@@ -239,10 +255,15 @@ class Exporter:
         order = {t: i for i, t in enumerate(self.mp["order"])}
         objs = sorted(self.m["objects"], key=lambda o: (order.get(o["type"], 99), o["id"]))
         out = []
+        ids = {o["id"] for o in objs}
         for o in objs:
             spec = self.mp["objects"][o["type"]]
-            in_seal = (o["x"], o["y"]) in self.seal_inner
+            lv = o.get("level", 0)
+            in_seal = not lv and (o["x"], o["y"]) in self.seal_inner
             clist = spec["candidates"]
+            sea_gate = o["type"] == "gate_guard" and o["id"] in self.sea_gate_guards
+            if sea_gate:      # 中央岛的海路关口：守军站在登岸滩上，换成野怪（关隘要两侧都能进，滩头一侧是水）
+                clist = self.mp["objects"]["sea_guard"]["candidates"]
             if in_seal and o["type"] in self.mp["in_pocket"]["candidates"]:
                 clist = self.mp["in_pocket"]["candidates"][o["type"]]
             cands = []
@@ -251,21 +272,38 @@ class Exporter:
                 vsub = self.resolve(o, vs, 1)
                 cands.append({"type": vtype, "subtype": vsub, "options": self.options_for(o, vtype)})
             sh = self.mp["shift"]
-            if (o["x"], o["y"]) in self.seal_inner:
+            if in_seal:
                 shift = sh["in_pocket"]
-            elif (o["x"], o["y"]) in self.pocket_inner:
+            elif not lv and (o["x"], o["y"]) in self.pocket_inner:
                 shift = sh.get("in_hub_room", sh["in_pocket"])
             else:
                 shift = sh["by_type"].get(o["type"], sh["default"])
-            e = {"id": o["id"], "cell": [o["x"], o["y"]], "candidates": cands, "shift": shift,
+            if sea_gate:      # 登岸滩常被 VCMI 的地形校正改成水，允许挪到旁边的陆地
+                shift = max(shift, self.mp["shift"].get("sea_gate", 2))
+            retry = shift + sh.get("retry_extra", 0) if shift > 0 else 0
+            if o["type"] == "gate_guard" and not shift:
+                retry = 1     # 关口格被 VCMI 的地形校正改成水时，兜底挪 1 格
+            e = {"id": o["id"], "cell": [o["x"], o["y"]] + ([lv] if lv else []), "candidates": cands, "shift": shift,
                  "allowRoad": o["type"] in sh.get("allow_road", []),
-                 "shiftRetry": shift + sh.get("retry_extra", 0) if shift > 0 else 0}
-            if o["type"] in ("gate_guard", "seal_jindan", "seal_yuanying"):
+                 "shiftRetry": retry,
+                 # 渡口之后放的物件：每座主城单独出发都要走得到（主城出口不会被堵死）
+                 "everyRoot": o["type"] not in ("town", "ferry")}
+            if o["type"] in ("gate_guard", "seal_jindan", "seal_yuanying") and not sea_gate:
                 e["needVisit"] = self.need_visit(o)
+            if o["type"] == "town" and o["zone_kind"] == "birth":
+                e["root"] = True             # 各家主城：连通检查的起点
+            if o["type"] == "ferry":
+                e["needWater"] = True
+                e["boat"] = self.mp["objects"]["ferry"].get("boat", "boatCastle")
+            if o["type"] == "underground_gate":
+                a, b = o["pair_id"].split("~")
+                e["pairWith"] = b if a == o["id"] else a
+                if e["pairWith"] not in ids:
+                    raise ValueError("地下通道 %s 找不到另一端" % o["id"])
             skip = in_seal and self.mp["in_pocket"]["skip_guard"]
-            if o.get("guard") and not skip and not self.builtin_guard(o) and o["type"] not in ("wandering",):
+            if o.get("guard") and not skip and not self.builtin_guard(o) and o["type"] not in ("wandering",) and not sea_gate:
                 g = self.monster_for(o["guard"])
-                g["near"] = self.guard_near(o["x"], o["y"])
+                g["near"] = self.guard_near(o["x"], o["y"], lv)
                 e["guard"] = g
             out.append(e)
         return out
@@ -275,8 +313,27 @@ class Exporter:
         codes = {}
         for name in sorted(set(tm["map"].values())):
             codes[name] = "abcdefghijklmnopqrstuvwxyz"[len(codes)]   # 每种地形一个不重复的字符
+        for name in sorted(set(tm["ground"].values())):    # 地表层、地下层用的地形（没有 ground 只有地下层时也要有）
+            codes.setdefault(name, "abcdefghijklmnopqrstuvwxyz"[len(codes)])
         legend = {c: n for n, c in codes.items()}
-        rows = ["".join(codes[tm["map"][ch]] for ch in row) for row in self.terrain]
+        if self.m.get("ground"):
+            # xiuxian-mapgen/3：按地表层（五行地表、水面）写地形；河道（~）在地表层里就是水
+            gmap = tm["ground"]
+            ground = [list(row) for row in self.m["ground"]]
+            # 浅滩：VCMI 的地形校正会把两格宽的陆桥改回水，这里把浅滩周围一圈的河道格也画成陆地（同样画河流贴图），
+            # 浅滩加宽到 3 格左右。加宽的格都在浅滩守军的 8 邻格内：野怪会拦截路过它邻格的英雄，驻军的墙格正好压住这一行，
+            # 绕不过守军（试过把加宽格铺成障碍物，关口守军常放不下）
+            self.ford_extra = []
+            for y in range(self.w):
+                for x in range(self.w):
+                    if self.terrain[y][x] == "%":
+                        for nx, ny in self._neighbors(x, y):
+                            if self.terrain[ny][nx] == "~" and ground[ny][nx] == "w":
+                                ground[ny][nx] = ground[y][x]
+                                self.ford_extra.append([nx, ny])
+            rows = ["".join(codes[gmap[ch]] for ch in row) for row in ground]
+        else:
+            rows = ["".join(codes[tm["map"][ch]] for ch in row) for row in self.terrain]
         roads = [[x, y] for y in range(self.w) for x in range(self.w) if self.terrain[y][x] in tm["road_chars"]]
         obst = [[x, y] for y in range(self.w) for x in range(self.w) if self.terrain[y][x] in tm["obstacle_chars"]]
         keep = set()
@@ -302,7 +359,7 @@ class Exporter:
                                 "townId": o["id"]})
         players.sort(key=lambda p: self.colors.index(p["color"]))
         return {
-            "name": "修仙宗门争霸 · mapgen seed %s" % seed_label,
+            "name": self.title(seed_label),
             "description": desc,
             "size": self.w,
             "seed": int(hashlib.sha1(str(seed_label).encode()).hexdigest()[:7], 16),
@@ -313,6 +370,12 @@ class Exporter:
             "decorationsPercentage": tm["decorations_percentage"],
             "roads": roads,
             "roadType": tm["road_type"],
+            "rivers": [[x, y] for y in range(self.w) for x in range(self.w) if self.terrain[y][x] in tm.get("river_chars", [])]
+            + getattr(self, "ford_extra", []),
+            "levels": 2 if self.m.get("underground") else 1,
+            "undergroundTerrain": (["".join(codes[tm["ground"][ch]] for ch in row) for row in self.m["underground"]["ground"]]
+                                   if self.m.get("underground") else []),
+            "riverType": tm.get("river_type", "waterRiver"),
             "keepFree": [list(p) for p in sorted(keep)],
             "obstacleCells": obst,
             "players": players,
@@ -355,29 +418,43 @@ def summarize(m, spec, report):
         "uncovered_rock_cells": report.get("uncoveredRock"),
         "vcmi_types": dict(sorted(vtypes.items())),
         "warnings": report.get("warnings", []),
+        "shipyards": vtypes.get("shipyard/object", 0),
+        "ferry_boat_only": sum(v for k, v in vtypes.items() if k.startswith("boat/")),   # 船坞放不下、只停了一条船的渡口
+        "boats": len(report.get("boats", [])) + sum(v for k, v in vtypes.items() if k.startswith("boat/")),
+        "subterranean_gates": by_type.get("underground_gate", 0),
+        "underground_placed": sum(1 for k, p in placed.items() if p.get("level")),
+        # 关口守军按野怪放的：中央岛海路关口（设计如此）+ 驻军放不下时的兜底
+        "gate_guard_as_monster": sum(1 for o in m["objects"] if o["type"] == "gate_guard"
+                                     and placed.get(o["id"], {}).get("type") == "monster"),
     }
 
 
 def export(seed=None, size=None, lineages=None, map_json=None, out=None, install=False, factions=None,
-           check=True, mapping_path=None):
+           check=True, mapping_path=None, options=None):
     mapping = load_mapping(mapping_path)
     if map_json:
         with open(map_json, encoding="utf-8") as f:
             m = json.load(f)
     else:
-        m = generate(seed, size=size, lineages=lineages)
+        m = generate(seed, size=size, lineages=lineages, options=options)
     seed_label = m["seed"]
     default_size = load_config()["map"]["size"]
+    opts = m.get("params", {}).get("options", {})
+    # 文件名带预设名和与默认不同的参数，如 XiuxianMapgen-seed1-群岛.vmap、XiuxianMapgen-seed7-w30-c2-i6-cv4.vmap（第九轮）
+    try:
+        tag = option_tag(load_config(), opts)
+    except (KeyError, TypeError, ValueError):       # 第三版以前的 map.json
+        tag = ("-" + opts["preset"]) if opts.get("preset") else ""
     if out is None:
-        sub = "seed-%s" % seed_label + ("" if m["width"] == default_size else "-s%d" % m["width"])
-        out = os.path.join(ROOT, "results", "mapgen", sub, "xiuxian-seed%s.vmap" % seed_label)
+        sub = "seed-%s" % seed_label + ("" if m["width"] == default_size else "-s%d" % m["width"]) + tag
+        out = os.path.join(ROOT, "results", "mapgen", sub, "xiuxian-seed%s%s.vmap" % (seed_label, tag))
     out = os.path.abspath(out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     ex = Exporter(m, mapping, factions)
     spec = ex.spec(seed_label)
     build_log = os.path.splitext(out)[0] + ".build.log"
     report = vcmi_tool.build_vmap(spec, out, build_log)
-    result = {"vmap": out, "seed": seed_label, "size": m["width"], "factions": ex.factions,
+    result = {"vmap": out, "seed": seed_label, "name": spec["name"], "size": m["width"], "factions": ex.factions,
               "faction_note": ex.faction_note, "summary": summarize(m, spec, report),
               "build_log": build_log}
     if check:
@@ -387,9 +464,18 @@ def export(seed=None, size=None, lineages=None, map_json=None, out=None, install
         result["check"] = chk
         result["check_log"] = check_log
         result["check_problems"] = problems
+        # 引擎开局时的地下通道配对（check 模式按引擎规则模拟）要与 mapgen 设计的成对关系一致
+        placed = {p["id"]: p for p in report.get("placed", [])}
+        pos = lambda pid: "(%d %d %d)" % (placed[pid]["visit"][0], placed[pid]["visit"][1], placed[pid].get("level", 0))
+        want = set()
+        for e in spec["objects"]:
+            if e.get("pairWith") and e["id"] in placed and e["pairWith"] in placed and len(e["cell"]) == 2:
+                want.add(tuple(sorted((pos(e["id"]), pos(e["pairWith"])))))
+        got = {tuple(sorted(p)) for p in chk.get("gatePairs", [])}      # 不论两端先后
+        result["gate_pair_mismatch"] = sorted(want ^ got)
     if install:
         os.makedirs(INSTALL_DIR, exist_ok=True)
-        dest = os.path.join(INSTALL_DIR, "XiuxianMapgen-seed%s.vmap" % seed_label)
+        dest = os.path.join(INSTALL_DIR, "XiuxianMapgen-seed%s%s.vmap" % (seed_label, tag))
         shutil.copyfile(out, dest)
         result["installed"] = dest
     with open(os.path.splitext(out)[0] + ".export.json", "w", encoding="utf-8") as f:
@@ -398,17 +484,22 @@ def export(seed=None, size=None, lineages=None, map_json=None, out=None, install
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python3 -m mapgen.export_vmap", description="把 mapgen 地图导出为 VCMI .vmap")
+    ap = argparse.ArgumentParser(
+        prog="python3 -m mapgen.export_vmap", description="把 mapgen 地图导出为 VCMI .vmap（也可用 python3 -m mapgen ... --install 一步完成）",
+        epilog="例：python3 -m mapgen.export_vmap --seed 7 --water-ratio 0.3 --continents 2 --islands 6 --caves 4 --install")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--seed", help="随机种子")
-    src.add_argument("--map-json", help="读取已有的 map.json")
-    ap.add_argument("--size", type=int, default=None, help="地图边长（奇数，默认 97）")
+    src.add_argument("--map-json", help="读取已有的 map.json（此时生成选项以 map.json 为准，不能再给生成选项）")
+    ap.add_argument("--size", type=int, default=None, help="地图边长（奇数；不给时按水面比例自动定，水面 0.15 时为 97）")
     ap.add_argument("--lineages", default=None, help="mapgen 四家开局流派，如 剑修,体修,符修,丹修")
     ap.add_argument("--factions", default=None,
                     help="直接指定 B0..B3 的 VCMI 城镇（castle,rampart,necropolis,tower），不改 mapgen 流派")
-    ap.add_argument("--out", default=None, help="输出 .vmap 路径（默认 results/mapgen/seed-N/xiuxian-seedN.vmap）")
-    ap.add_argument("--install", action="store_true", help="同时复制到 ~/Library/Application Support/vcmi/Maps/XiuxianMapgen-seedN.vmap")
+    ap.add_argument("--out", default=None,
+                    help="输出 .vmap 路径（默认 results/mapgen/seed-N[-s边长][-参数]/xiuxian-seedN[-参数].vmap）")
+    ap.add_argument("--install", action="store_true",
+                    help="同时复制到 ~/Library/Application Support/vcmi/Maps/XiuxianMapgen-seedN[-参数].vmap")
     ap.add_argument("--no-check", action="store_true", help="不用引擎读回检查")
+    add_generation_args(ap)
     args = ap.parse_args(argv)
     seed = None
     if args.seed is not None:
@@ -422,12 +513,29 @@ def main(argv=None):
         print("--factions 需要 4 个", file=sys.stderr)
         return 1
     try:
-        r = export(seed, args.size, lins, args.map_json, args.out, args.install, facs, not args.no_check)
-    except (ValueError, RuntimeError, vcmi_tool.ToolError) as e:
-        print("导出失败：%s" % e, file=sys.stderr)
+        options = options_from_args(args)
+        if args.map_json and any(v is not None for v in options.values()):
+            raise ValueError("--map-json 读取已有地图时不能再给生成选项（%s）" % "、".join(
+                "--" + k.replace("_", "-") for k, v in options.items() if v is not None))
+        if not args.map_json:
+            from .generator import resolve_options
+            resolve_options(load_config(), options)        # 先校验参数，报错时不用等生成
+    except ValueError as e:
+        print("参数错误：%s" % e, file=sys.stderr)
         return 1
+    try:
+        r = export(seed, args.size, lins, args.map_json, args.out, args.install, facs, not args.no_check, options=options)
+    except (ValueError, RuntimeError, vcmi_tool.ToolError) as e:
+        print("导出失败：%s" % str(e).splitlines()[0], file=sys.stderr)
+        return 1
+    return print_result(r)
+
+
+def print_result(r):
+    """打印导出结果；有物件放不下或地下通道配对不符时返回 2。"""
     s = r["summary"]
     print("vmap: %s" % r["vmap"])
+    print("地图名：%s" % r.get("name", ""))
     print("seed %s · %d×%d · 城镇 %s（%s）" % (r["seed"], r["size"], r["size"], r["factions"], r["faction_note"]))
     print("mapgen 物件 %d，放下 %d（其中访问格平移 %d），失败 %d；邻格守军 %d/%d；候选回退 %s" % (
         s["mapgen_objects"], s["placed"], s["shifted"], len(s["failed"]), s["guards_placed"], s["guards_wanted"], s["fallback_used"]))
@@ -439,9 +547,18 @@ def main(argv=None):
         for p in c.get("players", []):
             print("  %s %s 主城=%s 开局英雄=%s 可达物件 %d/%d" % (p["color"], p["faction"], p["hasMainTown"], p["generateHero"],
                                                          p["reachable"], p["visitableObjects"]))
+    if s.get("boats") is not None:
+        print("船坞 %d、船 %d（其中 %d 个渡口放不下船坞、只停船）；地下通道 %d（引擎配对 %d 对，与设计不符 %d 处）" % (
+            s["shipyards"], s["boats"], s["ferry_boat_only"], s["subterranean_gates"],
+            len(r.get("check", {}).get("gatePairs", [])), len(r.get("gate_pair_mismatch", []))))
+    if s["failed"]:
+        print("放不下的物件：%s" % "、".join(s["failed"]))
+    short = [p["color"] for p in r.get("check", {}).get("players", []) if p["reachable"] < p["visitableObjects"]]
+    if short:
+        print("引擎读回：%s 走不到全部物件" % "、".join(short))
     if r.get("installed"):
         print("已安装：%s" % r["installed"])
-    return 0 if not s["failed"] else 2
+    return 0 if not s["failed"] and not r.get("gate_pair_mismatch") and not short else 2
 
 
 if __name__ == "__main__":

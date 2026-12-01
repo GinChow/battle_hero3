@@ -1,4 +1,5 @@
 // 2026-11-21 · Claude：mapgen → VCMI .vmap 的引擎侧小工具（不改引擎，链接 build-sdl3 的 libvcmi）。
+// 2026-11-26 · Claude：第七轮——两层地图（地下层 + 地下通道配对）、船坞 + 船、按坐船和地下通道计算连通。
 //
 //   vmap_tool build SPEC.json OUT.vmap LOG.txt   按 Python 导出的规格建图并保存
 //   vmap_tool check MAP.vmap LOG.txt [mod ...]   用 CMapService 读回地图，输出 JSON 摘要
@@ -49,8 +50,62 @@ JsonNode readJsonFile(const std::string & path)
 
 int3 cellOf(const JsonNode & node)
 {
-	return int3(static_cast<int>(node.Vector().at(0).Integer()), static_cast<int>(node.Vector().at(1).Integer()), 0);
+	const auto & v = node.Vector();
+	int z = v.size() > 2 ? static_cast<int>(v.at(2).Integer()) : 0;
+	return int3(static_cast<int>(v.at(0).Integer()), static_cast<int>(v.at(1).Integer()), z);
 }
+
+// 船坞出船位置：与引擎 CGShipyard::getOutOffsets 同顺序，取第一个“水面、没被挡住”的格
+const std::vector<int3> SHIPYARD_OUT = {
+	{-2, 0, 0}, {+2, 0, 0}, {-2, 1, 0}, {+2, 1, 0}, {-1, 1, 0}, {+1, 1, 0}, {0, 1, 0},
+	{-2, -1, 0}, {+2, -1, 0}, {-1, -1, 0}, {+1, -1, 0}, {0, -1, 0},
+};
+
+// 两层地图上按“步行 + 坐船 + 地下通道”的走法做广度优先搜索。
+// land(i)：陆地可走；water(i)：水面；boat(i)：可以登船的水格（船所在格）；links：瞬移（地下通道两端）。
+// 规则：陆地 → 陆地；陆地 → 相邻的登船格；水 → 水；水 → 可走的陆地（上岸）；站在通道一端可到另一端。
+struct Walker
+{
+	int w = 0, h = 0, levels = 1;
+	int size() const { return w * h * levels; }
+	int idx(const int3 & p) const { return (p.z * h + p.y) * w + p.x; }
+	int3 pos(int i) const { return int3(i % w, (i / w) % h, i / (w * h)); }
+
+	template<typename Land, typename Water, typename Boat>
+	void run(std::vector<int> & mark, int stamp, std::vector<int> & q, const Land & land, const Water & water,
+			 const Boat & boat, const std::map<int, int> & links) const
+	{
+		for(size_t head = 0; head < q.size(); head++)
+		{
+			int cur = q[head];
+			int3 c = pos(cur);
+			bool onWater = water(cur);
+			for(int dy = -1; dy <= 1; dy++)
+				for(int dx = -1; dx <= 1; dx++)
+				{
+					int nx = c.x + dx, ny = c.y + dy;
+					if((!dx && !dy) || nx < 0 || ny < 0 || nx >= w || ny >= h)
+						continue;
+					int ni = (c.z * h + ny) * w + nx;
+					if(mark[ni] == stamp)
+						continue;
+					bool ok = water(ni) ? (onWater || boat(ni)) : land(ni);
+					if(ok)
+					{
+						mark[ni] = stamp;
+						q.push_back(ni);
+					}
+				}
+			// 通道另一端：到达即站在那个物件上（物件本身占着格也算到达），再从那里往四周走
+			auto it = links.find(cur);
+			if(it != links.end() && mark[it->second] != stamp)
+			{
+				mark[it->second] = stamp;
+				q.push_back(it->second);
+			}
+		}
+	}
+};
 
 std::optional<si32> identifier(const std::string & type, const std::string & name)
 {
@@ -80,34 +135,57 @@ struct Builder
 	std::map<std::string, std::shared_ptr<CGObjectInstance>> placedById;
 	std::map<std::string, std::vector<int3>> accessById;
 	std::vector<int3> requiredAccess; // 已放物件的访问邻格，后放的物件不能把它们和主城隔开
-	std::optional<int3> root;         // 连通检查的起点：第一座城的访问邻格
+	std::vector<std::string> requiredZone; // requiredAccess 每格所属物件的分区（B0…、Z0…、C）
+	std::vector<std::string> rootZone;     // roots 每个起点是哪个出生区的主城
+	std::vector<std::vector<int3>> rootAccess; // 每座主城格周围 8 格（单独出发时一起作起点）
+	std::string curZone;                   // 当前在放的物件的分区
+	std::string spec_id;                   // 当前在放的物件 id（调试输出用）
+	std::vector<std::vector<char>> rootReach; // [主城][requiredAccess 序号]：上一件物件放下后这座主城单独走得到的本出生区格
+	bool rootReachStale = true;               // 放了新物件后要重算 rootReach
+	bool everyRoot = false;           // 当前物件要求每座主城单独出发走得到本出生区（spec 的 everyRoot，渡口之后的物件）
+	std::vector<int3> roots;          // 连通检查的起点：各家主城的访问邻格（多块大陆时各家主城彼此走不到，每座主城都是起点）
 
 	// 连通检查：walkBase 为当前可走格位图（放下物件后整图重算一次），候选物件只在位图上临时盖掉自己的阻挡格
 	std::vector<char> walkBase;
+	std::vector<char> waterBase;           // 水面格
+	std::set<int3> boatTiles;              // 已放的船所在格（可登船）
+	std::map<int, int> links;              // 已放好的地下通道两端
+	std::map<std::string, int3> gateVisit; // 地下通道物件 id → 访问格
 	std::vector<int> bfsMark;
 	int bfsStamp = 0;
 
-	int idx(const int3 & p) const { return p.y * map->width + p.x; }
+	Walker walker() const { Walker wk; wk.w = map->width; wk.h = map->height; wk.levels = map->levels(); return wk; }
+	int idx(const int3 & p) const { return walker().idx(p); }
 
 	void rebuildWalk()
 	{
-		walkBase.assign(map->width * map->height, 0);
+		int n = walker().size();
+		walkBase.assign(n, 0);
+		waterBase.assign(n, 0);
+		for(int z = 0; z < map->levels(); z++)
 		for(int y = 0; y < map->height; y++)
 			for(int x = 0; x < map->width; x++)
 			{
-				int3 p(x, y, 0);
+				int3 p(x, y, z);
 				if(obstacleCells.count(p))
 					continue;
 				const auto & t = map->getTile(p);
-				if(!t.entrableTerrain())
+				if(t.isWater())
+				{
+					waterBase[idx(p)] = !t.blocked() || t.visitable();   // 水面上有挡路的物件就不能走（船所在格可以）
+					continue;
+				}
+				if(!t.entrableTerrain(true, false))
 					continue;
 				bool ok = true;
 				for(const auto & id : t.blockingObjects)
 				{
 					auto o = map->getObject(id);
 					// 怪物整格可“打过去”；关隘只有访问格能通过，墙格不行
+					// 地下通道的访问格：走进去就到另一端
 					bool through = o->ID == Obj::MONSTER
-						|| ((o->ID == Obj::GARRISON || o->ID == Obj::GARRISON2) && o->visitablePos() == p);
+						|| ((o->ID == Obj::GARRISON || o->ID == Obj::GARRISON2 || o->ID == Obj::SUBTERRANEAN_GATE)
+							&& o->visitablePos() == p);
 					if(!through)
 						ok = false;
 				}
@@ -115,66 +193,143 @@ struct Builder
 			}
 	}
 
-	// 从 root 出发（不走 extra），能否走到所有 requiredAccess 和 newAccess
-	bool connected(const std::vector<int3> & extra, const std::vector<int3> & newAccess)
+	// 从 from 出发走一遍（不走 extra 格），结果留在 bfsMark == bfsStamp；起点都不可走时返回 false
+	bool walkFrom(const std::vector<int3> & from, const std::vector<int3> & extra, bool useBoats)
 	{
-		if(!root)
-			return true;
 		if(walkBase.empty())
 			rebuildWalk();
-		int n = map->width * map->height;
+		Walker wk = walker();
+		int n = wk.size();
 		if(static_cast<int>(bfsMark.size()) != n)
 			bfsMark.assign(n, 0);
 		std::vector<char> walk = walkBase;
+		std::vector<char> water = waterBase;      // 物件墙格压在水上时也会堵住水道
 		for(const auto & p : extra)
 			if(inMap(p))
-				walk[idx(p)] = 0;
-		int r = idx(*root);
-		if(!walk[r])
-			return false;
+				walk[idx(p)] = water[idx(p)] = 0;
+		std::set<int> boats;
+		if(useBoats)
+			for(const auto & b : boatTiles)
+				boats.insert(idx(b));
 		bfsStamp++;
 		std::vector<int> q;
 		q.reserve(n);
-		q.push_back(r);
-		bfsMark[r] = bfsStamp;
-		for(size_t h = 0; h < q.size(); h++)
+		for(const auto & root : from)
 		{
-			int cur = q[h];
-			int cx = cur % map->width, cy = cur / map->width;
-			for(int dy = -1; dy <= 1; dy++)
-				for(int dx = -1; dx <= 1; dx++)
-				{
-					int nx = cx + dx, ny = cy + dy;
-					if((!dx && !dy) || nx < 0 || ny < 0 || nx >= map->width || ny >= map->height)
-						continue;
-					int ni = ny * map->width + nx;
-					if(walk[ni] && bfsMark[ni] != bfsStamp)
-					{
-						bfsMark[ni] = bfsStamp;
-						q.push_back(ni);
-					}
-				}
+			int r = idx(root);
+			if(walk[r] && bfsMark[r] != bfsStamp)
+			{
+				q.push_back(r);
+				bfsMark[r] = bfsStamp;
+			}
 		}
-		auto reached = [&](const int3 & p) { return inMap(p) && bfsMark[idx(p)] == bfsStamp; };
-		for(const auto & p : requiredAccess)
-			if(!reached(p))
-				return false;
+		if(q.empty())
+			return false;
+		wk.run(bfsMark, bfsStamp, q, [&](int i){ return walk[i] != 0; }, [&](int i){ return water[i] != 0; },
+			   [&](int i){ return boats.count(i) > 0; }, links);
+		return true;
+	}
+
+	bool reached(const int3 & p) const { return inMap(p) && bfsMark[idx(p)] == bfsStamp; }
+
+	// 从各家主城出发（不走 extra），能否走到所有 requiredAccess 和 newAccess
+	bool connected(const std::vector<int3> & extra, const std::vector<int3> & newAccess, bool useBoats = true)
+	{
+		if(roots.empty())
+			return true;
+		if(!walkFrom(roots, extra, useBoats))
+			return false;
+		if(useBoats)        // 只查陆路时（登船格）只看这次的新格，已登记的格里本来就有只能坐船到的
+			for(const auto & p : requiredAccess)
+				if(!reached(p))
+					return false;
 		for(const auto & p : newAccess)
 			if(!reached(p))
 				return false;
+		// 渡口放完以后，每座主城单独出发：放这件物件之前走得到的本出生区访问格，放了之后仍要走得到；本出生区的新物件也要走得到。
+		// 只从所有主城一起出发时，某家主城出口被后放的物件堵死查不出来（别家经关口照样走得到这家的物件；第九轮 seed 7 水 30% 两块大陆）。
+		// 只比“放之前 / 放之后”：不要求单独走遍全图（这里的船只能从停船格登，跨大陆的路不完整，引擎读回检查按完整规则核对），
+		// 也不追究放之前就走不到的格（如船坞占地把一段窄路堵死）
+		if(everyRoot && useBoats && rootReachStale)
+		{
+			refreshRootReach();           // 放之前的状态（重算会覆盖 bfsMark，所以重算后再走一遍上面的检查也不需要：上面已通过）
+			rootReachStale = false;
+		}
+		if(everyRoot && useBoats)
+			for(size_t r = 0; r < roots.size(); r++)
+			{
+				if(!walkFrom(rootAccess[r], extra, true))
+					return false;
+				for(size_t i = 0; i < requiredAccess.size() && i < rootReach[r].size(); i++)
+					if(rootReach[r][i] && !reached(requiredAccess[i]))
+					{
+						if(getenv("VMAP_TOOL_DEBUG"))      // 调试：哪座主城走不到原来走得到的格
+							std::cerr << "cut root=" << rootZone[r] << " tile=" << requiredAccess[i].toString()
+									  << " by " << spec_id << std::endl;
+						return false;
+					}
+				if(curZone == rootZone[r])
+					for(const auto & p : newAccess)
+						if(!reached(p))
+						{
+							if(getenv("VMAP_TOOL_DEBUG"))
+							{
+								int cnt = 0;
+								for(size_t k = 0; k < bfsMark.size(); k++)
+									cnt += bfsMark[k] == bfsStamp;
+								std::cerr << "newcut root=" << rootZone[r] << " access0=" << rootAccess[r].front().toString()
+										  << " reachedTiles=" << cnt << " tile=" << p.toString() << " by " << spec_id << std::endl;
+							}
+							return false;
+						}
+			}
 		return true;
+	}
+
+	// 放下一件物件后：记下每座主城单独出发走得到的本出生区访问格（供下一件物件的“放之前 / 放之后”比较）
+	void refreshRootReach()
+	{
+		rootReach.resize(roots.size());
+		for(size_t r = 0; r < roots.size(); r++)
+		{
+			rootReach[r].assign(requiredAccess.size(), 0);
+			if(!walkFrom(rootAccess[r], {}, true))
+				continue;
+			for(size_t i = 0; i < requiredAccess.size(); i++)
+				rootReach[r][i] = requiredZone[i] == rootZone[r] && reached(requiredAccess[i]);
+		}
 	}
 
 	explicit Builder(JsonNode s) : spec(std::move(s)), rng(static_cast<int>(spec["seed"].Integer())) {}
 
 	bool inMap(const int3 & p) const { return map->isInTheMap(p); }
 
+	bool waterObject = false;          // 当前放的是水面物件（渡口兜底的船）：只认水面格；其余物件只认陆地
+
 	bool tileFree(const int3 & p) const
 	{
 		if(!inMap(p))
 			return false;
 		const auto & t = map->getTile(p);
-		return t.entrableTerrain() && !t.blocked() && !t.visitable();
+		return t.entrableTerrain(!waterObject, waterObject) && !t.blocked() && !t.visitable();
+	}
+
+	// 物件的阻挡格（墙）可以压在水上（水本来就过不去），只要没被别的物件占
+	bool freeAny(const int3 & p) const
+	{
+		if(!inMap(p))
+			return false;
+		const auto & t = map->getTile(p);
+		return t.entrableTerrain(true, true) && !t.blocked() && !t.visitable();
+	}
+
+	// 陆地上的空格（访问格、登船格用：英雄站的地方）
+	bool landFree(const int3 & p) const
+	{
+		if(!inMap(p))
+			return false;
+		const auto & t = map->getTile(p);
+		return t.entrableTerrain(true, false) && !t.blocked() && !t.visitable();
 	}
 
 	void warn(const std::string & msg)
@@ -192,6 +347,8 @@ struct Builder
 		map->width = size;
 		map->height = size;
 		map->mapLayers = {MapLayerId::SURFACE};
+		if(spec["levels"].Integer() > 1)
+			map->mapLayers.push_back(MapLayerId::UNDERGROUND);
 		map->initTerrain();
 		map->name = MetaString::createFromRawString(spec["name"].String());
 		map->description = MetaString::createFromRawString(spec["description"].String());
@@ -209,6 +366,16 @@ struct Builder
 			const auto & row = rows.at(y).String();
 			for(int x = 0; x < map->width; x++)
 				byTerrain[legend.at(std::string(1, row.at(x))).String()].push_back(int3(x, y, 0));
+		}
+		if(map->levels() > 1)
+		{
+			const auto & under = spec["undergroundTerrain"].Vector();
+			for(int y = 0; y < map->height; y++)
+			{
+				const auto & row = under.at(y).String();
+				for(int x = 0; x < map->width; x++)
+					byTerrain[legend.at(std::string(1, row.at(x))).String()].push_back(int3(x, y, 1));
+			}
 		}
 		// 先整图铺默认地形，再逐类覆盖，过渡边由 drawTerrain 自己算
 		std::string base = spec["baseTerrain"].String();
@@ -232,6 +399,12 @@ struct Builder
 		if(!spec["roads"].Vector().empty())
 			edit->drawRoad(RoadId(requireId("road", spec["roadType"].String())), &rng);
 		edit->getTerrainSelection().clearSelection();
+		// 河流贴图（mapgen 的浅滩：可走的陆地格上画河）
+		for(const auto & c : spec["rivers"].Vector())
+			edit->getTerrainSelection().select(cellOf(c));
+		if(!spec["rivers"].Vector().empty())
+			edit->drawRiver(RiverId(requireId("river", spec["riverType"].String())), &rng);
+		edit->getTerrainSelection().clearSelection();
 		for(const auto & c : spec["keepFree"].Vector())
 			keepFree.insert(cellOf(c));
 		for(const auto & c : spec["obstacleCells"].Vector())
@@ -250,7 +423,7 @@ struct Builder
 				if(!tmpl.isBlockedAt(x, y) && !tmpl.isVisitableAt(x, y))
 					continue;
 				int3 p = anchor - int3(x, y, 0);
-				if(!inMap(p) || !tileFree(p))
+				if(!inMap(p) || !(p == visit ? tileFree(p) : freeAny(p)))   // 访问格按物件种类（陆 / 水），墙格水陆都行
 					return false;
 				if(p != visit && (keepFree.count(p) || reservedVisit.count(p) || (!allowRoad && roadCells.count(p))))
 					return false;
@@ -258,9 +431,11 @@ struct Builder
 			}
 		if(!tmpl.isVisitable())
 			return true;
+		if(needWater && !boatTileFor(visit, own))
+			return false;
 		auto canVisitFrom = [&](const int3 & n)
 		{
-			if(!inMap(n) || own.count(n) || obstacleCells.count(n) || !tileFree(n))
+			if(!inMap(n) || own.count(n) || obstacleCells.count(n) || !landFree(n))
 				return false;
 			return tmpl.isVisitableFrom(n.x - visit.x, n.y - visit.y);
 		};
@@ -292,6 +467,58 @@ struct Builder
 		if(best && access)
 			access->push_back(*best);
 		return best.has_value();
+	}
+
+	int needWater = 0;                 // 当前物件是船坞：1 = 买船处紧挨出船格（优先），2 = 出船格旁有能走到的陆地（兜底）
+
+	// 出船格旁边可走的陆地格（兜底规则用）
+	std::vector<int3> boardNear(const int3 & boat, const std::set<int3> & own = {}) const
+	{
+		std::vector<int3> out;
+		for(int dy = -1; dy <= 1; dy++)
+			for(int dx = -1; dx <= 1; dx++)
+			{
+				int3 n = boat + int3(dx, dy, 0);
+				if((dx || dy) && inMap(n) && !own.count(n) && !obstacleCells.count(n) && landFree(n))
+					out.push_back(n);
+			}
+		return out;
+	}
+
+	// 船坞放在 visit 时的出船格（与引擎的顺序一致：第一个空水面）；own 为船坞自己的占地。
+	// 出船格旁边必须有可走的陆地，否则船造出来也上不去
+	std::optional<int3> boatTileFor(const int3 & visit, const std::set<int3> & own = {}) const
+	{
+		for(const auto & off : SHIPYARD_OUT)
+		{
+			int3 t = visit + off;
+			if(!inMap(t) || own.count(t))
+				continue;
+			const auto & tile = map->getTile(t);
+			if(!tile.isWater() || tile.blocked() || tile.visitable())
+				continue;
+			if(boardFrom(visit, t, own) || (needWater == 2 && !boardNear(t, own).empty()))
+				return t;
+			return std::nullopt;     // 引擎只会在这一格出船
+		}
+		return std::nullopt;
+	}
+
+	// 登船格：既能访问船坞（紧挨访问格、从下方或两侧）又紧挨出船格的可走陆地——英雄在这一格买船、上船，不用绕路
+	std::optional<int3> boardFrom(const int3 & visit, const int3 & boat, const std::set<int3> & own = {}) const
+	{
+		for(int dy = 0; dy <= 1; dy++)
+			for(int dx = -1; dx <= 1; dx++)
+			{
+				if(!dx && !dy)
+					continue;
+				int3 n = visit + int3(dx, dy, 0);
+				if(!inMap(n) || own.count(n) || obstacleCells.count(n) || !landFree(n))
+					continue;
+				if(std::abs(n.x - boat.x) <= 1 && std::abs(n.y - boat.y) <= 1)
+					return n;
+			}
+		return std::nullopt;
 	}
 
 	int creatureCount(const std::string & creature, double power) const
@@ -370,8 +597,8 @@ struct Builder
 			dwelling->tempOwner = PlayerColor::NEUTRAL;
 			return;
 		}
-		if(obj->ID == Obj::MINE || obj->ID == Obj::ABANDONED_MINE)
-			obj->tempOwner = PlayerColor::NEUTRAL;
+		if(obj->ID == Obj::MINE || obj->ID == Obj::ABANDONED_MINE || obj->ID == Obj::SHIPYARD)
+			obj->tempOwner = PlayerColor::NEUTRAL; // 船坞没有主人时存档里会写成 invalid，读图报错
 		if(!opt["json"].isNull())
 		{
 			// 其余物件（如隐士草庐的任务与奖励）按 VCMI 地图 JSON 的 options 格式反序列化
@@ -412,15 +639,42 @@ struct Builder
 			passes.emplace_back(baseShift, true);
 		if(retryShift > baseShift)
 			passes.emplace_back(retryShift, entry["allowRoad"].Bool());
-		for(const auto & [shift, roadOk] : passes)
+		needWater = entry["needWater"].Bool() ? 1 : 0;
+		everyRoot = entry["everyRoot"].Bool();
+		spec_id = entry["id"].String();
+		curZone = spec_id.substr(0, spec_id.find('-'));
+		if(needWater)
 		{
+			// 船坞：先按严格规则把各轮试一遍，再按兜底规则试一遍
+			auto copy = passes;
+			for(const auto & pr : copy)
+				passes.push_back(pr);
+		}
+		for(size_t pi = 0; pi < passes.size(); pi++)
+		{
+		const auto & [shift, roadOk] = passes[pi];
+		if(needWater && pi * 2 >= passes.size())
+			needWater = 2;
 		allowRoad = roadOk;
 		int candIndex = 0;
 		for(const auto & cand : entry["candidates"].Vector())
 		{
 			auto handler = LIBRARY->objtypeh->getHandlerFor(ModScope::scopeMap(), cand["type"].String(), cand["subtype"].String());
+			bool asBoat = cand["type"].String() == "boat";      // 渡口兜底：放不下船坞时只停一条船（必须在水面上）
+			int need = needWater;
+			if(asBoat && need == 1)
+			{
+				// 严格、兜底两种船坞规则都试完（后半轮）才退到只停船
+				candIndex++;
+				continue;
+			}
+			if(cand["type"].String() != "shipyard")
+				needWater = 0;
+			waterObject = asBoat;
 			for(const auto & visit : visitCandidates(cell, shift))
 			{
+			if(asBoat && !map->getTile(visit).isWater())
+				continue;
 			auto terrain = map->getTile(visit).getTerrainID();
 			auto templates = handler->getTemplates(terrain);
 			if(templates.empty())
@@ -429,7 +683,9 @@ struct Builder
 			{
 				int3 anchor = tmpl->isVisitable() ? visit + tmpl->getVisitableOffset() : visit;
 				std::vector<int3> access;
-				if(!fits(*tmpl, anchor, visit, entry["needVisit"], &access))
+				// needVisit（两侧都要能进）只对关隘类（驻军）有效；兜底的野怪不要求
+				bool gateLike = cand["type"].String().rfind("garrison", 0) == 0;
+				if(!fits(*tmpl, anchor, visit, gateLike ? entry["needVisit"] : JsonNode(), &access))
 					continue;
 				std::vector<int3> own;
 				for(int y = 0; y < static_cast<int>(tmpl->getHeight()); y++)
@@ -442,13 +698,50 @@ struct Builder
 					for(const auto & p : own)
 						if(!(cand["type"].String().rfind("garrison", 0) == 0 && p == visit))
 							extra.push_back(p);
-				if(!connected(extra, access))
+				// 地下通道：另一端已经放下时，先临时连上再查连通（否则地下一端永远“走不到”）
+				std::optional<int3> partner;
+				if(cand["type"].String() == "subterraneanGate" && gateVisit.count(entry["pairWith"].String()))
+				{
+					partner = gateVisit[entry["pairWith"].String()];
+					links[idx(visit)] = idx(*partner);
+					links[idx(*partner)] = idx(visit);
+				}
+				// 主城自己就是起点，不查连通（多块大陆时后放的主城走不到先放的）
+				bool mainTown = entry["root"].Bool();     // 导出器标出的各家主城
+				bool linked = mainTown || connected(extra, access);
+				if(linked && needWater == 2)
+				{
+					// 兜底规则：出船格旁至少一格陆地不坐船也走得到
+					std::set<int3> ownSet(own.begin(), own.end());
+					auto bt = boatTileFor(visit, ownSet);
+					bool any = false;
+					if(bt)
+						for(const auto & n : boardNear(*bt, ownSet))
+							if(!any && connected(extra, {n}, false))
+								any = true;
+					linked = any;
+				}
+				if(partner && !linked)
+				{
+					links.erase(idx(visit));
+					links.erase(idx(*partner));
+				}
+				if(!linked)
 					continue;
 				auto obj = handler->create(map->cb, tmpl);
 				obj->setAnchorPos(anchor);
 				configure(obj, cand);
 				map->getEditManager()->insertObject(obj);
 				walkBase.clear(); // 下次检查时重算可走位图
+				if(needWater)
+					placeBoat(entry, visit);
+				if(asBoat)
+				{
+					boatTiles.insert(visit);
+					walkBase.clear();
+				}
+				if(cand["type"].String() == "subterraneanGate")
+					linkGate(entry, visit);
 				reservedVisit.insert(visit);
 				placedById[entry["id"].String()] = obj;
 				accessById[entry["id"].String()] = access;
@@ -456,9 +749,21 @@ struct Builder
 				{
 					keepFree.insert(a);
 					requiredAccess.push_back(a);
-					if(!root)
-						root = a;
+					requiredZone.push_back(curZone);
 				}
+				if(mainTown && !access.empty())
+				{
+					roots.push_back(access.front());
+					rootZone.push_back(curZone);
+					std::vector<int3> around;      // 英雄站在主城格上，可以走到它周围任一可走格（访问格可能是被乱石围住的死角）
+					for(int dy = -1; dy <= 1; dy++)
+						for(int dx = -1; dx <= 1; dx++)
+							if((dx || dy) && inMap(visit + int3(dx, dy, 0)))
+								around.push_back(visit + int3(dx, dy, 0));
+					rootAccess.push_back(around);
+					walkBase.clear();
+				}
+				rootReachStale = true;
 				JsonNode r;
 				r["id"].String() = entry["id"].String();
 				r["type"].String() = cand["type"].String();
@@ -471,20 +776,82 @@ struct Builder
 				r["shifted"].Bool() = visit != cell;
 				r["shiftDistance"].Integer() = std::max(std::abs(visit.x - cell.x), std::abs(visit.y - cell.y));
 				r["overRoad"].Bool() = allowRoad;
+				if(visit.z)
+					r["level"].Integer() = visit.z;
 				report["placed"].Vector().push_back(r);
 				allowRoad = false;
+				needWater = false;
+				waterObject = false;
 				return obj;
 			}
 			}
+			needWater = need;
+			waterObject = false;
 			candIndex++;
 		}
 		}
 		allowRoad = false;
+		needWater = false;
 		warn("no fitting template for " + entry["id"].String());
 		JsonNode r;
 		r["id"].String() = entry["id"].String();
 		report["failed"].Vector().push_back(r);
 		return nullptr;
+	}
+
+	// 船坞的出船格上放一条船（mapgen 设定：每个渡口停 1 条渡船）
+	void placeBoat(const JsonNode & entry, const int3 & visit)
+	{
+		auto tile = boatTileFor(visit);
+		if(!tile)
+		{
+			warn("no water for boat of " + entry["id"].String());
+			return;
+		}
+		std::string sub = entry["boat"].isNull() ? "boatCastle" : entry["boat"].String();
+		auto handler = LIBRARY->objtypeh->getHandlerFor(ModScope::scopeMap(), "boat", sub);
+		auto templates = handler->getTemplates(map->getTile(*tile).getTerrainID());
+		if(templates.empty())
+			templates = handler->getTemplates();
+		auto tmpl = templates.front();
+		auto boat = handler->create(map->cb, tmpl);
+		boat->setAnchorPos(*tile + tmpl->getVisitableOffset());
+		map->getEditManager()->insertObject(boat);
+		boatTiles.insert(*tile);
+		walkBase.clear();
+		// 登船格留空（后放的物件、守军不能压），并要求一直能从主城走到
+		// 只登记不坐船就走得到的登船格；登记了走不到的格会让后面所有物件的连通检查都失败
+		std::optional<int3> n = boardFrom(visit, *tile);
+		if(n && !connected({}, {*n}, false))
+			n.reset();
+		if(!n)
+			for(const auto & c : boardNear(*tile))
+				if(!n && connected({}, {c}, false))
+					n = c;
+		if(n)
+		{
+			keepFree.insert(*n);
+			requiredAccess.push_back(*n);
+			requiredZone.push_back("boat");     // 登船格不算进“本出生区”核对（登记时只要求从任一主城走得到）
+		}
+		else
+			warn("no reachable boarding tile for " + entry["id"].String());
+		JsonNode r;
+		r["id"].String() = entry["id"].String() + "#boat";
+		r["tile"].Vector() = {JsonNode(tile->x), JsonNode(tile->y)};
+		report["boats"].Vector().push_back(r);
+	}
+
+	// 地下通道：两端都放下后登记为瞬移连接（引擎开局时按“最近的另一层通道”配对，check 模式会核对）
+	void linkGate(const JsonNode & entry, const int3 & visit)
+	{
+		gateVisit[entry["id"].String()] = visit;
+		auto it = gateVisit.find(entry["pairWith"].String());
+		if(it == gateVisit.end())
+			return;
+		links[idx(visit)] = idx(it->second);
+		links[idx(it->second)] = idx(visit);
+		walkBase.clear();
 	}
 
 	void placeGuard(const JsonNode & entry, const JsonNode & guard, const int3 & visit)
@@ -513,9 +880,10 @@ struct Builder
 				continue;
 			JsonNode g;
 			g["id"].String() = entry["id"].String() + "#guard";
-			g["cell"].Vector().resize(2);
+			g["cell"].Vector().resize(3);
 			g["cell"].Vector()[0].Integer() = p.x;
 			g["cell"].Vector()[1].Integer() = p.y;
+			g["cell"].Vector()[2].Integer() = p.z;
 			JsonNode cand;
 			cand["type"].String() = "monster";
 			cand["subtype"].String() = guard["creature"].String();
@@ -699,12 +1067,80 @@ JsonNode checkMap(const std::string & path)
 		for(const auto & id : t.blockingObjects)
 		{
 			auto o = map->getObject(id);
-			bool gate = o->ID == Obj::GARRISON || o->ID == Obj::GARRISON2 || o->ID == Obj::BORDERGUARD || o->ID == Obj::BORDER_GATE;
+			bool gate = o->ID == Obj::GARRISON || o->ID == Obj::GARRISON2 || o->ID == Obj::BORDERGUARD || o->ID == Obj::BORDER_GATE
+				|| o->ID == Obj::SUBTERRANEAN_GATE;
 			if(o->ID != Obj::MONSTER && !(gate && o->visitablePos() == pos))
 				return false;
 		}
 		return t.entrableTerrain();
 	};
+	// 船、船坞出船格、地下通道配对与玩家无关，只算一次
+	Walker wk;
+	wk.w = map->width;
+	wk.h = map->height;
+	wk.levels = map->levels();
+	auto land = [&](int i){ int3 p = wk.pos(i); const auto & t = map->getTile(p); return !t.isWater() && passableObstacle(t, p); };
+	auto water = [&](int i){ const auto & t = map->getTile(wk.pos(i)); return t.isWater() && (!t.blocked() || t.visitable()); };
+	std::set<int> boats;
+	for(const auto & obj : map->getObjects())
+	{
+		if(obj->ID == Obj::BOAT)
+			boats.insert(wk.idx(obj->visitablePos()));
+		if(obj->ID == Obj::SHIPYARD)
+			for(const auto & off : SHIPYARD_OUT)
+			{
+				int3 t = obj->visitablePos() + off;
+				const auto & tt = map->isInTheMap(t) ? map->getTile(t) : map->getTile(obj->visitablePos());
+				bool boatHere = false;
+				if(map->isInTheMap(t))
+					for(const auto & id : tt.visitableObjects)
+						if(map->getObject(id)->ID == Obj::BOAT)
+							boatHere = true;
+				// 与引擎 bestLocation 相同：空水面，或已经停着船的水面
+				if(map->isInTheMap(t) && tt.isWater() && !tt.blocked() && (!tt.visitable() || boatHere))
+				{
+					boats.insert(wk.idx(t));
+					break;
+				}
+			}
+	}
+	std::map<int, int> links;
+	{
+		std::vector<const CGObjectInstance *> gates;
+		for(const auto & obj : map->getObjects())
+			if(obj->ID == Obj::SUBTERRANEAN_GATE && obj->isVisitable())
+				gates.push_back(obj);
+		std::sort(gates.begin(), gates.end(), [](auto * a, auto * b){ return a->visitablePos() < b->visitablePos(); });
+		std::set<const CGObjectInstance *> used;
+		for(auto * a : gates)
+		{
+			if(used.count(a))
+				continue;
+			const CGObjectInstance * best = nullptr;
+			si32 bd = std::numeric_limits<si32>::max();
+			for(auto * b : gates)
+			{
+				if(a == b || used.count(b) || b->visitablePos().z <= a->visitablePos().z)
+					continue;
+				si32 d = b->visitablePos().dist2dSQ(a->visitablePos());
+				if(d < bd)
+				{
+					bd = d;
+					best = b;
+				}
+			}
+			used.insert(a);
+			if(best)
+			{
+				used.insert(best);
+				links[wk.idx(a->visitablePos())] = wk.idx(best->visitablePos());
+				links[wk.idx(best->visitablePos())] = wk.idx(a->visitablePos());
+				JsonNode pr;
+				pr.Vector() = {JsonNode(a->visitablePos().toString()), JsonNode(best->visitablePos().toString())};
+				out["gatePairs"].Vector().push_back(pr);
+			}
+		}
+	}
 	for(int c = 0; c < PlayerColor::PLAYER_LIMIT_I; c++)
 	{
 		const auto & info = map->players[c];
@@ -715,41 +1151,28 @@ JsonNode checkMap(const std::string & path)
 		p["hasMainTown"].Bool() = info.hasMainTown;
 		p["generateHero"].Bool() = info.generateHeroAtMainTown;
 		p["faction"].String() = info.allowedFactions.empty() ? "" : (*info.allowedFactions.begin()).toEntity(LIBRARY)->getJsonKey();
-		// BFS
+		// BFS：步行 + 坐船（船所在格、船坞出船格可登船）+ 地下通道（按引擎开局时的配对规则：每个地表通道配最近的地下通道）
 		int3 start(-1, -1, -1);
 		for(const auto & obj : map->getObjects<CGTownInstance>())
 			if(obj->anchorPos() == info.posOfMainTown)
 				start = obj->visitablePos();
-		std::set<int3> seen;
-		std::deque<int3> q;
+		std::vector<int> mark(wk.size(), 0);
+		std::vector<int> q;
 		if(start.isValid())
 		{
 			for(int dy = -1; dy <= 1; dy++)
 				for(int dx = -1; dx <= 1; dx++)
 				{
 					int3 n = start + int3(dx, dy, 0);
-					if(map->isInTheMap(n) && passableObstacle(map->getTile(n), n) && !seen.count(n))
+					if(map->isInTheMap(n) && land(wk.idx(n)) && !mark[wk.idx(n)])
 					{
-						seen.insert(n);
-						q.push_back(n);
+						mark[wk.idx(n)] = 1;
+						q.push_back(wk.idx(n));
 					}
 				}
 		}
-		while(!q.empty())
-		{
-			int3 cur = q.front();
-			q.pop_front();
-			for(int dy = -1; dy <= 1; dy++)
-				for(int dx = -1; dx <= 1; dx++)
-				{
-					int3 n = cur + int3(dx, dy, 0);
-					if((dx || dy) && map->isInTheMap(n) && !seen.count(n) && passableObstacle(map->getTile(n), n))
-					{
-						seen.insert(n);
-						q.push_back(n);
-					}
-				}
-		}
+		wk.run(mark, 1, q, land, water, [&](int i){ return boats.count(i) > 0; }, links);
+		auto seenAt = [&](const int3 & p){ return map->isInTheMap(p) && mark[wk.idx(p)] == 1; };
 		int visitable = 0, reached = 0;
 		JsonNode missing;
 		for(const auto & obj : map->getObjects())
@@ -758,12 +1181,12 @@ JsonNode checkMap(const std::string & path)
 				continue;
 			visitable++;
 			int3 v = obj->visitablePos();
-			bool ok = seen.count(v) > 0;
+			bool ok = seenAt(v);
 			for(int dy = -1; dy <= 1 && !ok; dy++)
 				for(int dx = -1; dx <= 1 && !ok; dx++)
 				{
 					int3 n = v + int3(dx, dy, 0);
-					if((dx || dy) && seen.count(n) && obj->appearance->isVisitableFrom(n.x - v.x, n.y - v.y))
+					if((dx || dy) && seenAt(n) && obj->appearance->isVisitableFrom(n.x - v.x, n.y - v.y))
 						ok = true;
 				}
 			if(ok)

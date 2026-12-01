@@ -14,15 +14,113 @@
     "reference_size": 72,
     "players": 4,
     "max_attempts": 40,
+    "content_retries": 2,
+    "_content_retries_note": "fair 模式：放物件或检查没过时，同一张布局换子种子（编号 尝试.1、尝试.2）再放这么多次，还不行才重做布局；max_attempts 只数布局。rotational 不重放",
     "_note": "size 为默认边长（不小于 61 的奇数，正中心格旋转不变），可用 --size 覆盖。按 reference_size=72 写、运行时乘 size/72 的项：zones 的 noise_octaves（cell、amp）、area_limits（乘平方）、terrain.noise_cell、出生区 near_town。不缩放的项（按绝对格数）：terrain 的 road_margin / branch_gap、connections.gate_clearance、center_hub.radius、金丹禁制密室 3×3"
   },
 
   "movement": {
     "action_points": 20,
-    "cost": {"plain": 1, "road": 1, "forest": 2, "hill": 2},
+    "cost": {"plain": 1, "road": 1, "forest": 2, "hill": 2, "ford": 1, "slope": 2},
     "diagonal": true,
     "diagonal_factor": 1.0,
-    "_note": "8 方向行军，斜走与直走同价（文档只写“进入一格”）；传送阵本身不扣点"
+    "boat": {"board": 2, "land": 2, "sail": 1},
+    "_note": "8 方向行军，斜走与直走同价（文档只写“进入一格”）；传送阵、地下通道本身不扣点；ford 为河道浅滩（关口）。boat 为水上行军（《大地图行动与远征规则》第三节）：从渡口登船进相邻水格 2 点、水格之间每格 1 点、从水格上岸 2 点，与陆地共用行动力。导出到 VCMI 时按引擎原生船规则（登船、上岸耗尽剩余移动力，陆地与水上移动力分开）"
+  },
+
+  "options": {
+    "_note": "生成选项默认值，命令行同名参数可覆盖；--preset 先套用 presets 里的一组，再被单独给出的参数覆盖。symmetry：fair = 公平但不对称（整图独立生成；四家出生区内容同类同量、守军奖励相同、位置不同；按 fairness 容差检查路程）；rotational = 90° 旋转对称（第一至六轮的做法，只支持全陆地、单层）。underground_share 作用于第二、三波，第一波另用 underground_share_w1（第八轮：第一波放在地下拿得慢，R20 拿取率不达标，降到 0.10）",
+    "symmetry": "fair",
+    "water_ratio": 0.15,
+    "continents": 1,
+    "islands": 0,
+    "center_island": false,
+    "underground": false,
+    "caves": 4,
+    "underground_share": 0.25,
+    "underground_share_w1": 0.10,
+    "underground_center": 0.0
+  },
+
+  "presets": {
+    "_note": "--preset 名字；预设里没写的键取 options 默认值，命令行单独给出的参数再覆盖预设。continents ≥ 2 时 center_island 自动为 true。水面比例超过 water.auto_size_base_ratio 且没有指定 --size 时地图自动放大（陆地面积 ≈ water.land_area_factor × 基准图的陆地面积）",
+    "大陆": {"water_ratio": 0.15, "continents": 1, "islands": 0, "center_island": false},
+    "内海": {"water_ratio": 0.25, "continents": 1, "islands": 4, "center_island": true},
+    "多岛": {"water_ratio": 0.35, "continents": 2, "islands": 8},
+    "群岛": {"water_ratio": 0.5, "continents": 4, "islands": 12},
+    "地下": {"water_ratio": 0.15, "continents": 1, "islands": 0, "center_island": false, "underground": true, "caves": 4,
+             "underground_share": 0.25, "underground_share_w1": 0.10, "underground_center": 0.0}
+  },
+
+  "underground": {
+    "_note": "地下层（fair 模式，--underground）。长度按参考边长 72 写、乘 size/72：noise_cell、noise_warp、min_part（乘平方）。area_share：每个洞在所属分区地表范围里挖开的比例；wall：不同洞之间至少隔这么多格岩壁（按到范围边缘的距离）；center_bias：越靠范围中间越容易挖开；pillars：洞里石柱（不可通行）占比；min_part：每个所属分区在洞里至少多少格；entrance_edge：地表入口离分区边缘（山脉、河道、水面）不超过这么多格",
+    "noise_cell": 10,
+    "noise_warp": 4,
+    "area_share": 0.32,
+    "wall": 2,
+    "center_bias": 0.35,
+    "pillars": 0.1,
+    "min_part": 60,
+    "entrance_edge": 4
+  },
+
+  "water": {
+    "_note": "水域（fair 模式）。birth_coast：出生区只有离地图边缘这么多格 × (1 + water_ratio) 以内可以是水；birth_corner：地图四角（出生区外角）这么多格（横纵距离之和）以内必为海，保证出生区靠海（外角不在出生区时，把本区最靠边的 birth_corner_cells 格改成海）；center_land：中枢外这么多格以内（按噪声起伏）的中央区必为陆地；neutral_shore：中立区紧挨出生区这么多格以内必为陆地（出生区与相邻中立区陆路相接）；strait_half：海峡半宽（按到两侧出生区的距离差）；ring_center / ring_neutral：中央区环海在中央区一侧、中立区一侧的宽度；edge_band：靠边加成的范围；height/edge/noise_weight：挑水面的势（低处、靠边、噪声）；min_lake / min_land：小于这么多格的水面填平、陆块沉掉；island_radius：小岛半径（岛与原有陆地之间至少隔 1 格水，被裁掉后不少于 island_min_cells 格）；ferry_steps：出生区渡口离主城的步数范围（B0 在此范围随机，其余三家配对）；obstacle_cut / obstacle_full：水面比例达到 obstacle_full 时乱石减少 obstacle_cut；auto_size_base_ratio / land_area_factor：没给边长且水面比例超过 base 时地图放大为 size × √(land_area_factor × (1 − base) / (1 − ratio))（取奇数，不小于 size），即陆地面积 ≈ land_area_factor × 基准图（size、水面 base）的陆地面积。长度按参考边长 72 写、乘 size/72；sea_guard：小岛登岸滩海路守军档位（按所属分区）；sea_species：海路守军与海路关口守军用的鳞、介两类妖兽",
+    "birth_coast": 5,
+    "birth_corner": 4,
+    "birth_corner_cells": 30,
+    "neutral_shore": 6,
+    "center_land": 6,
+    "strait_half": 2.2,
+    "ring_center": 2,
+    "ring_neutral": 2.5,
+    "edge_band": 9,
+    "height_weight": 0.55,
+    "edge_weight": 0.6,
+    "noise_weight": 0.25,
+    "noise_cell": 6,
+    "min_lake": 10,
+    "min_land": 30,
+    "island_radius": 2.0,
+    "island_min_cells": 9,
+    "ferry_steps": [9, 17],
+    "obstacle_cut": 0.5,
+    "obstacle_full": 0.15,
+    "auto_size_base_ratio": 0.15,
+    "land_area_factor": 0.9,
+    "sea_guard": {"neutral": "neutral_light", "center": "center_yuanying"},
+    "sea_species": ["青鳞蛇", "化蛇", "噬金虫", "旋龟"]
+  },
+
+  "fairness": {
+    "_note": "fair 模式的公平检查：每组数值要求 最大值 ≤ 最小值 × tolerance，不过就换子种子重试。检查项见 SCHEMA.md 第 11 节；birth_area_tolerance 为出生区可通行面积的容差。放物件时按“到各家主城的路程画像”给其余三家找位置：每件试 match_tries 个首选位置，最大偏差不超过 match_good 点就停，最好的一组偏差仍超过 max(match_max_abs 点, 目标路程 × match_max_rel) 就算放不下（中立区第三波最后放、剩下的格少，用更严的 strict_max_*，配不上就按 quantile_step 放宽近处范围）；mid_tolerance 为“到两侧主城等距”物件允许的路程差",
+    "tolerance": 1.10,
+    "birth_area_tolerance": 1.10,
+    "match_tries": 10,
+    "match_good": 1,
+    "match_max_abs": 6,
+    "match_max_rel": 0.2,
+    "strict_max_abs": 6,
+    "strict_max_rel": 0.2,
+    "mid_tolerance": 1
+  },
+
+  "natural": {
+    "_note": "自然地形（fair 模式）。长度按参考边长 72 写、运行时乘 size/72：height.cell / warp / warp_cell、zones.noise_cell / noise_warp / noise_amp。zones.jitter_*：种子抖动（半边长为单位，四家各自独立抖）；balance_*：按面积迭代调种子权重，让四个出生区、四个中立区面积接近，中央区面积趋向 area_limits.center 中点 × center_area_share；中枢外 2 格以内强制归中央区。barriers.river_share：有关口的两分区之间用河道隔开的概率（其余为山脉）；mountain_extra：离山脉带 1、2 格的格子高度超过该值也变成山（山脉宽 2–4 格）。ground：各灵脉的 [平地类型, 困难地形类型]，平地只能用 plain_types（VCMI 移动费用 100），困难地形在 mapgen 里仍按 2 点；blend_width：分区交界处平地类型互相渗入的宽度",
+    "height": {"cell": 22, "octaves": 4, "persistence": 0.5, "warp": 6, "warp_cell": 16},
+    "zones": {"jitter_birth": [0.08, 0.08], "jitter_neutral": [0.12, 0.08], "noise_fields": 4, "noise_cell": 20,
+              "noise_warp": 9, "noise_amp": 13.0, "balance_iterations": 16, "balance_tolerance": 0.02, "balance_rate": 0.5,
+              "center_area_share": 0.75},
+    "barriers": {"river_share": 0.4, "mountain_extra": [0.6, 0.8]},
+    "terrain": {"height_weight": 0.5},
+    "town_candidates": 8,
+    "ground": {
+      "elements": {"木": ["grass", "swamp"], "火": ["lava", "sand"], "水": ["grass", "snow"], "金": ["dirt", "rough"], "土": ["dirt", "rough"]},
+      "center": [["dirt", "rough"], ["grass", "rough"]],
+      "plain_types": ["grass", "dirt", "lava"],
+      "blend_width": 3,
+      "blend_cell": 3
+    }
   },
 
   "zones": {
@@ -119,7 +217,10 @@
     "portal":              {"name": "传送阵",     "class": "F", "glyph": "传"},
     "auspicious_beast":    {"name": "灵瑞",       "class": "灵瑞", "glyph": "瑞"},
     "wandering":           {"name": "游荡妖兽",   "class": "野怪", "glyph": "妖"},
-    "gate_guard":          {"name": "关口守军",   "class": "关口", "glyph": "关"}
+    "gate_guard":          {"name": "关口守军",   "class": "关口", "glyph": "关"},
+    "ferry":               {"name": "渡口",       "class": "水路", "glyph": "渡"},
+    "sea_guard":           {"name": "海路守军",   "class": "水路", "glyph": "鳞"},
+    "underground_gate":    {"name": "地下通道",   "class": "地下", "glyph": "洞"}
   },
 
   "zone_content": {

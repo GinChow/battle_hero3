@@ -30,11 +30,15 @@ def read_vmap(path):
         return names, load("header.json"), load("objects.json"), load("surface_terrain.json")
 
 
+# 全陆地（水面、渡口、地下的导出另有测试）
+LAND = {"water_ratio": 0}
+
+
 class VmapSpecTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mapping = load_mapping()
-        cls.m = generate(42)
+        cls.m = generate(42, options=LAND)
         cls.spec = Exporter(cls.m, cls.mapping).spec(42)
 
     def test_every_mapgen_type_has_a_mapping(self):
@@ -49,7 +53,23 @@ class VmapSpecTests(unittest.TestCase):
         self.assertEqual(self.spec["size"], w)
         self.assertEqual(len(self.spec["terrain"]), w)
         self.assertTrue(all(len(r) == w for r in self.spec["terrain"]))
-        self.assertEqual(set(self.spec["terrainLegend"].values()), {"grass", "swamp"})
+        # 第七轮：按地表层写五行地表（草地、泥土、熔岩、沙、雪、沼泽、荒地），河道为水，浅滩画河流
+        used = {self.spec["terrainLegend"][ch] for row in self.spec["terrain"] for ch in row}
+        self.assertTrue(used <= set(self.mapping["terrain"]["ground"].values()), used)
+        self.assertGreaterEqual(len(used), 3)
+        g2n = self.mapping["terrain"]["ground"]
+        for y in (0, w // 2, w - 1):
+            self.assertEqual([self.spec["terrainLegend"][ch] for ch in self.spec["terrain"][y]],
+                             [g2n[ch] for ch in self.m["ground"][y]])
+        rivers = {tuple(c) for c in self.spec["rivers"]}
+        fords = {(x, y) for y in range(w) for x in range(w) if self.m["terrain"][y][x] == "%"}
+        self.assertTrue(fords <= rivers)
+        # 浅滩两侧加宽的格都是紧挨浅滩的河道格（VCMI 会把两格宽的陆桥改回水，导出时加宽）
+        for x, y in rivers - fords:
+            self.assertEqual(self.m["terrain"][y][x], "~")
+            self.assertTrue(any(abs(x - fx) <= 1 and abs(y - fy) <= 1 for fx, fy in fords))
+        mountains = {(x, y) for y in range(w) for x in range(w) if self.m["terrain"][y][x] == "^"}
+        self.assertTrue(mountains <= {tuple(c) for c in self.spec["obstacleCells"]})
         self.assertEqual(len(self.spec["objects"]), len(self.m["objects"]))
         cells = {tuple(e["cell"]) for e in self.spec["objects"]}
         obst = {tuple(c) for c in self.spec["obstacleCells"]}
@@ -87,8 +107,8 @@ class VmapEngineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.result = export(42, out=os.path.join(cls.tmp.name, "t.vmap"))
-        cls.m = generate(42)
+        cls.result = export(42, out=os.path.join(cls.tmp.name, "t.vmap"), options=LAND)
+        cls.m = generate(42, options=LAND)
 
     @classmethod
     def tearDownClass(cls):
@@ -120,11 +140,11 @@ class VmapEngineTests(unittest.TestCase):
         self.assertEqual(got["town"], types["town"] + types["city_site"])
         self.assertEqual(got["monolithTwoWay"], types["portal"])
         self.assertEqual(got["garrisonHorizontal"] + got["garrisonVertical"],
-                         types["gate_guard"] + types["seal_jindan"] + types["seal_yuanying"])
+                         types["gate_guard"] + types["seal_jindan"] + types["seal_yuanying"] - s["gate_guard_as_monster"])
         self.assertEqual(got["mine"], sum(types[t] for t in ("mine_lingshi", "mine_wood", "mine_ore", "mine_element")))
         self.assertEqual(got["seerHut"], types["bounty"])
         # 野怪 = 游荡妖兽 + 首领双巢 + 邻格守军
-        self.assertEqual(got["monster"], types["wandering"] + types["boss_lair"] + s["guards_placed"])
+        self.assertEqual(got["monster"], types["wandering"] + types["boss_lair"] + s["guards_placed"] + s["gate_guard_as_monster"])
         non_obstacle = sum(v for k, v in got.items() if not any(o["type"] == k and o["subtype"] == "object" for o in objects))
         self.assertEqual(non_obstacle, s["placed"] + s["guards_placed"])
         self.assertEqual(s["uncovered_rock_cells"], 0)
@@ -135,6 +155,44 @@ class VmapEngineTests(unittest.TestCase):
         self.assertEqual(self.result["check_problems"], [])
         self.assertEqual(len(c["players"]), 4)
         for p in c["players"]:
+            self.assertTrue(p["hasMainTown"] and p["generateHero"], p)
+            self.assertEqual(p["reachable"], p["visitableObjects"], p)
+
+
+@unittest.skipUnless(HAVE_ENGINE, "需要已构建的 VCMI（build-sdl3）和原版数据")
+class VmapWaterUndergroundTests(unittest.TestCase):
+    """第七轮：水面 + 渡口（船坞配船）+ 地下层（两层地图、地下通道成对）的导出与引擎读回。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.result = export(1, out=os.path.join(cls.tmp.name, "ug.vmap"), options={"preset": "地下"})
+        cls.m = generate(1, options={"preset": "地下"})
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_two_levels_boats_and_gate_pairs(self):
+        s, c = self.result["summary"], self.result["check"]
+        self.assertEqual(s["failed"], [])
+        self.assertEqual(s["placed"], len(self.m["objects"]))
+        self.assertEqual(c["levels"], 2)
+        self.assertEqual(self.result["check_problems"], [])
+        ferries = sum(1 for o in self.m["objects"] if o["type"] == "ferry")
+        self.assertEqual(s["shipyards"] + s["ferry_boat_only"], ferries)
+        self.assertEqual(s["boats"], ferries)
+        self.assertEqual(s["subterranean_gates"], 2 * len(self.m["underground"]["passages"]))
+        self.assertGreaterEqual(s["underground_placed"], sum(1 for o in self.m["objects"] if o.get("level")))
+        # 引擎开局时的通道配对（每个地表通道配最近的地下通道）与 mapgen 设计的配对一致
+        self.assertEqual(len(c["gatePairs"]), len(self.m["underground"]["passages"]))
+        self.assertEqual(self.result["gate_pair_mismatch"], [])
+        names, header, objects, terrain = read_vmap(self.result["vmap"])
+        self.assertIn("underground_terrain.json", names)
+        self.assertEqual(sum(1 for o in objects if o["type"] == "boat"), ferries)
+
+    def test_everything_reachable_by_land_boat_and_tunnel(self):
+        for p in self.result["check"]["players"]:
             self.assertTrue(p["hasMainTown"] and p["generateHero"], p)
             self.assertEqual(p["reachable"], p["visitableObjects"], p)
 

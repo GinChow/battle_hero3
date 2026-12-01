@@ -1,6 +1,9 @@
 """命令行：
     python3 -m mapgen --seed 42 [--size 97] [--lineages 剑修,体修,符修,丹修] [--out results/mapgen/]
+    python3 -m mapgen --seed 42 --symmetry rotational              # 旧的 90° 旋转对称做法
     python3 -m mapgen --seeds 1-300 --size 73 --no-preview        # 批量
+    python3 -m mapgen --seed 7 --water-ratio 0.3 --continents 2 --islands 6 --caves 4 --install
+                                                                   # 一步：生成 + 导出 .vmap + 装进游戏
 """
 import argparse
 import hashlib
@@ -9,21 +12,28 @@ import re
 import sys
 import time
 
-from .generator import generate_batch, load_config, parse_lineages, parse_seeds, validate_size, write_outputs
+from .cli_options import add_generation_args, option_tag, options_from_args
+from .generator import generate_batch, load_config, parse_lineages, parse_seeds, resolve_options, validate_size, write_outputs
 
 
-def _seed_dir(out, seed, size, default_size):
+def _seed_dir(out, seed, size, default_size, tag=""):
     # 目录名只留安全字符；改动过的种子加短哈希，避免不同种子写进同一目录；非默认尺寸加后缀
     safe = re.sub(r"[^0-9A-Za-z_.-]", "_", str(seed)).strip(".") or "_"
     if safe != str(seed):
         safe += "-" + hashlib.sha1(str(seed).encode("utf-8")).hexdigest()[:8]
     suffix = "" if size == default_size else "-s%d" % size
-    return os.path.join(out, "seed-%s%s" % (safe, suffix))
+    return os.path.join(out, "seed-%s%s%s" % (safe, suffix, tag))
 
 
 def _print_single(result, jp, hp):
     print("seed %s · %d×%d（第 %d 次尝试通过）  %s" % (result["seed"], result["width"], result["height"], result["attempt"] + 1,
           " / ".join("%s %s" % (L["lineage"], L["element"]) for L in result["params"]["lineages"])))
+    opts = result["params"]["options"]
+    print("选项：%s" % "，".join("%s=%s" % kv for kv in sorted(opts.items())))
+    fr = result.get("fairness")
+    if fr:
+        print("公平检查：%d 组，最大的“最大值 / 最小值”为 %.3f（%s，容差 ×%.2f）" % (len(fr["rows"]), fr["max_ratio"], fr["worst"],
+                                                                fr["tolerance"]))
     print()
     print("%-10s %-6s %-14s %-14s %-4s %-5s %s" % ("物件", "类", "出生区B0-B3", "中立区Z0-Z3", "中央", "合计", "预算"))
     for r in result["summary"]["by_type"]:
@@ -59,13 +69,23 @@ def main(argv=None):
     ap.add_argument("--out", default=os.path.join("results", "mapgen"),
                     help="输出目录，结果写到 <out>/seed-<seed>[-s<size>]/（默认尺寸不加后缀）")
     ap.add_argument("--no-preview", action="store_true", help="不写 preview.html（批量时省时间和空间）")
+    add_generation_args(ap)
+    ex = ap.add_argument_group("导出到游戏（第九轮：一步到位）")
+    ex.add_argument("--export", action="store_true",
+                    help="生成后导出 VCMI .vmap（写在 map.json 旁边，文件名带参数，如 xiuxian-seed7-w30-c2-i6-cv4.vmap），并用引擎读回检查")
+    ex.add_argument("--install", action="store_true",
+                    help="导出并装进游戏（~/Library/Application Support/vcmi/Maps/XiuxianMapgen-seed7-w30-c2-i6-cv4.vmap）；隐含 --export")
+    ex.add_argument("--no-check", action="store_true", help="导出时不用引擎读回检查")
     args = ap.parse_args(argv)
     lins = [s for s in args.lineages.replace("，", ",").split(",")] if args.lineages else None
     try:
         cfg = load_config(args.config)
         default_size = cfg["map"]["size"]
-        size = validate_size(args.size if args.size is not None else default_size)
+        # 没给 --size 时传 None：水面多的地图会自动放大（见 water.auto_size_base_ratio）
+        size = validate_size(args.size) if args.size is not None else None
         parse_lineages(cfg, lins)
+        options = options_from_args(args)
+        resolve_options(cfg, options)
         if args.seed is not None:
             try:
                 seeds = [int(args.seed)]
@@ -73,16 +93,22 @@ def main(argv=None):
                 seeds = [args.seed]
         else:
             seeds = parse_seeds(args.seeds)
-    except (OSError, ValueError, KeyError, TypeError) as e:
+    except ValueError as e:
+        print("参数错误：%s" % e, file=sys.stderr)
+        return 1
+    except (OSError, KeyError, TypeError) as e:
         print("参数或配置错误：%s: %s" % (type(e).__name__, e), file=sys.stderr)
         return 1
+    if args.install:
+        args.export = True
 
     batch = args.seeds is not None
     ok = fail = 0
     attempts, times = [], []
     t0 = time.perf_counter()
     try:
-        for seed, result, err in generate_batch(seeds, size=size, lineages=lins, config=cfg, config_path=args.config):
+        for seed, result, err in generate_batch(seeds, size=size, lineages=lins, config=cfg, config_path=args.config,
+                                                options=options):
             dt, t0 = time.perf_counter() - t0, time.perf_counter()
             if result is None:
                 fail += 1
@@ -107,7 +133,8 @@ def main(argv=None):
 
 def _emit(args, result, seed, size, default_size, batch, dt, attempts, times):
     """写出一张图并打印；写盘失败返回 1。"""
-    out_dir = _seed_dir(args.out, seed, size, default_size)
+    tag = option_tag(load_config(args.config), result["params"]["options"])
+    out_dir = _seed_dir(args.out, seed, size if size is not None else default_size, default_size, tag)
     try:
         jp, hp = write_outputs(result, out_dir, preview=not args.no_preview)
     except OSError as e:
@@ -121,7 +148,23 @@ def _emit(args, result, seed, size, default_size, batch, dt, attempts, times):
             seed, result["attempt"] + 1, dt, zs["Z0"]["passable_per_object"], os.path.abspath(jp)))
     else:
         _print_single(result, jp, hp)
+    if args.export:
+        return _export(args, result, jp, out_dir, tag)
     return 0
+
+
+def _export(args, result, jp, out_dir, tag):
+    """--export / --install：把刚写出的 map.json 导出成 .vmap（不重新生成），可选装进游戏。"""
+    from . import export_vmap
+    from .vcmi_tool import ToolError
+    out = os.path.join(out_dir, "xiuxian-seed%s%s.vmap" % (result["seed"], tag))
+    print()
+    try:
+        r = export_vmap.export(map_json=jp, out=out, install=args.install, check=not args.no_check)
+    except (ValueError, RuntimeError, OSError, ToolError) as e:
+        print("导出失败：%s" % e, file=sys.stderr)
+        return 1
+    return export_vmap.print_result(r)
 
 
 if __name__ == "__main__":

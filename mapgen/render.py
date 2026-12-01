@@ -51,6 +51,8 @@ TEMPLATE = r"""<!DOCTYPE html>
 <div class="wrap">
   <div class="mapbox">
     <div class="controls" style="margin-bottom:6px">
+      <label id="layerBox" style="display:none">图层 <select id="optLayer"><option value="0">地表</option><option value="1">地下</option></select></label>
+      <label><input type="checkbox" id="optGround" checked> 地表类型</label>
       <label><input type="checkbox" id="optZone" checked> 区域着色</label>
       <label><input type="checkbox" id="optGuard" checked> 守军标记</label>
       <label><input type="checkbox" id="optWave" checked> 波次标记</label>
@@ -70,6 +72,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div><h3>物件数量汇总</h3><table class="data" id="sumtab"></table></div>
     <div>
       <h3>自动检查</h3><table class="data" id="checktab"></table>
+      <h3>公平检查（fair 模式，四家：B0 / B1 / B2 / B3）</h3><table class="data" id="fairtab"></table>
       <h3>主城最短路程（行动力点）</h3><table class="data" id="disttab"></table>
       <h3>主城到中央中枢（行动力点，忽略守军）</h3><table class="data" id="hubtab"></table>
       <h3>其他统计</h3><div id="misc" style="font-size:13px;max-width:560px"></div>
@@ -81,8 +84,11 @@ TEMPLATE = r"""<!DOCTYPE html>
 const DATA = __DATA__;
 const W = DATA.width, H = DATA.height;
 const CS = W > 80 ? 10 : 12;
-const TERRAIN_COLOR = {'.':'#d9dfb4', '=':'#ecd9a4', 'f':'#79a463', 'h':'#b39a6e', 'x':'#77726a', '#':'#3e3a34'};
-const CLASS_COLOR = {'A':'#2f6db5','B':'#d9822b','C':'#8250c4','D':'#1f9a8a','E':'#c0392b','F':'#c2185b','城镇':'#2b2b2b','野怪':'#7a4b2a','关口':'#111','灵瑞':'#b8960c'};
+const TERRAIN_COLOR = {'.':'#d9dfb4', '=':'#ecd9a4', 'f':'#79a463', 'h':'#b39a6e', 'x':'#77726a', '#':'#3e3a34',
+  '^':'#6b5a48', '~':'#4a8fd0', '%':'#9cc9ec', 'w':'#2f6fb0', ':':'#c9a978'};
+const GROUND_COLOR = {'g':'#a9cf7c', 'd':'#c9b48a', 'l':'#8a4b3c', 's':'#e8d79a', 'n':'#eef2f5', 'm':'#7f9a6a', 'r':'#a89a7c',
+  'w':'#2f6fb0', 'u':'#6f6253', 'k':'#3a332c'};
+const CLASS_COLOR = {'A':'#2f6db5','B':'#d9822b','C':'#8250c4','D':'#1f9a8a','E':'#c0392b','F':'#c2185b','城镇':'#2b2b2b','野怪':'#7a4b2a','关口':'#111','灵瑞':'#b8960c','水路':'#0b7285','地下':'#6741d9'};
 const FAMILY_TINT = ['#e3564a','#3f8fd8','#3dae5b','#d8a92f'];
 const TIER_COLOR = {'birth_mine':'#bfe3b0','birth_weak':'#7fcf6a','birth_strong':'#2f9e44','neutral_light':'#f3c93f','neutral_heavy':'#f08c00','center_yuanying':'#e03131','center_huashen':'#7b2cbf','yao_wang':'#c2255c'};
 const TIER_LABEL = {'birth_mine':'出生区矿 ≈5','birth_weak':'出生较弱 ≈10.5','birth_strong':'出生较强 ≈17','neutral_light':'中立轻档 17–19','neutral_heavy':'中立重档 ≈60','center_yuanying':'中央元婴 ≈59','center_huashen':'中央化神 ≈316','yao_wang':'妖王坐镇'};
@@ -92,15 +98,22 @@ const cv = document.getElementById('cv');
 const dpr = window.devicePixelRatio || 1;
 cv.width = W*CS*dpr; cv.height = H*CS*dpr; cv.style.width = (W*CS)+'px';
 const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
-const byCell = {}; DATA.objects.forEach(o => byCell[o.x+','+o.y] = o);
-const zoneAt = (x,y) => DATA.zones[y][x];
-const terAt = (x,y) => DATA.terrain[y][x];
+let LAYER = 0;
+const UG = DATA.underground || null;
+const lay = () => (LAYER && UG) ? UG : DATA;
+const lvOf = o => o.level || 0;
+const byCell = {}; DATA.objects.forEach(o => byCell[lvOf(o)+':'+o.x+','+o.y] = o);
+const objAt = (x,y) => byCell[LAYER+':'+x+','+y];
+const zoneAt = (x,y) => lay().zones[y][x];
+const terAt = (x,y) => lay().terrain[y][x];
+const groundAt = (x,y) => lay().ground ? lay().ground[y][x] : null;
 const zoneName = c => DATA.legend.zones[c];
-const pocketCells = new Set(); DATA.pockets.forEach(p => p.inner.forEach(c => pocketCells.add(c[0]+','+c[1])));
+const pocketCells = new Set(); DATA.pockets.forEach(p => p.inner.forEach(c => pocketCells.add((p.level||0)+':'+c[0]+','+c[1])));
 function zoneTint(c) {
   const z = +c; if (z < 4) return FAMILY_TINT[z]; if (z < 8) return '#8a7fb8'; return '#c9a227';
 }
 function visible(o) {
+  if (lvOf(o) !== LAYER) return false;
   if (hidden.has(o.type)) return false;
   const sel = document.getElementById('optWaveSel').value;
   if (sel === 'all') return true;
@@ -109,31 +122,37 @@ function visible(o) {
 }
 function draw() {
   const showZone = document.getElementById('optZone').checked;
+  const showGround = document.getElementById('optGround').checked;
   ctx.clearRect(0,0,W*CS,H*CS);
   for (let y=0;y<H;y++) for (let x=0;x<W;x++) {
-    const t = terAt(x,y);
-    ctx.fillStyle = TERRAIN_COLOR[t]; ctx.fillRect(x*CS,y*CS,CS,CS);
-    if (t === 'f') { ctx.fillStyle = '#4f7d3d'; ctx.beginPath(); ctx.moveTo(x*CS+CS/2,y*CS+2); ctx.lineTo(x*CS+CS-3,y*CS+CS-3); ctx.lineTo(x*CS+3,y*CS+CS-3); ctx.fill(); }
-    if (t === 'h') { ctx.strokeStyle = '#7b6440'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x*CS+2,y*CS+CS-3); ctx.lineTo(x*CS+CS/2,y*CS+3); ctx.lineTo(x*CS+CS-2,y*CS+CS-3); ctx.stroke(); }
+    const t = terAt(x,y), gd = groundAt(x,y);
+    const base = (showGround && gd && '.=fhx%:'.includes(t)) ? GROUND_COLOR[gd] : TERRAIN_COLOR[t];
+    ctx.fillStyle = base; ctx.fillRect(x*CS,y*CS,CS,CS);
+    if (t === '=' || t === ':') { ctx.fillStyle = '#ecd9a4'; ctx.globalAlpha = showGround ? .75 : 1; ctx.fillRect(x*CS+2,y*CS+2,CS-4,CS-4); ctx.globalAlpha = 1; }
+    if (t === 'f') { ctx.fillStyle = showGround ? 'rgba(40,70,30,.55)' : '#4f7d3d'; ctx.beginPath(); ctx.moveTo(x*CS+CS/2,y*CS+2); ctx.lineTo(x*CS+CS-3,y*CS+CS-3); ctx.lineTo(x*CS+3,y*CS+CS-3); ctx.fill(); }
+    if (t === 'h') { ctx.strokeStyle = showGround ? 'rgba(80,60,30,.7)' : '#7b6440'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x*CS+2,y*CS+CS-3); ctx.lineTo(x*CS+CS/2,y*CS+3); ctx.lineTo(x*CS+CS-2,y*CS+CS-3); ctx.stroke(); }
     if (t === 'x') { ctx.fillStyle = '#5b574f'; ctx.fillRect(x*CS+3,y*CS+3,CS-6,CS-6); }
-    if (showZone && t !== '#') { ctx.fillStyle = zoneTint(zoneAt(x,y)); ctx.globalAlpha = .13; ctx.fillRect(x*CS,y*CS,CS,CS); ctx.globalAlpha = 1; }
-    if (pocketCells.has(x+','+y)) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .25; ctx.fillRect(x*CS,y*CS,CS,CS); ctx.globalAlpha = 1; }
+    if (t === '^') { ctx.fillStyle = '#4a3d30'; ctx.beginPath(); ctx.moveTo(x*CS+CS/2,y*CS+1); ctx.lineTo(x*CS+CS-1,y*CS+CS-1); ctx.lineTo(x*CS+1,y*CS+CS-1); ctx.fill(); }
+    if (t === '%') { ctx.strokeStyle = '#4a8fd0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x*CS,y*CS+CS/2); ctx.lineTo(x*CS+CS,y*CS+CS/2); ctx.stroke(); }
+    if (showZone && !'#^~w'.includes(t) && !(LAYER && t === 'x')) { ctx.fillStyle = zoneTint(zoneAt(x,y)); ctx.globalAlpha = .10; ctx.fillRect(x*CS,y*CS,CS,CS); ctx.globalAlpha = 1; }
+    if (pocketCells.has(LAYER+':'+x+','+y)) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .25; ctx.fillRect(x*CS,y*CS,CS,CS); ctx.globalAlpha = 1; }
   }
   // 区域边界
-  ctx.strokeStyle = '#111'; ctx.lineWidth = 2;
+  ctx.strokeStyle = '#111'; ctx.lineWidth = DATA.params.options && DATA.params.options.symmetry === 'fair' ? 1 : 2;
+  ctx.globalAlpha = .55;
   ctx.beginPath();
   for (let y=0;y<H;y++) for (let x=0;x<W;x++) {
     const z = zoneAt(x,y);
     if (x+1<W && zoneAt(x+1,y)!==z) { ctx.moveTo((x+1)*CS,y*CS); ctx.lineTo((x+1)*CS,(y+1)*CS); }
     if (y+1<H && zoneAt(x,y+1)!==z) { ctx.moveTo(x*CS,(y+1)*CS); ctx.lineTo((x+1)*CS,(y+1)*CS); }
   }
-  ctx.stroke();
+  ctx.stroke(); ctx.globalAlpha = 1;
   // 区域名
   ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  DATA.zone_info.forEach(zi => {
+  (LAYER ? [] : DATA.zone_info).forEach(zi => {
     let sx=0, sy=0, n=0;
     for (let y=0;y<H;y++) for (let x=0;x<W;x++) if (zoneAt(x,y)===zi.char) { sx+=x; sy+=y; n++; }
-    const label = zi.id + (zi.lineage ? ' '+zi.lineage : '');
+    const label = zi.id + (zi.lineage ? ' '+zi.lineage : '') + (zi.element ? ' '+zi.element : '');
     // 出生区标签上移避开主城；中央区标签放到中枢上方
     const lx = (sx/n+.5)*CS, ly = (sy/n+.5)*CS - (zi.kind === 'birth' ? 3*CS : zi.kind === 'center' ? (DATA.hub.radius+2)*CS : 0);
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText(label, lx+1, ly+1);
@@ -141,13 +160,19 @@ function draw() {
   });
   // 中央中枢外框
   const hb = DATA.hub.bounds; ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 2;
-  ctx.strokeRect(hb[0]*CS-1, hb[1]*CS-1, (hb[2]-hb[0]+1)*CS+2, (hb[3]-hb[1]+1)*CS+2);
+  if (!LAYER) ctx.strokeRect(hb[0]*CS-1, hb[1]*CS-1, (hb[2]-hb[0]+1)*CS+2, (hb[3]-hb[1]+1)*CS+2);
   // 关口
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-  DATA.connections.forEach(c => { const [a,b] = c.gate; ctx.beginPath(); ctx.moveTo((a[0]+.5)*CS,(a[1]+.5)*CS); ctx.lineTo((b[0]+.5)*CS,(b[1]+.5)*CS); ctx.stroke(); });
-  if (document.getElementById('optPortal').checked) {
+  (LAYER ? [] : DATA.connections).forEach(c => { const [a,b] = c.gate; ctx.beginPath(); ctx.moveTo((a[0]+.5)*CS,(a[1]+.5)*CS); ctx.lineTo((b[0]+.5)*CS,(b[1]+.5)*CS); ctx.stroke(); });
+  if (document.getElementById('optPortal').checked && !LAYER) {
     ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle = '#c2185b'; ctx.lineWidth = 1.5; ctx.globalAlpha = .8;
     DATA.portals.forEach(p => { const [a,b] = p.ends; ctx.beginPath(); ctx.moveTo((a[0]+.5)*CS,(a[1]+.5)*CS); ctx.lineTo((b[0]+.5)*CS,(b[1]+.5)*CS); ctx.stroke(); });
+    ctx.restore();
+  }
+  // 地下通道两端：当前层的一端画黄圈
+  if (UG) {
+    ctx.save(); ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 2;
+    UG.passages.forEach(p => { const c = LAYER ? p.underground : p.surface; ctx.beginPath(); ctx.arc((c[0]+.5)*CS, (c[1]+.5)*CS, CS*0.9, 0, Math.PI*2); ctx.stroke(); });
     ctx.restore();
   }
   const showGuard = document.getElementById('optGuard').checked, showWave = document.getElementById('optWave').checked;
@@ -214,22 +239,28 @@ function describe(o) {
   return '<b>'+esc(o.name)+'</b><table>'+rows.join('')+'</table>';
 }
 function cellInfo(x,y) {
-  const t = terAt(x,y); const lt = DATA.legend.terrain[t];
-  return esc(zoneName(zoneAt(x,y))+' ('+x+', '+y+') · '+lt.name+(lt.cost?'，费用 '+lt.cost:''));
+  const t = terAt(x,y); const lt = DATA.legend.terrain[t]; const gd = groundAt(x,y);
+  const gn = gd && DATA.legend.ground ? '（'+DATA.legend.ground[gd].name+'）' : '';
+  return esc((LAYER ? '地下 · ' : '')+zoneName(zoneAt(x,y))+' ('+x+', '+y+') · '+lt.name+gn+(lt.cost?'，费用 '+lt.cost:''));
 }
 const tip = document.getElementById('tip'), detail = document.getElementById('detail');
 cv.addEventListener('mousemove', e => {
   const r = cv.getBoundingClientRect();
   const x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
   if (x<0||y<0||x>=W||y>=H) return;
-  const o = byCell[x+','+y];
+  const o = objAt(x,y);
   const html = (o && visible(o)) ? describe(o) + '<div class="k" style="margin-top:4px">'+cellInfo(x,y)+'</div>' : cellInfo(x,y);
   detail.innerHTML = html;
   tip.innerHTML = (o && visible(o)) ? '<b>'+esc(o.name)+'</b> '+esc(o.id)+(o.guard?'<br>守军 '+o.guard.power:'')+(o.wave&&o.wave>1?'<br>第'+o.wave+'波':'') : cellInfo(x,y);
   tip.style.display = 'block'; tip.style.left = (e.clientX+14)+'px'; tip.style.top = (e.clientY+12)+'px';
 });
 cv.addEventListener('mouseleave', () => tip.style.display = 'none');
-['optZone','optGuard','optWave','optPortal','optWaveSel'].forEach(id => document.getElementById(id).addEventListener('change', draw));
+['optZone','optGround','optGuard','optWave','optPortal','optWaveSel'].forEach(id => document.getElementById(id).addEventListener('change', draw));
+if (UG) {
+  document.getElementById('layerBox').style.display = '';
+  if (/layer=1/.test(location.hash)) { LAYER = 1; document.getElementById('optLayer').value = '1'; }   // preview.html#layer=1 直接看地下
+}
+document.getElementById('optLayer').addEventListener('change', e => { LAYER = +e.target.value; draw(); });
 // 图例
 const counts = {}; DATA.objects.forEach(o => counts[o.type] = (counts[o.type]||0)+1);
 const leg = document.getElementById('legend');
@@ -242,6 +273,7 @@ Object.entries(OT).forEach(([k,m]) => {
 });
 const tl = document.getElementById('tlegend');
 tl.innerHTML = Object.entries(DATA.legend.terrain).map(([c,t]) => '<span style="white-space:nowrap;margin-right:10px"><span class="tsw" style="background:'+TERRAIN_COLOR[c]+'"></span>'+esc(t.name)+(t.cost?'（'+t.cost+'）':'')+'</span>').join(' ')
+  + (DATA.legend.ground ? '<div style="margin-top:6px">地表类型（勾选“地表类型”时平地、林地、山地按地表上色）：' + Object.entries(DATA.legend.ground).map(([c,t]) => '<span style="white-space:nowrap;margin-right:8px"><span class="tsw" style="background:'+GROUND_COLOR[c]+'"></span>'+esc(t.name)+'</span>').join(' ') + '</div>' : '')
   + '<div style="margin-top:6px">守军强度（右上角圆点）：' + Object.entries(TIER_LABEL).map(([k,v]) => '<span style="white-space:nowrap;margin-right:8px"><span class="tier" style="background:'+TIER_COLOR[k]+'"></span>'+v+'</span>').join(' ') + '</div>'
   + '<div style="margin-top:6px">金色方框 = 中央中枢（正中心首领双巢，四个元婴禁制内室）；黄框“阵”= 阵图奇遇；左下角黑底数字 = 第二/三波；白线 = 关口；粉色虚线 = 传送阵；浅色 3×3 = 禁制密室 / 石室。物件类别颜色：'
   + Object.entries(CLASS_COLOR).map(([k,v]) => '<span style="white-space:nowrap;margin-right:6px"><span class="tsw" style="background:'+v+'"></span>'+k+'</span>').join(' ') + '</div>';
@@ -256,6 +288,8 @@ DATA.summary.by_type.forEach(r => {
 });
 st.innerHTML = h;
 document.getElementById('checktab').innerHTML = '<tr><th>检查</th><th>结果</th><th>说明</th></tr>' + DATA.checks.map(c => '<tr><td class="l">'+esc(c.name)+'</td><td class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'通过':'失败')+'</td><td class="l" style="max-width:520px">'+esc(c.detail)+'</td></tr>').join('');
+const FR = DATA.fairness;
+document.getElementById('fairtab').innerHTML = FR ? '<tr><th>检查项</th><th>四家数值</th><th>最大/最小</th><th>结果</th></tr>' + FR.rows.map(r => '<tr><td class="l">'+esc(r.name)+'</td><td>'+r.values.join(' / ')+'</td><td>'+r.ratio.toFixed(3)+'</td><td class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'≤ ×'+FR.tolerance:'超出')+'</td></tr>').join('') : '<tr><td>rotational 模式：四家按旋转对称，逐格、逐物件一致</td></tr>';
 document.getElementById('disttab').innerHTML = '<tr><th>主城</th><th>流派</th><th>右邻中立区</th><th>左邻中立区</th><th>中央区</th></tr>' + DATA.town_distances.map(r => '<tr><td>'+r.family+'</td><td>'+esc(r.lineage)+'</td><td>'+r.right_neutral_zone+'：'+r.right_neutral+'</td><td>'+r.left_neutral_zone+'：'+r.left_neutral+'</td><td>'+r.center+'</td></tr>').join('');
 const HF = DATA.hub.family_distances, HK = Object.keys(HF[0]).filter(k => k !== 'family');
 const HN = {boss_lair: '首领双巢', seal_gates: '元婴禁制 ×4'};
@@ -267,6 +301,8 @@ document.getElementById('misc').innerHTML =
   + '<p><b>阵图（含出生区保底）：</b>'+esc(Object.entries(S.formations).map(([k,v]) => k+' '+v).join('，'))+'</p>'
   + '<p><b>奇遇编号分布：</b>'+esc(Object.entries(S.adventures).map(([k,v]) => k+' '+v).join('，'))+'</p>'
   + '<p><b>守军档位：</b>'+esc(Object.entries(S.guard_tiers).map(([k,v]) => (TIER_LABEL[k]||k)+' '+v).join('，'))+'</p>'
+  + (DATA.water ? '<p><b>水域：</b>水面 '+(DATA.water.ratio*100).toFixed(1)+'%；渡口 '+DATA.water.ferries.length+' 个（'+esc(DATA.water.ferries.map(f => f.zone).join('、'))+'）；海路守军 '+DATA.water.sea_guards.length+' 支；小岛 '+DATA.water.islands.length+' 个'+(DATA.water.split_zones.length ? '；被海峡切开的中立区 '+esc(DATA.water.split_zones.join('、')) : '')+'（渡口、海路守军不计入预算）</p>' : '')
+  + (UG ? '<p><b>地下层：</b>洞穴 '+UG.caves.length+' 个、地下通道 '+UG.passages.length+' 对；挪到地下 '+esc(Object.entries(UG.moved).map(([k,v]) => k+' '+v).join('，'))+'（用地图上方的“图层”切换地表 / 地下，黄圈 = 地下通道）</p>' : '')
   + (DATA.unused_yao_wang.length ? '<p><b>本局未出场妖王：</b>'+esc(DATA.unused_yao_wang.join('、'))+'（#18 祸水东引第一版未放）</p>' : '')
   + (DATA.warnings.length ? '<p><b>提示：</b>'+esc(DATA.warnings.join('；'))+'</p>' : '');
 draw();

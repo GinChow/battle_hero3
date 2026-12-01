@@ -6,9 +6,12 @@ F = 出生区 B0 + 中立区 Z0 + 中央区落在左上四分之一的部分。�
 """
 import math
 
-from .grid import CENTER, Grid, ValueNoise, bfs, components, dijkstra, path_between, rot_point, rot_zone, zone_id
+from .grid import CENTER, Grid, ValueNoise, bfs, components, path_between, rot_point, rot_zone, travel, zone_id
 
-PASSABLE = {"plain", "road", "forest", "hill"}
+PASSABLE = {"plain", "road", "forest", "hill", "ford", "slope"}
+ROADS = {"road", "slope"}          # slope：主路经过的山地（路程微调铺的，困难 2 点，导出时仍画路）
+# 分区之间的屏障：cliff（旋转对称模式的 2 格山崖）、mountain（自然地形的山脉）、river（河道，不可涉水，只能走浅滩 ford）
+BARRIERS = {"cliff", "mountain", "river"}
 
 
 class GenError(Exception):
@@ -16,12 +19,14 @@ class GenError(Exception):
 
 
 class MapState:
-    def __init__(self, cfg):
+    def __init__(self, cfg, mode="rotational", levels=1):
         self.cfg = cfg
+        self.mode = mode
         w = cfg["map"]["size"]
         if w % 2 == 0:
             raise ValueError("地图边长必须是奇数（正中心要有旋转不变格），收到 %d" % w)
-        self.grid = Grid(w, w)
+        self.grid = Grid(w, w, levels)
+        self.levels = levels
         self.w = w
         self.m = w // 2                        # 中心格坐标 (m, m)
         self.scale = w / cfg["map"]["reference_size"]   # 配置里的长度按参考边长写，乘这个系数
@@ -40,9 +45,17 @@ class MapState:
         self.hub = self.grid.center            # 中央中枢的中心格（首领双巢）
         self.hub_cells = set()                 # 中枢范围内全部格
         self.warnings = []
+        self.ground = [None] * n            # 地表类型（grass / dirt / lava / sand / snow / swamp / rough / water / subterranean / rock）
+        self.water = [False] * n            # 可行船的水面（海、湖）；河道不算
+        self.boats = set()                  # 渡口格：可从这里登船
+        self.tunnels = {}                   # 地下通道两端 i -> j
+        self.rivers = []                    # [{"between": [za, zb], "cells": [...]}]
+        self.zone_element = {}              # 分区 -> 灵脉五行（中央区为 None）
         mv = cfg["movement"]
         self.cost_table = {k: v for k, v in mv["cost"].items()}
         self.diag_factor = mv.get("diagonal_factor", 1.0)
+        if self.diag_factor != 1.0:
+            raise ValueError("movement.diagonal_factor 只支持 1.0（斜走与直走同价）")
 
     # ---- 基础查询 ----
     def in_f(self, i):
@@ -57,8 +70,25 @@ class MapState:
     def step_cost(self, i):
         return self.cost_table.get(self.terrain[i])
 
-    def dist_from(self, sources):
-        return dijkstra(self.grid, sources, self.step_cost, self.portals, self.diag_factor)
+    @property
+    def fair(self):
+        return self.mode == "fair"
+
+    def links(self):
+        """传送阵与地下通道合在一起的瞬移连接。"""
+        if not self.tunnels:
+            return self.portals
+        out = dict(self.portals)
+        out.update(self.tunnels)
+        return out
+
+    def dist_from(self, sources, limit=None):
+        ct = self.cost_table
+        cost = [ct.get(t) for t in self.terrain]
+        boat = self.cfg["movement"].get("boat", {})
+        return travel(self.grid, sources, cost, self.links(),
+                      self.water if self.boats else None, self.boats,
+                      boat.get("board", 2), boat.get("land", 2), boat.get("sail", 1), limit)
 
     def copy_from_f(self, cells, attr="terrain"):
         arr = getattr(self, attr)
@@ -155,7 +185,7 @@ def build_borders(st):
 
 
 def interior(st, i):
-    return st.terrain[i] != "cliff"
+    return st.terrain[i] not in BARRIERS and not st.water[i]
 
 
 # ---------------------------------------------------------------- 关口
@@ -211,7 +241,7 @@ def build_gates(st, rng):
                 st.terrain[c] = "plain"
                 st.reserved.add(c)
             st.gates.append({
-                "a": rot_zone(za, k), "b": rot_zone(zb, k),
+                "a": rot_zone(za, k), "b": rot_zone(zb, k), "k": k, "kind": "pass",
                 "cells": cells[:2], "passage": cells, "guard": spec["guard"], "orbit": spec["a"] + "–" + spec["b"],
             })
 
@@ -395,14 +425,15 @@ def pocket_candidates(st, zid, tl_only):
         for dy in range(-2, 3):
             for dx in range(-2, 3):
                 j = g.idx(cx + dx, cy + dy)
-                if (st.zone[j] != zid or st.terrain[j] in ("cliff", "road") or j in st.reserved
+                if (st.zone[j] != zid or st.terrain[j] in BARRIERS or st.terrain[j] == "road" or st.water[j]
+                        or j in st.reserved
                         or j in st.town_clear or j in st.pocket_cells or (tl_only and not g.in_tl(j))):
                     ok = False
         if not ok:
             continue
         for side in ("n", "s", "w", "e"):
             _, _, ent, out = _pocket_cells(st, c, side)
-            if (st.zone[out] == zid and st.terrain[out] != "cliff" and out not in st.reserved
+            if (st.zone[out] == zid and st.terrain[out] not in BARRIERS and not st.water[out] and out not in st.reserved
                     and (not tl_only or g.in_tl(out))):
                 res.append((c, side))
     return res
@@ -528,7 +559,7 @@ def build_hub(st):
     for dv in range(-r - 1, r + 2):
         for du in range(-r - 1, r + 2):
             i = g.idx(m + du, m + dv)
-            if st.zone[i] != CENTER or st.terrain[i] == "cliff":
+            if st.zone[i] != CENTER or st.terrain[i] in BARRIERS or st.water[i]:
                 raise GenError("中央区装不下中枢（半径 %d）" % r)
     chambers = {k: [] for k in range(4)}
     for dv in range(-r, r + 1):
@@ -580,8 +611,8 @@ def seal_unreachable(st):
     for i in range(st.grid.n):
         if st.passable(i) and math.isinf(d[i]):
             st.terrain[i] = "rock"
-    st.road_dist = bfs(st.grid, [i for i in range(st.grid.n) if st.terrain[i] == "road"],
-                       lambda j: st.terrain[j] != "cliff")
+    st.road_dist = bfs(st.grid, [i for i in range(st.grid.n) if st.terrain[i] in ROADS],
+                       lambda j: st.terrain[j] not in BARRIERS and not st.water[j])
 
 
 def align_parity(st):
@@ -611,8 +642,9 @@ def align_parity(st):
     raise GenError("两家主城路程奇偶无法调整")
 
 
-def build_layout(cfg, rngs):
-    st = MapState(cfg)
+def build_layout(cfg, rngs, lineages=None):
+    """旋转对称模式（--symmetry rotational）的布局。"""
+    st = MapState(cfg, "rotational")
     build_zones(st, rngs("zones"))
     build_borders(st)
     build_gates(st, rngs("gates"))
@@ -624,4 +656,8 @@ def build_layout(cfg, rngs):
     build_portals(st, rngs("portals"))
     seal_unreachable(st)
     align_parity(st)
+    if lineages:
+        from .natural import assign_elements, paint_ground
+        assign_elements(st, rngs("elements"), lineages)
+        paint_ground(st, rngs("ground"), blend=False)
     return st
