@@ -1,0 +1,26 @@
+{
+	// 2026-11-24 探路②：五种资源里唯一需要新增的一种（灵石、灵木、灵矿、庚金是原版金币、木材、矿石、水晶的换皮）。
+	// 图标：美术会话 2026-11-24 出的正式图（h3_art_design/resource-xirang-2026-11-24），1/2/3 倍分别在 Sprites、Sprites2x、Sprites3x 的 cultivation-core/ 下，
+	// 引擎按 SPRITES2X/、SPRITES3X/ 前缀取高清图（放大滤镜 xbrz2/xbrz3 且开着高清纹理时）
+	"xirang" : {
+		"name" : "息壤",
+		"price" : 500,
+		"images" : {
+			"small" : "cultivation-core/xirang-small.png",
+			"medium" : "cultivation-core/xirang-medium.png",
+			"large" : "cultivation-core/xirang-large.png"
+		}
+	},
+
+	// 2026-11-30 陨铁（键名用拼音 yuntie：模组资源按键名字母序编号，必须排在 xirang 之后，息壤才能保持 7 号、陨铁 8 号）：战略资源，没有矿点、不进坊市（引擎 lib/cultivation 在坊市里剔除），来自陨石、秘境、首领。
+	// 价格按“化神门槛”估：1 份 ×10 计量 = 10 单位，单价比五行稀有高一档。图标是占位图，正式图等美术会话
+	"yuntie" : {
+		"name" : "陨铁",
+		"price" : 2000,
+		"images" : {
+			"small" : "cultivation-core/meteoric-iron-small.png",
+			"medium" : "cultivation-core/meteoric-iron-medium.png",
+			"large" : "cultivation-core/meteoric-iron-large.png"
+		}
+	}
+}

@@ -10,6 +10,6 @@ specs/
 /build-sdl3/
 
 # 2026-12-01 外层仓库只推代码（用户要求）：模组资源、美术、音频不进 git，靠 NAS 每日备份（h3_pm/tools/backup-to-nas.sh）。
-# mods/cultivation-core 由 tools/core_gen/gen.py 生成，手写 Lua 源文件在 tools/core_gen/scripts/。
+# mods/cultivation-core 由 tools/core_gen/gen.py 生成，手写 Lua 源文件在 tools/core_gen/scripts/，其余手写文件（地形、资源、模板、译名、NAMING.md）在 tools/core_gen/static/。
 /mods/
 /audio_assets/

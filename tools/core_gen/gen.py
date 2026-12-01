@@ -15,9 +15,13 @@
 - mod.json            顶层 settings.cultivation.rules（引擎 lib/cultivation 读取的规则表）
 - translations/towns-chinese.json 中城堡建筑的中文名与说明（与 faction.json 同源，避免被旧译名盖掉）
 - Content/scripts/    手写的 Lua 战斗脚本，从本目录的 scripts/ 原样拷过去（源文件只改那边）
+- 手写文件            本目录 static/ 下按模组里的相对路径原样拷过去（源文件只改那边）：config/terrains.json（地形行动力）、
+                      objects.json（息壤田等矿点外观）、resources.json（息壤、陨铁）、rmg/skeleton.json（随机地图模板）、
+                      translations/ 下宝物、兵种、地图物件、资源的译名，NAMING.md（命名映射表）；
+                      translations/towns-chinese.json 是底稿（其他城镇建筑的译名），拷过去后再由 update_translations 写入城堡建筑的生成译名
 
 2026-12-01 起整个 mods/ 不进 git（用户要求外层仓库只推代码，模组资源靠 NAS 备份）：生成出来的文件、美术图都只在本机和 NAS；
-进 git 的是本脚本、scripts/ 下的 Lua 源文件和设定数值表（在设定库）。
+进 git 的是本脚本、scripts/ 下的 Lua 源文件、static/ 下的手写文件和设定数值表（在设定库）。
 
 计量：灵石以外的资源一律 ×10（骨架规则子集 v1“计量单位”，2026-11-24 用户确认）。
 用法：uv run --with openpyxl python tools/core_gen/gen.py [--xlsx 路径]
@@ -43,6 +47,8 @@ MOD = ROOT / "mods" / "cultivation-core"
 OUT = MOD / "Content" / "config"
 # 手写的 Lua 战斗脚本：源文件在这里进 git，生成时整目录拷到 Content/scripts/（2026-12-01 起 mods/ 不进 git，见 README）
 SCRIPTS_SRC = Path(__file__).resolve().parent / "scripts"
+# gen.py 不生成的手写文件（地形、资源、模板、译名、命名表）：源文件在这里进 git，按相对路径原样拷进模组（2026-12-01）
+STATIC_SRC = Path(__file__).resolve().parent / "static"
 DEFAULT_XLSX = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents/my_dev/修仙游戏设定/修仙宗门争霸_城镇经营数值_v0.3.xlsx"
 TOWN_ART = ENGINE / "Mods" / "cultivation-town" / "Content" / "config" / "castle.json"
 
@@ -983,6 +989,15 @@ def copy_scripts():
 	shutil.copytree(SCRIPTS_SRC, dest)
 
 
+def copy_static():
+	"""把手写文件（STATIC_SRC）按相对路径逐个拷进模组，覆盖同名文件；模组里其他文件（生成文件、美术图）不动。"""
+	for src in sorted(STATIC_SRC.rglob("*")):
+		if src.is_file() and src.name != ".DS_Store":
+			dest = MOD / src.relative_to(STATIC_SRC)
+			dest.parent.mkdir(parents=True, exist_ok=True)
+			shutil.copyfile(src, dest)
+
+
 def build_scripts():
 	"""战斗脚本注册表：伤害公式补丁 + 分支事件脚本（手写，源文件在 tools/core_gen/scripts/，生成时拷进 Content/scripts/）。"""
 	def schema(props):
@@ -1039,7 +1054,7 @@ def k_building(text_id, prefix):
 
 def update_translations(faction):
 	"""城堡建筑的中文译名与 faction.json 同源；删掉已移除建筑的旧译名。"""
-	path = OUT / "translations" / "towns-chinese.json"
+	path = OUT / "translations" / "towns-chinese.json"  # copy_static 刚从 static/ 拷来的底稿
 	data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
 	prefix = "building.core.castle."
 	touched = faction["core:castle"]["town"]["buildings"]
@@ -1119,6 +1134,7 @@ def main():
 	write_json(OUT / "sect" / "bonuses.json", build_bonuses())
 	write_json(OUT / "sect" / "scripts.json", build_scripts())
 	copy_scripts()
+	copy_static()  # 须在 update_translations 之前：它在 towns-chinese.json 底稿上写城堡建筑译名
 	update_translations(faction)
 	write_mod_json(rules)
 	n_branch = sum(1 for c in creatures if c != "mortal" and not c.endswith("Qi") and not c.startswith("spiritBeast"))

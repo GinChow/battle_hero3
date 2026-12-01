@@ -1,0 +1,43 @@
+{
+	// 息壤田（产息壤的矿）。外观借原版硫磺矿 AVMsulf0：cultivation-map 已把它画成“息壤田”（bld/xirang-field）。
+	// 原版硫磺矿仍在，产硫磺（赤炎晶），两者外观相同，骨架期间靠悬停名称区分
+	"core:mine" : {
+		"types" : {
+			"xirangField" : {
+				"name" : "息壤田",
+				"description" : "息壤田每 2 回合产出 3 份息壤（×10 计量后每回合 15）。",
+				"resource" : "xirang",
+				"defaultQuantity" : 15,
+				// 王国总览第二页（第 8 种起的资源）只显示配了这张图的矿；占位图，等美术
+				"kingdomOverviewImage" : "cultivation-core/placeholder/XIRANGOV",
+				"aiValue" : 3500,
+				"rmg" : { "value" : 3500 },
+				"sounds" : { "ambient" : [ "LOOPSULF" ] },
+				"templates" : {
+					"field" : {
+						"animation" : "AVMsulf0",
+						"visitableFrom" : [ "---", "+-+", "+++" ],
+						"mask" : [ "VVV", "BAB" ]
+					}
+				}
+			}
+		}
+	},
+
+	// 地上散落的息壤堆。随机图在每座矿旁会再放 1~3 堆同种资源（randomMap.json 的 extraResourcesLimit），
+	// 必须有这个对象，否则生成随机图时找不到息壤的资源堆。外观先借原版硫磺堆 AVTsulf0（cultivation-map 里是赤炎晶），等美术出图。
+	// 注意：资源堆的子类型编号必须等于资源编号（引擎按资源编号取资源堆），息壤是第一个新增资源，编号 7，这里也排在第 7 号
+	"core:resource" : {
+		"types" : {
+			"xirang" : {
+				"resource" : "xirang",
+				"aiValue" : 2000,
+				"amounts" : [ 3, 4, 5, 6 ],
+				// 灵石以外资源 ×10 计量（骨架 v1），拾取 3～6 份 = 30～60 单位
+				"amountMultiplier" : 10,
+				"rmg" : { "value" : 2000, "rarity" : 300 },
+				"templates" : { "res" : { "animation" : "AVTsulf0.def" } }
+			}
+		}
+	}
+}

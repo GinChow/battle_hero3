@@ -1,5 +1,20 @@
 # 验证记录
 
+## 2026-12-01 · Claude · 第 2 周试玩前收拾
+
+按第 2 周派活（`/Users/jin/Projects/h3_pm/dispatch/2026-12-01-第2周/引擎.md`），D11：本周唯一目标是用户亲自打完一局。
+
+### 仓库收口
+
+- mapgen：本地分支 `mapgen-v1`（f3942a1，第 6–9 轮，从 main 分出，未推送）与工作区核对：工作区 = mapgen-v1 全部代码 + 第 10 轮（11 个文件约 +400 行）+ verification 里第 7–10 轮的记录。用户选“分两个提交”：`e512129` 按文件检出 mapgen-v1 的内容（与 f3942a1 逐字节相同，不 merge），`418ea99` 是第 10 轮和验证记录。mapgen-v1 本地分支保留。`python3 -m unittest tests.test_mapgen` 36 项通过（116 秒）。
+- 子模块指针 4a49fbcb5 → 138406693（`33dd8a2`，11 个引擎提交，engine 工作区干净、与远端一致）。
+
+### 手写文件进 git、沙地行动力
+
+- gen.py 不生成的 10 个文件挪进 `tools/core_gen/static/`（目录结构与模组相同，用户选“全部挪”）：`config/terrains.json`、`objects.json`、`resources.json`、`rmg/skeleton.json`、`translations/` 下 artifacts / creatures / maps / resources 四份译名、`NAMING.md`，以及 `towns-chinese.json` 的底稿（其他城镇建筑译名 600 条，去掉了 gen.py 会重写的 74 条城堡建筑键）。gen.py 新增 `copy_static()`，在 `update_translations` 之前拷进模组。
+- 逐字节核对：改动前给 `mods/cultivation-core` 拍快照（771 个文件）。① 挪完重跑 gen.py，`diff -rq` 全部相同；② 删掉模组里这 10 个文件再跑，仍全部相同（新机器能从 git 复原）；③ 沙地 100 → 200 后再跑，只有 `terrains.json` 不同：注释两行、`core:sand` 一行。设定数值表 11-24 以后没改过。
+- 沙地改 200 的原因：mapgen 火灵脉的平地是熔岩、困难地形是沙地，沙地 100 时火区困难地形实际是平地。现在开 cultivation-core 时沼泽、荒地、雪、沙都是 200，和 mapgen 的“困难 = 2 点”一致；`mapgen/SCHEMA.md` 11.8 补了一句。
+
 ## 2026-11-30 · Claude · 流派分支与城镇经营：全面实现与无界面验证
 
 按《流派分支与城镇经营 引擎改造方案》（`documents/2026-11-30-流派分支与城镇经营-引擎改造方案.md`），用户 2026-11-30 选“现在全面开工”。全部在 `build-sdl3` 上编译（`vcmiclient`、`vcmiserver` 通过）；未打开 `ENABLE_TEST`，没写 googletest（原因见下）。

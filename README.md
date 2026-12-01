@@ -36,9 +36,9 @@ cd /Users/jin/Projects/battle_hero3 && tools/playtest.sh
 
 ## cultivation-core 模组（2026-11-24 · Claude）
 
-骨架的玩法数据（纯 JSON）放在外层仓库 `mods/cultivation-core/`，由 `tools/core_gen/gen.py` 生成，**2026-12-01 起不进 git**（见上节）；手写的 Lua 战斗脚本源文件在 `tools/core_gen/scripts/`（进 git），生成时拷进 `Content/scripts/`，要改脚本改那边；`engine/Mods/cultivation-core` 是指向它的相对符号链接（`../../mods/cultivation-core`，engine 的 `.gitignore` 排除整个 `/Mods/`，链接本身不进任何 git，`tools/playtest.sh` 会在缺失时补建）。验证过：`build-sdl3/bin/Mods` 本身就是 CMake `create_link.cmake` 建的指向 `engine/Mods` 的链接，VCMI 的文件加载器用 `follow_directory_symlink` 遍历，服务器、客户端、各实验 HOME 都能加载（日志 `Parsing mod: OK (cultivation-core)`）。没有改 engine 的 `.gitignore`。
+骨架的玩法数据（纯 JSON）放在外层仓库 `mods/cultivation-core/`，由 `tools/core_gen/gen.py` 生成，**2026-12-01 起不进 git**（见上节）；手写的 Lua 战斗脚本源文件在 `tools/core_gen/scripts/`（进 git），生成时拷进 `Content/scripts/`，要改脚本改那边；gen.py 不生成的手写文件（`config/terrains.json`、`objects.json`、`resources.json`、`rmg/skeleton.json`、`translations/` 下宝物 / 兵种 / 地图物件 / 资源译名、`towns-chinese.json` 的底稿、`NAMING.md`）2026-12-01 起源文件在 `tools/core_gen/static/`（进 git，目录结构与模组相同），生成时原样拷进模组，**要改也改那边**，改完重跑 gen.py；`engine/Mods/cultivation-core` 是指向它的相对符号链接（`../../mods/cultivation-core`，engine 的 `.gitignore` 排除整个 `/Mods/`，链接本身不进任何 git，`tools/playtest.sh` 会在缺失时补建）。验证过：`build-sdl3/bin/Mods` 本身就是 CMake `create_link.cmake` 建的指向 `engine/Mods` 的链接，VCMI 的文件加载器用 `follow_directory_symlink` 遍历，服务器、客户端、各实验 HOME 都能加载（日志 `Parsing mod: OK (cultivation-core)`）。没有改 engine 的 `.gitignore`。
 
-- 2026-11-24 的内容：息壤（第 8 种资源，编号 7）、息壤田（矿，借原版硫磺矿外观 AVMsulf0，cultivation-map 已把它画成息壤田）、息壤堆（借原版硫磺堆外观）；陆地行动力固定 2000；地形费用平地 100、困难 200；“修仙骨架 2-4 人”随机地图模板。
+- 2026-11-24 的内容：息壤（第 8 种资源，编号 7）、息壤田（矿，借原版硫磺矿外观 AVMsulf0，cultivation-map 已把它画成息壤田）、息壤堆（借原版硫磺堆外观）；陆地行动力固定 2000；地形费用平地 100、困难 200（2026-12-01 起沙地也算困难：火灵脉的困难地形导出成沙地）；“修仙骨架 2-4 人”随机地图模板。
 - 息壤图标用美术会话 2026-11-24 出的正式图（`h3_art_design/resource-xirang-2026-11-24`），1/2/3 倍放在 `Content/Sprites`、`Sprites2x`、`Sprites3x` 的 `cultivation-core/` 下；引擎在放大滤镜为 xbrz2/xbrz3 且开着高清纹理时按 `SPRITES2X/`、`SPRITES3X/` 前缀取高清图。王国总览里息壤田的小图还是占位图（`Content/Sprites/cultivation-core/placeholder/`），等美术出图。
 - ~~子模组 `Mods/lab-fork-upgrade`~~：探路实验③的临时内容，2026-11-30 已删除（宗门阵营取代）。
 
