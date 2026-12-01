@@ -24,7 +24,8 @@ cd /Users/jin/Projects/battle_hero3 && tools/playtest.sh
 
 第一次运行会建 `build/playtest-home`（不进 git），之后直接启动。进游戏后：新游戏 → 单人场景 → 随机地图，模板已预设为 cultivation-core 的“修仙骨架 2-4 人”（中号 72×72、无水、普通怪），在“人类玩家及电脑玩家的总数”里选 3 或 4 就是 2～3 家电脑，点“开始”。改坏了配置用 `tools/playtest.sh --reset` 重建（存档保留）。
 
-- 启用的模组：vcmi、中文翻译、cultivation-town、cultivation-audio、cultivation-map、cultivation-core。**不启用 cultivation-ui**：它把大地图布局整套换掉，没留新增资源的位置，开着它资源栏看不到息壤（原版布局下息壤显示在资源栏最左边）。**不启用 cultivation 战斗模组**（第 4 周迁移）。
+- 启用的模组（2026-12-01 起，用户确认；`tools/playtest.sh` 的 `PLAYTEST_MODS`，每次启动都写回已有试玩目录）：vcmi、中文翻译、cultivation-town、cultivation-audio、cultivation-map、**cultivation-ui**、**cultivation-battle**（水墨战场底图、障碍物，18 个原版兵种换武侠动画，只影响原版野怪；宗门兵种直接借原版 DEF，不受影响）、cultivation-core。不启用：旧的四宗 cultivation 模组（作废）、测试模组 hero-sprite-test、roe-demo。
+- 资源栏：cultivation-ui 的大地图布局 `engine/Mods/cultivation-ui/Content/config/widgets/adventureMap.json` 由美术目录 `h3_art_design/map-ui-2026-11-18/tools/build_ui.py` 整体生成，2026-12-01 起三档宽度都放 9 种资源（含息壤、陨铁；中、窄两档只有图标和数字）。**不要手改模组里的布局**，下次重导会被覆盖：界面归美术会话维护，引擎会话再加资源时改 `build_ui.py` 的 `RESOURCES`、`RESBARS` 再重导，做法见该目录 README“资源栏”一节。
 - 冒险 AI 是 Nullkiller2。已有的 `build/sdl3-preview-home` 等预览 HOME 把冒险 AI 写死成了 EmptyAI，在那些环境里电脑什么都不做。
 - 随机地图模板：原版模板不会放息壤田，所以 cultivation-core 带了一个由原版 Small Ring 改的 2～4 人模板（每家出生区木材、矿石、水晶/庚金、息壤田、金矿各一座），兵种、城镇、宝物都是原版。这个版本的随机地图页没有选模板的控件，模板是靠 `persistentStorage.json` 里的“上次设置”预选的；改了尺寸或人数后若模板不兼容，会换成随机模板，看“场景名称”是否仍是“修仙骨架 2-4 人”。
 
@@ -32,7 +33,7 @@ cd /Users/jin/Projects/battle_hero3 && tools/playtest.sh
 
 - SDL2 的 `build/` 在当前 engine 上编译不过：2026-11-16 起的大地图视觉提交在共享的 `client/mapView/MapView.h` 里用了 `MapHighlight`，它只在 `clientsdl3/render/IScreenHandler.h` 里定义（`AdventureMapWidget.cpp`、`AdventureMapInterface.cpp` 报错）。修它要动大地图交互代码，骨架期间不修。
 - Nullkiller2 只在 `build-sdl3` 里打开了（`ENABLE_NULLKILLER2_AI=ON`），大地图着色器也只有 SDL3 有。
-- 已知问题：SDL3 后端没有实现动画 JSON 的 `width/height + margins`（SDL2 在 `clientsdl2/render/RenderHandler.cpp` 里用 `setMargins/setFullSize` 处理，SDL3 的 RenderHandler 没有这段），cultivation 战斗模组的武侠精灵在 SDL3 战斗里会画偏约两格（2026-11-24 实测）。原版兵种是 DEF 图，不受影响；试玩不开 cultivation 战斗模组，所以第 1～3 周不受影响，第 4 周迁移战斗前要先补。
+- ~~已知问题：SDL3 后端没有实现动画 JSON 的 `width/height + margins`，武侠精灵在 SDL3 战斗里会画偏约两格（2026-11-24 实测）~~：engine `751aeee16` 已补上（`clientsdl3/render/RenderHandler.cpp` 的 `setMargins/setFullSize` 与 maxScale）。
 
 ## cultivation-core 模组（2026-11-24 · Claude）
 

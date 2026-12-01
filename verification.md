@@ -16,6 +16,14 @@
 - 译名测试 `tests/test_cultivation_core_translations.py`（Codex 11-27，原先未跟踪）：改动前 19 项里 18 项报错，都是测试落后于 11-30 的宗门数据。用户选“改到跟上现状再提交”：城堡按 sect/faction.json 补丁合并后核对（弟子院招凡人，去掉的建筑不要译名，gen.py 禁用的铁匠铺、special2、special3 不要求文案），原来核对 castle-building-text.json 的那项改成“faction.json 与 towns-chinese.json 的宗门建筑名称、说明一致”，资源 8 → 9 种并核对陨铁，内部用语正则放行“英雄候选”。改后 19 项全部通过。
 - 沙地改 200 的原因：mapgen 火灵脉的平地是熔岩、困难地形是沙地，沙地 100 时火区困难地形实际是平地。现在开 cultivation-core 时沼泽、荒地、雪、沙都是 200，和 mapgen 的“困难 = 2 点”一致；`mapgen/SCHEMA.md` 11.8 补了一句。
 
+### 正式试玩环境
+
+- **资源栏**：cultivation-ui 的 `adventureMap.json` 由 `h3_art_design/map-ui-2026-11-18/tools/build_ui.py` 整体生成（今天 15:06 的那次导出写的全部文件）。在源头改：`RESOURCES` 加息壤（`resource-xirang-2026-11-24` 的 3 倍小图标）、陨铁（cultivation-core 的占位图），`RESBARS` 每格宽按 9 种重排（XL 130 写名字；W 90、N 68 只有图标和数字）。核对：先用原脚本导到临时目录，和现有模组比，JSON 全同，1329 张 PNG 只有笔触 / 拼图噪声级差别（脚本本身不是逐字节确定的，拼了对比图看不出区别）；改后再导，和改前导出相比只多了 `resBarXL/W/N.png`（三种倍率）和 `adventureMap.json`。装进 `engine/Mods/cultivation-ui`（旧版备份在会话临时目录）。美术目录 README 加了“资源栏”一节，写明以后由美术会话改 `build_ui.py` 再重导，不手改布局；外层 README 同步。
+- **playtest.sh**：`PLAYTEST_MODS` = vcmi、core、中文翻译、cultivation-town、cultivation-audio、cultivation-map、cultivation-ui、cultivation-battle、cultivation-core（用户确认开 cultivation-battle；不开旧四宗 cultivation、hero-sprite-test、roe-demo）。每次启动都把 default 预设的模组列表写回（第 1 周建的 `build/playtest-home` 已被校正，日志里 9 个模组 `Parsing mod: OK`），缺模组目录时报错退出；去掉已删除子模组 lab-fork-upgrade 的旧设置。冒险 AI 默认就是 Nullkiller2（设置 schema 默认值，已有目录的 settings.json 没写 ai 段也一样）。随机图上次设置仍是“修仙骨架 2-4 人”72×72 单层 3 家。
+- **开局英雄**：模板出生区只出宗门（城堡）；16 个城堡英雄里骑士 8 个（欧灵、威尔斯凯、艾得力克、斯尔维亚、罗德-哈特、索萨、克里斯丁、塔里斯）带 20 名剑修炼气，牧师 8 个（瑞恩、阿德拉、库斯伯特、艾德里得、因海姆、塞亚、罗尼斯、凯特琳）带 20 名体修炼气（`sect/heroes.json`）。阵营、职业、英雄名仍是原版中文名（英雄系统第 3 周）。开局界面没有实际点开看过。
+- **自测**：`ai30_tool gen "cultivation-core:修仙骨架 2-4 人" 72 20261201 3` 出图 `playtest-selftest-72-s20261201.vmap`，用 `tools/playtest.sh --testmap … --spectate --spectate-skip-battle …` 让 3 家 Nullkiller2 跑到第 11 天开始（约 5 分钟），不崩；ERROR 只有 1276 条 `FIXME: battleGetFightingHero access check`（引擎原有提示，11-30 的 42 天跑局里有 5028 条）。`verify_run.py`：研究立项 3 次，不符 0 处（10 天内还没有培养阶段）。日志、截图在 `results/2026-12-01-playtest/`：`02-resource-bar-9.png` 资源栏 9 种（灵石 17000、灵木 150、灵矿 200、五种稀有与息壤各 80、陨铁 0），游戏窗口逻辑宽在 999–1365，用的是 W 档。客户端收 SIGTERM 不退出，用 kill -9 关掉了本次启动的那一个进程。
+- **没验证 / 要试玩时看的**：旁观模式下资源栏数字和日期一直停在第 1 天、右栏一直是“察看世界”图例，不确定是旁观界面本身如此还是 cultivation-ui 的问题，正常开局要看；日期显示成“月: 1, 周: 1, 日: 1”；王国总览底栏烘焙的仍是 7 种资源（记进 BACKLOG-美术）。
+
 ## 2026-11-30 · Claude · 流派分支与城镇经营：全面实现与无界面验证
 
 按《流派分支与城镇经营 引擎改造方案》（`documents/2026-11-30-流派分支与城镇经营-引擎改造方案.md`），用户 2026-11-30 选“现在全面开工”。全部在 `build-sdl3` 上编译（`vcmiclient`、`vcmiserver` 通过）；未打开 `ENABLE_TEST`，没写 googletest（原因见下）。
