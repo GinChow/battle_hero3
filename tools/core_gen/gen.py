@@ -9,7 +9,8 @@
 生成（都在 mods/cultivation-core/Content/config/ 下）：
 - sect/faction.json   把原版城堡阵营改成“宗门”：37 个建筑等级、兵营只放凡人、大殿布局、城镇画面建筑位
 - sect/creatures.json 凡人 + 六流派炼气 + 18 分支 × 筑基至化神 + 御兽本命灵兽（外观借原版兵种；凡人和剑修、体修共 27 个用本模组的正式美术，见 ART_GRAPHICS、ART_SCHOOLS）
-- sect/heroes.json    城堡英雄开局带 20 名本流派炼气弟子
+- sect/heroes.json    城堡英雄开局带 20 名本流派炼气弟子，头像用宗主头像；名字、小传在 translations/heroes-chinese.json（见 HERO_TEXTS）
+- sect/heroBodies.json、sect/heroClasses.json  英雄肉身兵种与职业的 commander（美术战斗帧到位后才生成，见 HERO_BODIES）
 - sect/mines.json     矿点产量（×10 计量）
 - sect/bonuses.json   流派、境界、分支、防御等标签加成
 - beasts/creatures.json、beasts/faction.json  野外妖兽：11 个新兵种（见 BEASTS）和它们的“妖兽”阵营（不建城，随机图模板只放这个阵营的野怪）
@@ -929,6 +930,11 @@ def build_rules(sheet: Sheet, vein_costs, special_school):
 	rules["schools"] = schools
 	rules["realms"] = REALMS
 	rules["heroLevelsPerRealm"] = 5
+	rules["heroes"] = OrderedDict([
+		("hideBattleImage", True),  # 英雄本人以肉身上场，战场两侧不画英雄
+		("bodyLevels", False),  # 肉身不走指挥官升级（不弹选技能窗口、不加每级属性）
+		("startingHeroes", [f"core:{k}" for k in STARTING_HEROES]),
+	])
 	rules["startingResources"] = OrderedDict([
 		("gold", 20000), ("wood", 20 * SCALE), ("ore", 20 * SCALE),
 		("crystal", 8 * SCALE), ("gems", 8 * SCALE), ("mercury", 8 * SCALE), ("sulfur", 8 * SCALE), ("xirang", 8 * SCALE),
@@ -974,13 +980,141 @@ def build_rules(sheet: Sheet, vein_costs, special_school):
 # 七、英雄、矿点、加成类型
 # ---------------------------------------------------------------------------
 
+# 英雄（2026-12-01 用户试玩反馈：“测试地图的英雄没有使用已经制作好 sprite 的新英雄”“战斗时旁边的英雄形象应该去掉”
+# “按之前设定的英雄要直接作为单位上场作战”）：
+# - 名字：设定《英雄系统准备 v1》第二节的 6 名具名英雄；其余 10 个英雄位是引擎会话起的临时名（用户选“我先起临时名”，待设定定，见 NAMING.md）。
+#   原版英雄位的男女不改，名字按男女分配。具名宗主沈砚秋、陆长庚进规则表 heroes.startingHeroes：随机开局优先给人类玩家，电脑尽量不抽到。
+# - 头像：同流派共用美术 hero-sprites-2026-11-22 导进 cultivation-map 的宗主头像（生成时拷进本模组，见 copy_hero_portraits）；大地图行走动画由美术按职业（骑士 AH00_ / 牧师 AH01_）导出。
+# - 肉身：英雄本人借 VCMI 指挥官（commander）上场，同流派共用一个肉身兵种（名牌显示英雄名），数值按【骨架】第五节的炼气 Lv1 公式，
+#   暂不随等级、四维成长（第 3 周英雄系统）。阵亡后本场不能再施法，回到本宗城镇（来访或回合开始时驻城）免费复原（用户选）。
+#   用户选“先请美术出战斗帧”：美术把沈砚秋、陆长庚的战斗帧导到 Sprites/cultivation-core/units/hero/<流派>.json 之前，
+#   不生成肉身兵种、不开指挥官模块，只是战场两侧不画英雄（heroes.hideBattleImage）。
+# 宗主头像：美术导进 cultivation-map（cultmap/hero/<流派>/）；英雄 images 只能引用本模组和硬依赖里的图（JSON 校验），所以生成时拷一份过来
+HERO_PORTRAIT_SRC = ENGINE / "Mods" / "cultivation-map" / "Content"
+HERO_PORTRAIT = "cultivation-core/heroes/{school}/portrait-{size}.png"
+HERO_BODY_ART = "cultivation-core/units/hero/{school}"
+TEMP_HERO_BIO = "临时名字，具名英雄待设定。"
+HERO_TEXTS = OrderedDict([
+	# 原版英雄键：(名字, 小传)。剑修 = 骑士职业，体修 = 牧师职业（SCHOOLS 的 heroClasses）
+	("orrin", ("沈砚秋", "默认剑修宗主，攻守均衡。")),
+	("valeska", ("裴照雪", "以神识见长的剑修，剑诀更痛，普攻和生命偏低。")),
+	("edric", ("程砺锋", "武力见长的剑修，品阶低一档，靠普攻破敌。")),
+	("sylvia", ("白听澜", TEMP_HERO_BIO)),
+	("lordHaart", ("顾行舟", TEMP_HERO_BIO)),
+	("sorsha", ("林栖梧", TEMP_HERO_BIO)),
+	("christian", ("温既白", TEMP_HERO_BIO)),
+	("tyris", ("秦素衣", TEMP_HERO_BIO)),
+	("rion", ("陆长庚", "默认体修宗主，标准的护阵肉盾。")),
+	("adela", ("岳红缨", "偏攻的体修，普攻和反击更痛，也能照应前排。")),
+	("cuthbert", ("宁守拙", "纯粹的肉盾体修，品阶低一档。")),
+	("adelaide", ("柳青禾", TEMP_HERO_BIO)),
+	("ingham", ("雷振川", TEMP_HERO_BIO)),
+	("sanya", ("常小满", TEMP_HERO_BIO)),
+	("loynis", ("祁铁山", TEMP_HERO_BIO)),
+	("caitlin", ("叶疏桐", TEMP_HERO_BIO)),
+])
+STARTING_HEROES = ["orrin", "rion"]  # 沈砚秋、陆长庚（《英雄系统准备 v1》：剑修开局给沈砚秋，体修开局给陆长庚）
+# 【骨架】第五节：初始四维（武力 / 体魄 / 神识 / 灵蕴）与战斗移动
+HERO_BODIES = OrderedDict([
+	("sword", {"id": "heroSword", "name": "剑修英雄", "stats": (5, 4, 3, 1), "speed": 5}),
+	("body", {"id": "heroBody", "name": "体修英雄", "stats": (3, 6, 2, 2), "speed": 4}),
+])
+
+
+def hero_school(hero):
+	return next((s for s, info in SCHOOLS.items() if hero.get("class") in info["heroClasses"]), "sword")
+
+
 def build_heroes():
 	heroes = load_json_with_comments(ENGINE / "config" / "heroes" / "castle.json")
+	assert set(heroes) == set(HERO_TEXTS), sorted(set(heroes) ^ set(HERO_TEXTS))
 	out = OrderedDict()
 	for key, hero in heroes.items():
-		school = next((s for s, info in SCHOOLS.items() if hero.get("class") in info["heroClasses"]), "sword")
-		out[f"core:{key}"] = {"army": [{"creature": f"{school}Qi", "min": 20, "max": 20}]}
+		school = hero_school(hero)
+		out[f"core:{key}"] = OrderedDict([
+			("army", [{"creature": f"{school}Qi", "min": 20, "max": 20}]),
+			# 专长图标照原版（UN32 / UN44 第 index 帧）；写了 images 就必须四项写全
+			("images", OrderedDict([("large", HERO_PORTRAIT.format(school=school, size="large")),
+									("small", HERO_PORTRAIT.format(school=school, size="small")),
+									("specialtyLarge", f"UN44.DEF:0:{hero['index']}"),
+									("specialtySmall", f"UN32.DEF:0:{hero['index']}")])),
+		])
 	return out
+
+
+def copy_hero_portraits():
+	for school in sorted({hero_school(h) for h in load_json_with_comments(ENGINE / "config" / "heroes" / "castle.json").values()}):
+		for sprites in ("Sprites", "Sprites2x", "Sprites3x"):
+			for size in ("large", "small"):
+				src = HERO_PORTRAIT_SRC / sprites / "cultmap" / "hero" / school / f"portrait-{size}.png"
+				if not src.exists():
+					if sprites == "Sprites":
+						raise SystemExit(f"缺宗主头像 {src}（美术 hero-sprites-2026-11-22 导出到 cultivation-map）")
+					continue
+				dest = MOD / "Content" / sprites / HERO_PORTRAIT.format(school=school, size=size)
+				dest.parent.mkdir(parents=True, exist_ok=True)
+				shutil.copyfile(src, dest)
+
+
+def build_hero_translations():
+	"""英雄名字、小传走中文译名（原版英雄的中文名由 chinese-translation 给，本模组在它之后加载、覆盖）。"""
+	data = OrderedDict()
+	for key, (name, bio) in HERO_TEXTS.items():
+		data[f"hero.core.{key}.name"] = name
+		data[f"hero.core.{key}.biography"] = bio
+	return data
+
+
+def hero_body_art_ready():
+	return all((MOD / "Content" / "Sprites" / f"{HERO_BODY_ART.format(school=s)}.json").exists() for s in HERO_BODIES)
+
+
+def build_hero_bodies(sheet: Sheet, base_creatures: dict):
+	"""英雄肉身兵种与骑士、牧师职业的 commander。数值 =【骨架】第五节炼气 Lv1：攻击 = 标准攻击 × 5 ×（1 + 4% × 武力），
+	生命 = 标准生命 × 8 ×（1 + 5% × 体魄），防御 = 标准防御 +（体魄 − 10）。"""
+	qi = sheet.realm_stats["qi"]
+	creatures = OrderedDict()
+	classes = OrderedDict()
+	for school, body in HERO_BODIES.items():
+		info = SCHOOLS[school]
+		might, physique, _, _ = body["stats"]
+		attack = round_half_up(qi["attack"] * 5 * (1 + 0.04 * might))
+		hp = round_half_up(qi["hp"] * 8 * (1 + 0.05 * physique))
+		defense = max(0, qi["defense"] + physique - 10)
+		_, sound = creature_graphics(base_creatures[info["base"]])
+		abilities = OrderedDict([
+			("school", tag("CULTIVATION_SCHOOL", info["index"])),
+			("realm", tag("CULTIVATION_REALM", 1)),
+			("defense", tag("CULTIVATION_DEFENSE", defense)),
+			("tauntImmune", tag("CULTIVATION_TAUNT_IMMUNE", 1)),  # 镇守对英雄无效（流派分支：英雄、剑修编队不受影响）
+			("guard", trigger("sectGuard")),
+		])
+		strength = (hp / qi["hp"]) * (attack / qi["attack"]) * (100 + defense) / (100 + qi["defense"])
+		value = max(1, round_half_up(qi["power"] * math.sqrt(strength) * 100))
+		c = OrderedDict()
+		c["name"] = {"singular": body["name"], "plural": body["name"]}
+		c["description"] = f"{info['name']}英雄本人（肉身）。阵亡后本场不能再施法，回到本宗城镇免费复原。"
+		c["faction"] = "castle"
+		c["level"] = 1
+		c["special"] = True  # 不进随机野怪、不能招收
+		c["attack"] = 0
+		c["defense"] = 0
+		c["hitPoints"] = hp
+		c["speed"] = body["speed"]
+		c["damage"] = {"min": attack, "max": attack}
+		c["cost"] = {"gold": 0}
+		c["resurrectionPrice"] = {}  # 复原不收费：引擎回城、回合开始时直接复原，不弹询问
+		c["fightValue"] = value
+		c["aiValue"] = value
+		c["growth"] = 0
+		c["upgrades"] = []
+		c["abilities"] = abilities
+		c["graphics"] = art_graphics(HERO_BODY_ART.format(school=school))
+		c["sound"] = sound
+		creatures[body["id"]] = c
+		for hero_class in info["heroClasses"]:
+			classes[f"core:{hero_class}"] = {"commander": body["id"]}
+	return creatures, classes
 
 
 def build_mines(sheet: Sheet):
@@ -1172,6 +1306,7 @@ MOD_JSON_TEMPLATE = OrderedDict([
 		"config/translations/maps-chinese.json",
 		"config/translations/towns-chinese.json",
 		"config/translations/resources-chinese.json",
+		"config/translations/heroes-chinese.json",
 	]}),
 	("settings", None),
 	("resources", ["config/resources.json"]),
@@ -1186,8 +1321,11 @@ MOD_JSON_TEMPLATE = OrderedDict([
 ])
 
 
-def write_mod_json(rules):
+def write_mod_json(rules, hero_bodies=False):
 	mod = OrderedDict(MOD_JSON_TEMPLATE)
+	if hero_bodies:
+		mod["creatures"] = mod["creatures"] + ["config/sect/heroBodies.json"]
+		mod["heroClasses"] = ["config/sect/heroClasses.json"]
 	# 规则表指纹：引擎按设置对象缓存解析结果，指纹变了就重新解析
 	rules = OrderedDict(rules)
 	rules["fingerprint"] = hashlib.sha1(json.dumps(rules, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
@@ -1199,6 +1337,8 @@ def write_mod_json(rules):
 					   "monthDoubleGrowthProbability": 0, "monthPlagueProbability": 0}),
 		("cultivation", {"rules": rules}),
 	])
+	if hero_bodies:
+		mod["settings"]["modules"] = {"commanders": True}  # 英雄肉身借指挥官上场
 	write_json(MOD / "mod.json", mod)
 
 
@@ -1216,6 +1356,14 @@ def main():
 	write_json(OUT / "sect" / "creatures.json", creatures)
 	write_json(OUT / "sect" / "faction.json", faction)
 	write_json(OUT / "sect" / "heroes.json", build_heroes())
+	copy_hero_portraits()
+	hero_bodies = hero_body_art_ready()
+	for stale in ("heroBodies.json", "heroClasses.json"):
+		(OUT / "sect" / stale).unlink(missing_ok=True)
+	if hero_bodies:
+		bodies, hero_classes = build_hero_bodies(sheet, base)
+		write_json(OUT / "sect" / "heroBodies.json", bodies)
+		write_json(OUT / "sect" / "heroClasses.json", hero_classes)
 	write_json(OUT / "sect" / "mines.json", build_mines(sheet))
 	write_json(OUT / "sect" / "bonuses.json", build_bonuses())
 	beasts, beast_faction = build_beasts(base)
@@ -1225,8 +1373,10 @@ def main():
 	copy_scripts()
 	copy_static()  # 须在 update_translations 之前：它在 towns-chinese.json 底稿上写城堡建筑译名
 	update_translations(faction)
-	write_mod_json(rules)
+	write_json(OUT / "translations" / "heroes-chinese.json", build_hero_translations(), header=False)
+	write_mod_json(rules, hero_bodies)
 	n_branch = sum(1 for c in creatures if c != "mortal" and not c.endswith("Qi") and not c.startswith("spiritBeast"))
+	print("英雄肉身：" + ("已开（指挥官模块）" if hero_bodies else "美术战斗帧未到，暂不开（" + "、".join(HERO_BODY_ART.format(school=s) for s in HERO_BODIES) + "）"))
 	print(f"妖兽 {len(beasts)} 个；兵种 {len(creatures)} 个（分支兵种 {n_branch}），建筑 {sum(1 for b in faction['core:castle']['town']['buildings'].values() if b and b.get('mode') != 'special')} 个等级")
 
 

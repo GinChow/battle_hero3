@@ -53,6 +53,7 @@ cd /Users/jin/Projects/battle_hero3 && tools/playtest.sh
 - **计量**：灵石以外的资源 ×10。资源编号：灵木 0、玄冥汞 1、灵矿 2、赤炎晶 3、庚金 4、灵乳 5、灵石 6、息壤 7、陨铁 8。模组资源按键名字母序编号，所以陨铁键名用拼音 `yuntie`，必须排在 `xirang` 后面。
 - **验证**：`AI30_HOME=$PWD/build/sect-home python3 tools/ai30/run.py sect-72-s20261130 --days 42 --port 3161 --name d42`，再 `python3 tools/core_gen/verify_run.py results/2026-11-30-sect/d42/VCMI_Client_log.txt` 逐条核对扣费和回合。`build/sect-home` 是本会话建的独立环境（不进 git）。
 - **野外妖兽**（2026-12-01，用户要求试玩随机图的野怪换成已做好 sprite 的妖兽）：gen.py 的 `BEASTS` 生成 11 个新兵种（铁脊苍狼、青鳞蛇、噬金虫、狌狌、火鸦、毕方、化蛇、旋龟、狰、山魈、九尾狐），归新阵营“妖兽”（`config/beasts/`，不建城）；模板“修仙骨架 2-4 人”各区 `allowedMonsters: ["beast"]`，随机图野怪只出这 11 只。图由美术目录 `h3_art_design/beasts-2026-11-29/tools/export_beasts.py --core` 导进 `Sprites*/cultivation-core/units/beast/`（大地图动画 `<键>-map.json`，不覆盖原版 AVW*）。数值、能力、音效暂照抄原版宿主兵种（设定还没有野怪数值），宝库守军仍是原版兵种。
+- **英雄**（2026-12-01，用户试玩反馈）：16 个城堡英雄位改用设定的 6 名具名英雄 + 10 个临时名（gen.py `HERO_TEXTS`，译名在 `translations/heroes-chinese.json`，对照表见 NAMING.md），头像同流派共用宗主头像（美术导进 cultivation-map，gen.py 拷进本模组）；随机开局优先把沈砚秋、陆长庚给人类玩家（规则表 `heroes.startingHeroes`）。战场两侧不画英雄（`heroes.hideBattleImage`）。英雄本人以“肉身”上场：借 VCMI 指挥官，骑士 / 牧师职业的 commander 是 `heroSword` / `heroBody`（骨架炼气 Lv1 数值，名牌显示英雄名），不走指挥官升级（`heroes.bodyLevels: false`），阵亡后本场不能施法、回本宗城镇免费复原。肉身兵种、指挥官模块只在美术战斗帧（`Sprites*/cultivation-core/units/hero/<流派>.json`，沈砚秋、陆长庚，2026-12-01 已导）存在时由 gen.py 打开。
 - 只有引擎会话改这个模组；美术会话的 cultivation-map、cultivation-town、cultivation-ui 和以后的 cultivation-units 只放图。
 
 ## 运行
