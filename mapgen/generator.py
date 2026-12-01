@@ -355,9 +355,15 @@ def _assemble(cfg, st, objects, checks, seed, attempt, lins, failures, cfg_name)
     fair_rows = getattr(st, "fairness", None)
     fairness = None
     if fair_rows:
-        worst = max(fair_rows, key=lambda r: r["ratio"])
-        fairness = {"tolerance": cfg["fairness"]["tolerance"], "max_ratio": worst["ratio"], "worst": worst["name"],
-                    "rows": fair_rows}
+        tol = cfg["fairness"]["tolerance"]
+        # max_ratio / worst 只看按 tolerance（1.10）判的行；海上进攻三行容差另计（sea_tolerance，1.20），见 sea_max_ratio
+        main = [r for r in fair_rows if r.get("kind") != "sea"] or fair_rows
+        sea = [r for r in fair_rows if r.get("kind") == "sea"]
+        worst = max(main, key=lambda r: r["ratio"])
+        fairness = {"tolerance": tol, "max_ratio": worst["ratio"], "worst": worst["name"], "rows": fair_rows}
+        if sea:
+            sw = max(sea, key=lambda r: r["ratio"])
+            fairness.update({"sea_tolerance": sw["tolerance"], "sea_max_ratio": sw["ratio"], "sea_worst": sw["name"]})
     return {
         "format": FORMAT,
         "template": cfg["name"],
@@ -428,8 +434,27 @@ def _water_info(st, objects):
     g = st.grid
     if not st.boats and not any(st.water):
         return None
-    ferries = [{"id": o["id"], "zone": o["zone"], "x": o["x"], "y": o["y"], "kind": o.get("ferry_kind")}
+    from .checks import seas as _seas
+    ss = _seas(st, objects)
+    sea_of = {o["id"]: n for n, s in enumerate(ss) for o in s["ferries"]}
+    order = ((0, 1), (-1, 1), (1, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (0, -1))
+
+    def exits(o):
+        out = []
+        for dx, dy in order:
+            x, y = o["x"] + dx, o["y"] + dy
+            if g.inside(x, y) and st.water[g.idx(x, y)]:
+                out.append([x, y])
+        return out
+    ferries = [{"id": o["id"], "zone": o["zone"], "x": o["x"], "y": o["y"], "kind": o.get("ferry_kind"),
+                "sea": sea_of.get(o["id"]), "boat_exit": (exits(o) or [None])[0], "board_cells": exits(o)}
                for o in objects if o["type"] == "ferry"]
+    # 可登陆的岸格（第十轮）：挨着海、可走的陆地格，按分区列出。出生区只有港口（渡口周围）这些格，任何一家的船都能在这里上岸
+    landing = {}
+    for i in g.surface():
+        if not st.water[i] and st.passable(i) and any(st.water[j] for j in g.neighbors8[i]):
+            landing.setdefault(zone_name(st.zone[i]), []).append(list(g.xy(i)))
+    ports = {f["zone"]: f["id"] for f in ferries if f["zone"].startswith("B")}
     guards = [{"id": o["id"], "zone": o["zone"], "x": o["x"], "y": o["y"], "power": o["guard"]["power"],
                "tier": o["guard"]["tier"]} for o in objects if o["type"] == "sea_guard"]
     beach = {g.xy(gt["cells"][1]) for gt in st.gates if gt.get("kind") == "sea"}     # 海路关口：守军站在登岸滩上
@@ -440,7 +465,10 @@ def _water_info(st, objects):
                          "beach": list(g.xy(isl["beach"])) if isl.get("beach") is not None else None}
                         for isl in getattr(st, "islands", [])],
             "split_zones": [zone_name(z) for z in getattr(st, "split_zones", [])],
-            "ferries": ferries, "sea_guards": guards, "sea_gate_guards": sea_gates}
+            "ferries": ferries, "sea_guards": guards, "sea_gate_guards": sea_gates,
+            "seas": [{"id": n, "cells": len(s["cells"]), "outer": s["edge"], "ferries": [o["id"] for o in s["ferries"]],
+                      "zones": sorted({o["zone"] for o in s["ferries"]})} for n, s in enumerate(ss)],
+            "landing": {z: {"port": ports.get(z), "cells": cs} for z, cs in sorted(landing.items())}}
 
 
 def _wave_distances(st, objects, town_dist):

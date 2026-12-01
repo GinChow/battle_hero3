@@ -107,9 +107,16 @@ def build_vmap(spec, out_path, log_path):
     return _run(["build", spec_path, os.path.abspath(out_path), os.path.abspath(log_path)], log_path)
 
 
-def check_vmap(path, log_path, mods=()):
-    """用引擎读回地图，返回摘要（对象数、玩家、无视守军时主城能到达的物件）。"""
-    return _run(["check", os.path.abspath(path), os.path.abspath(log_path)] + list(mods), log_path)
+def check_vmap(path, log_path, mods=(), probes=None):
+    """用引擎读回地图，返回摘要（对象数、玩家、无视守军时主城能到达的物件、按船走法划分的水域 seaSizes / boatSeas）。
+    probes：[[x, y(, 层)], ...] 要读回状态的格（是否水面、挡路、可走、地形、河流贴图、相邻的水域编号），结果在 report["probes"]。"""
+    extra = []
+    if probes:
+        pp = os.path.splitext(os.path.abspath(log_path))[0] + ".probes.json"
+        with open(pp, "w", encoding="utf-8") as f:
+            json.dump(probes, f)
+        extra = ["--probes=" + pp]
+    return _run(["check", os.path.abspath(path), os.path.abspath(log_path)] + list(mods) + extra, log_path)
 
 
 def log_problems(log_path):

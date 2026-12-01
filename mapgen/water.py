@@ -12,7 +12,10 @@
   - 每个出生区一个渡口（港口），四家到各自渡口的路程按公平检查 ±10%；出生区岸边除港口（渡口周围两圈）外都是礁岸（乱石），船只能在港口靠岸；
   - 中央岛、小岛的岸边也是礁岸，只留登岸滩：中央岛的登岸滩是“中立区 → 中央区”的海路关口（原关口守军站在滩上，换成鳞、介两类妖兽），
     小岛的登岸滩站一支海路守军（鳞、介，强度按所属分区）；中立区岸边不设礁岸，随处可靠岸；
-  - 河道不与海相连（河口改成山），船进不了河。
+  - 全图一片海（第十轮）：地图外圈 outer_ring 格必为海，其余水面从海往里长，不连海的水面（死水）填成陆地；
+    内海预设（1 块大陆、中央岛）的中央环海单独一片（接外海就要切开一个中立区），由 Z0–Z3 四个海路渡口连着；
+  - 任何一家的船都能在别家出生区的港口上岸（出生区岸边仍只有港口能靠岸）；
+  - 河道只设在碰得到海的分界上，至少一端入海（河口）；mapgen 里河道仍不可涉水、不能行船，只能走浅滩。
 """
 import math
 
@@ -117,7 +120,14 @@ def build_water(st, rng):
             if (st.zone[i] == CENTER and 0 < d_in[i] <= rc) or (4 <= st.zone[i] < 8 and 0 < d_out[i] <= rz):
                 forced_w.add(i)
     forced_l -= {i for i in forced_w if not near_hub(i)}
-    # 按势挑够比例
+    # 外海（第十轮）：地图外圈 outer_ring 格必为海，四家出生区的海、各中立区的海岸都连在这一片海上；
+    # 被海峡切开的中立区、中央岛环海经海峡接到外圈（内海预设的中央环海不接，单独一片，见 SCHEMA 11.10）
+    ring = int(wc.get("outer_ring", 0))
+    for i in cells:
+        if _edge(g, i) < ring and not near_hub(i):
+            forced_w.add(i)
+            forced_l.discard(i)
+    # 势：低处、靠边、噪声；其余水面从已有的海往里按势逐格长出来（不会长出不连海的湖）
     target = int(round(ratio * len(cells)))
     band = wc["edge_band"] * sc
     pot = {}
@@ -127,57 +137,81 @@ def build_water(st, rng):
         x, y = g.xy(i)
         pot[i] = (wc["height_weight"] * (1 - st.height[i]) + wc["edge_weight"] * max(0.0, 1 - _edge(g, i) / band)
                   + wc["noise_weight"] * noise(x, y))
-    need = max(0, target - len(forced_w))
-    chosen = set(sorted(pot, key=lambda i: (-pot[i], i))[:need])
-    water = forced_w | chosen
-    # 清理：太小的水面（湖）填平，太小的陆块沉掉；出生区只留一块陆地
-    for comp in components(g, water, diag=True):
-        if len(comp) < wc["min_lake"] and not any(i in forced_w for i in comp):
-            water.difference_update(comp)
-    land = [i for i in cells if i not in water]
-    for comp in components(g, land, diag=True):
-        if len(comp) < wc["min_land"] and not any(near_hub(i) for i in comp):
-            water.update(comp)
-    for k in range(4):
-        # 出生区没挨着海（外角不在本区）：把本区最靠地图边缘的一片改成海
-        if not any(st.zone[i] == k and i not in water and any(j in water for j in g.neighbors8[i]) for i in cells):
-            edge_cells = sorted((i for i in cells if st.zone[i] == k), key=lambda i: (_edge(g, i), i))
-            water.update(i for i in edge_cells[:wc["birth_corner_cells"]] if _edge(g, i) <= 1)
-        bl = [i for i in cells if st.zone[i] == k and i not in water]
-        comps = components(g, bl, diag=True)
-        if not comps:
-            raise GenError("出生区 %s 全被水淹了" % zone_name(k))
-        for comp in comps[1:]:
-            water.update(comp)
-    for i in water:
+    for i in forced_w:
         _set_water(st, i, True)
+    _grow_sea(st, pot, target)
+    _sink_small_land(st, near_hub)
+    for k in range(4):
+        _one_birth_land(st, k)
     _smooth_coast(st, forced_w, near_hub)
     _bridge(st, forced_w)
+    _drop_dead_water(st, forced_w)
     st.islets = {}
     _build_islands(st, rng, nisl, cisl)
-    # 补足比例：小岛占掉的、清理时填平的水面，再按势从剩下的陆地里补回来（出生区、强制陆地、小岛不动），
-    # 补完把新切出来的小碎块沉掉
+    # 补足比例：小岛占掉的、清理时填平的水面，再从海往中立区、中央区里长回来（出生区、强制陆地、小岛不动）
     isl = {i for x in st.islands for i in x["cells"]}
-    deficit = target - sum(1 for i in cells if st.water[i])
-    if deficit > 0:
-        more = [i for i in sorted(pot, key=lambda i: (-pot[i], i)) if not st.water[i] and i not in isl
-                and st.zone[i] >= 4][:deficit]
-        for i in more:
-            _set_water(st, i, True)
-        land = [i for i in cells if not st.water[i]]
-        for comp in components(g, land, diag=True):
-            if len(comp) < wc["min_land"] and not any(near_hub(i) or i in isl for i in comp):
-                for i in comp:
-                    _set_water(st, i, True)
+    if target - sum(1 for i in cells if st.water[i]) > 0:
+        _grow_sea(st, {i: p for i, p in pot.items() if st.zone[i] >= 4 and i not in isl}, target)
+        _sink_small_land(st, near_hub, keep=isl)
         _smooth_coast(st, forced_w, near_hub, keep=isl)
         _bridge(st, forced_w, skip=isl)
-    # 平滑可能把出生区的一格宽陆地颈改成水：出生区仍只留主城所在的那一块陆地
+    # 先填死水，再让出生区只留一块陆地（沉掉的碎块挨着把它隔开的那片海，不会变成死水）；
+    # 平滑可能把出生区的一格宽陆地颈改成水
+    _drop_dead_water(st, forced_w)
     for k in range(4):
-        comps = components(g, [i for i in cells if st.zone[i] == k and not st.water[i]], diag=True)
-        for comp in comps[1:]:
+        _one_birth_land(st, k, final=True)
+    st.water_ratio_actual = sum(1 for i in cells if st.water[i]) / len(cells)
+
+
+def _grow_sea(st, pot, target):
+    """从已有的海往陆地长：每次把挨着海、势最高的一格改成海，直到水面达到 target 格。只长 pot 里的格。"""
+    import heapq
+    g = st.grid
+    have = sum(1 for i in g.surface() if st.water[i])
+    heap = [(-p, i) for i, p in pot.items() if not st.water[i] and any(st.water[j] for j in g.neighbors8[i])]
+    heapq.heapify(heap)
+    while have < target and heap:
+        _, i = heapq.heappop(heap)
+        if st.water[i]:
+            continue
+        _set_water(st, i, True)
+        have += 1
+        for j in g.neighbors8[i]:
+            if j in pot and not st.water[j]:
+                heapq.heappush(heap, (-pot[j], j))
+
+
+def _sink_small_land(st, near_hub, keep=()):
+    """太小的陆块（不含中枢附近、小岛）沉成海。"""
+    g = st.grid
+    land = [i for i in g.surface() if not st.water[i]]
+    for comp in components(g, land, diag=True):
+        if len(comp) < st.cfg["water"]["min_land"] and not any(near_hub(i) or i in keep for i in comp):
             for i in comp:
                 _set_water(st, i, True)
-    st.water_ratio_actual = sum(1 for i in cells if st.water[i]) / len(cells)
+
+
+def _one_birth_land(st, k, final=False):
+    """出生区陆地只留最大的一块，其余沉成海。final（死水已填完之后）：沉掉的碎块要挨着海，否则会变成湖，换子种子。"""
+    g = st.grid
+    comps = components(g, [i for i in g.surface() if st.zone[i] == k and not st.water[i]], diag=True)
+    if not comps:
+        raise GenError("出生区 %s 全被水淹了" % zone_name(k))
+    comps.sort(key=len, reverse=True)
+    for comp in comps[1:]:
+        if final and not any(st.water[j] for i in comp for j in g.neighbors8[i]):
+            raise GenError("出生区 %s 有一块不挨海的碎陆地" % zone_name(k))
+        for i in comp:
+            _set_water(st, i, True)
+
+
+def _drop_dead_water(st, forced_w):
+    """死水填成陆地：不含强制海（外圈、海峡、中央环海）的水面都不连海，没有渡口能到，填平（地表按所在分区）。"""
+    g = st.grid
+    for comp in components(g, [i for i in g.surface() if st.water[i]], diag=True):
+        if not any(i in forced_w for i in comp):
+            for i in comp:
+                _set_water(st, i, False)
 
 
 def _smooth_coast(st, forced_w, near_hub, keep=(), rounds=3):
@@ -349,6 +383,26 @@ def init_ferry_groups(st):
         st.ferry_groups.append({"kind": "half", "cells": dict(st.half_ferries)})
 
 
+def sea_steps(st, f):
+    """渡口 f 登船后到各水格的格数（与 f 相邻的水格为 0；8 邻；只走水面）。"""
+    g = st.grid
+    return bfs(g, [j for j in g.neighbors8[f] if st.water[j]], lambda j: st.water[j])
+
+
+def port_cost(st, steps, f2):
+    """坐船路程：登船 2 + 水上每格 1 + 在 f2 上岸 2（与 grid.travel 的算法一致）；到不了为 inf。"""
+    ds = [steps[j] for j in st.grid.neighbors8[f2] if st.water[j] and steps[j] >= 0]
+    return 4 + min(ds) if ds else float("inf")
+
+
+def sea_attack_rows(walk, cost):
+    """海上进攻的三行公平（第十轮）：walk[k] 主城到本家港口的路程，cost[k][j] 港口 k 坐船到港口 j。
+    返回 [(名字, 四个数)]：到顺时针、逆时针相邻那家港口，到最近的别家港口。"""
+    return [("主城→顺时针相邻家港口（坐船）", [walk[k] + cost[k][(k + 1) % 4] for k in range(4)]),
+            ("主城→逆时针相邻家港口（坐船）", [walk[k] + cost[k][(k - 1) % 4] for k in range(4)]),
+            ("主城→最近别家港口（坐船）", [walk[k] + min(cost[k][j] for j in range(4) if j != k) for k in range(4)])]
+
+
 def place_birth_ferries(st, rng):
     """每个出生区一个渡口（在区内地形铺完之后放，按真实路程配对）：
     B0 在离主城 ferry_steps 点的岸边随机挑，其余三家挑路程最接近的。"""
@@ -382,11 +436,64 @@ def place_birth_ferries(st, rng):
         best = min(abs(d - t) for _, d in cells[k])
         ties = sorted((i for i, d in cells[k] if abs(d - t) <= best + 0.5), key=lambda i: (-away[k][i], i))
         pick[k] = rng.choice(ties[:max(1, len(ties) // 2)])
+    pick = _pick_ports_by_sea(st, rng, cells, t, away, pick)
     for k, c in pick.items():
         st.terrain[c] = "plain"
         st.boats.add(c)
         st.reserved.add(c)
     st.ferry_groups.insert(0, {"kind": "birth", "cells": pick})
+
+
+def _pick_ports_by_sea(st, rng, cells, t, away, fallback):
+    """海上进攻公平（第十轮）：每家取步行路程离共同目标 t 不超过 port_window 的岸边格，按相对主城的方位排好、均匀抽
+    port_candidates 个，四家组合穷举：先满足“主城→本家港口 ≤ tolerance（1.10）、坐船到顺时针 / 逆时针相邻家港口和最近别家港口
+    ≤ sea_tolerance（1.20）”，满足的里面挑四行最大比值最小的一组（多数图实际比 1.20 均衡得多）；同样均衡时离关口远的优先。
+    港口之间坐船到不了（不在同一片海）时退回 fallback。"""
+    import itertools
+    from .natural import ratio
+    wc = st.cfg["water"]
+    win, n = wc.get("port_window", 4), wc.get("port_candidates", 14)
+    g = st.grid
+    cand = {}
+    for k in range(4):
+        best = min(abs(d - t) for _, d in cells[k])
+        tx, ty = g.xy(st.towns[k])
+        cs = sorted((c for c in cells[k] if abs(c[1] - t) <= best + win),
+                    key=lambda c: (math.atan2(g.xy(c[0])[1] - ty, g.xy(c[0])[0] - tx), c[0]))
+        step = max(1.0, len(cs) / n)
+        cand[k] = [cs[int(m * step)] for m in range(min(n, len(cs)))]
+    steps = {c[0]: sea_steps(st, c[0]) for k in range(4) for c in cand[k]}
+    cost = {(a[0], b[0]): port_cost(st, steps[a[0]], b[0]) for k in range(4) for j in range(4) if j != k
+            for a in cand[k] for b in cand[j]}
+    # 先满足容差（步行一行 ≤ tolerance、海上三行 ≤ sea_tolerance），满足的组合里挑最大比值最小的；都不满足时挑超出最少的
+    tol = st.cfg["fairness"]["tolerance"]
+    sea_tol = st.cfg["fairness"].get("sea_tolerance", tol)
+    best, good = (2, float("inf")), []
+    for combo in itertools.product(*(cand[k] for k in range(4))):
+        w = [c[1] for c in combo]
+        rw = ratio(w)
+        if best[0] == 0 and (rw > tol + 1e-9 or rw > best[1] + 0.005):
+            continue
+        ids = [c[0] for c in combo]
+        cm = [[0 if j == k else cost[(ids[k], ids[j])] for j in range(4)] for k in range(4)]
+        smax = max(ratio(v) for _, v in sea_attack_rows(w, cm))
+        if math.isinf(smax):
+            continue
+        norm = max(rw / tol, smax / sea_tol)
+        key = (0, max(rw, smax)) if norm <= 1 + 1e-9 else (1, norm)
+        if key[0] < best[0] or (key[0] == best[0] and key[1] < best[1] - 0.005):
+            good = [g2 for g2 in good if g2[0][0] == key[0] and g2[0][1] <= key[1] + 0.005]
+        if key[0] < best[0] or (key[0] == best[0] and key[1] <= best[1] + 0.005):
+            good.append((key, ids))
+            best = min(best, key)
+    good = [ids for key, ids in good if key[0] == best[0] and key[1] <= best[1] + 0.005]
+    if not good:
+        return fallback
+    # 同样均衡时，港口放在出生区外侧（离本区关口远）：坐船去邻区的路就不会比走关口近太多
+    far = lambda ids: sum(away[k][ids[k]] for k in range(4))
+    top = max(far(ids) for ids in good)
+    ids = rng.choice(sorted(ids for ids in good if far(ids) >= top - 4))
+    return {k: ids[k] for k in range(4)}
 
 
 def road_to_ferries(st):
@@ -555,7 +662,7 @@ def place_neutral_ferries(st, rng):
 
 
 def build_shores(st, rng):
-    """礁岸：出生区岸边（港口两圈除外）、中央岛岸边（登岸滩除外）、小岛岸边（登岸滩除外）改成乱石；河口改成山。"""
+    """礁岸：出生区岸边（港口两圈除外）、中央岛岸边（登岸滩除外）、小岛岸边（登岸滩除外）改成乱石。"""
     if not has_water(st.cfg):
         return
     g = st.grid
@@ -645,17 +752,18 @@ def build_shores(st, rng):
         keep.update(p)
     from .layout import ROADS
     for i in g.surface():
-        if (not coast(st, i) or i in harbors or i in beaches or i in keep or i in st.reserved
-                or i in st.town_clear or st.terrain[i] in ROADS):
+        if not coast(st, i) or i in harbors or i in st.town_clear or st.terrain[i] in BARRIERS:
             continue
         z = st.zone[i]
-        if st.terrain[i] == "river":
-            st.terrain[i] = "mountain"
+        if z < 4:
+            # 出生区岸边只有港口能靠岸（第十轮：别家的船也只能在港口上岸）：港口外的岸边一律礁岸，路、通道也不例外
+            st.terrain[i] = "rock"
             continue
-        if z < 4 or i in island_cells or (z == CENTER and cisl):
-            if st.terrain[i] not in BARRIERS:
-                st.terrain[i] = "rock"
-    # 河道不与水面相邻（河口改山）
-    for i in g.surface():
-        if st.terrain[i] == "river" and any(st.water[j] for j in g.neighbors8[i]):
-            st.terrain[i] = "mountain"
+        if i in beaches or i in keep or i in st.reserved or st.terrain[i] in ROADS:
+            continue
+        if i in island_cells or (z == CENTER and cisl):
+            st.terrain[i] = "rock"
+    # 主城周围（town_clear）挨着海时，那几格不能改礁岸（主城要占地），别家的船就能在主城旁上岸，违背“出生区只在港口靠岸”：换子种子
+    if any(st.zone[i] < 4 and coast(st, i) and i not in harbors and st.passable(i) for i in g.surface()):
+        raise GenError("出生区主城挨着海，港口外有能靠岸的岸边")
+    # 河道入海（第十轮）：河口不再改成山，船进不了河（mapgen 里河道不是水面，导出时铺障碍物封住）

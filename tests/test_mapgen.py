@@ -511,8 +511,8 @@ class FairMapTests(unittest.TestCase):
                         self.assertIn(gd, gc["plain_types"], (x, y))
                     if t in "fh:":
                         self.assertEqual(gd, zinfo[m["zones"][y][x]]["ground"][1], (x, y))
-                    if t == "~":
-                        self.assertEqual(gd, "water")
+                    if t in "~%":       # 第十轮：河道、浅滩的地表是陆地（导出时画河流贴图，河道另铺障碍物）
+                        self.assertNotEqual(gd, "water", (x, y))
                     self.assertNotEqual(t, "#", "fair 模式不用 2 格山崖")
             kinds = Counter(c["kind"] for c in m["connections"])
             self.assertEqual(sum(kinds.values()), 12)
@@ -597,14 +597,75 @@ class WaterMapTests(unittest.TestCase):
                 else:
                     groups.append([k])
             self.assertEqual(len(groups), self.cfg["presets"][p]["continents"], (p, groups))
+            # 第十轮：每条河道至少一端入海
             w = m["width"]
+            near_w = lambda x, y: any(0 <= x + dx < w and 0 <= y + dy < w and m["terrain"][y + dy][x + dx] == "w"
+                                      for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+            for r in m["rivers"]:
+                self.assertTrue(any(near_w(x, y) for x, y in r["cells"]), (p, r["between"]))
+
+    def test_one_sea_no_dead_water(self):
+        """第十轮：用 map.json 重算水域（8 邻）——外海一片；每片水域连着至少 2 个不同分区的渡口；
+        内海预设的中央海单独一片（Z0–Z3 四个海路渡口）；可登陆岸格：出生区只有港口周围；海上进攻三行公平都在。"""
+        for p, m in self.maps.items():
+            w = m["width"]
+            seen, comps = {}, []
             for y in range(w):
                 for x in range(w):
-                    if m["terrain"][y][x] == "~":
+                    if m["terrain"][y][x] != "w" or (x, y) in seen:
+                        continue
+                    comp, stack = [], [(x, y)]
+                    seen[(x, y)] = len(comps)
+                    while stack:
+                        cx, cy = stack.pop()
+                        comp.append((cx, cy))
                         for dx in (-1, 0, 1):
                             for dy in (-1, 0, 1):
-                                if 0 <= x + dx < w and 0 <= y + dy < w:
-                                    self.assertNotEqual(m["terrain"][y + dy][x + dx], "w", (p, x, y))
+                                n = (cx + dx, cy + dy)
+                                if 0 <= n[0] < w and 0 <= n[1] < w and n not in seen and m["terrain"][n[1]][n[0]] == "w":
+                                    seen[n] = len(comps)
+                                    stack.append(n)
+                    comps.append(comp)
+            edge = [n for n, c in enumerate(comps) if any(min(x, y, w - 1 - x, w - 1 - y) == 0 for x, y in c)]
+            self.assertEqual(len(edge), 1, p)
+            zones = {n: set() for n in range(len(comps))}
+            for f in m["water"]["ferries"]:
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        n = seen.get((f["x"] + dx, f["y"] + dy))
+                        if n is not None:
+                            zones[n].add(f["zone"])
+            for n, zs in zones.items():
+                self.assertGreaterEqual(len(zs), 2, (p, n, len(comps[n]), zs))
+            self.assertEqual(len(m["water"]["seas"]), len(comps), p)
+            want = 2 if p == "内海" else 1
+            self.assertEqual(len(comps), want, (p, [len(c) for c in comps]))
+            if p == "内海":
+                inner = [n for n in range(len(comps)) if n not in edge][0]
+                self.assertEqual(zones[inner], {"Z0", "Z1", "Z2", "Z3"})
+            ports = {f["zone"]: f for f in m["water"]["ferries"] if f["zone"].startswith("B")}
+            for z, info in m["water"]["landing"].items():
+                if z.startswith("B"):
+                    self.assertEqual(info["port"], ports[z]["id"])
+                    f = ports[z]
+                    self.assertTrue(all(max(abs(x - f["x"]), abs(y - f["y"])) <= 2 for x, y in info["cells"]), (p, z))
+            names = {r["name"] for r in m["fairness"]["rows"]}
+            sea_rows = ("主城→顺时针相邻家港口（坐船）", "主城→逆时针相邻家港口（坐船）", "主城→最近别家港口（坐船）")
+            for n in sea_rows:
+                self.assertIn(n, names)
+            # 第十轮补充：海上三行容差 1.20（fairness.sea_tolerance），其余行 1.10；max_ratio 只看 1.10 的行
+            fr = m["fairness"]
+            self.assertEqual(fr["sea_tolerance"], self.cfg["fairness"]["sea_tolerance"])
+            for r in fr["rows"]:
+                want = self.cfg["fairness"]["sea_tolerance"] if r["name"] in sea_rows else \
+                    (self.cfg["fairness"]["birth_area_tolerance"] if r["name"] == "出生区可通行面积" else self.cfg["fairness"]["tolerance"])
+                self.assertEqual(r["tolerance"], want, r["name"])
+                self.assertEqual(r.get("kind") == "sea", r["name"] in sea_rows, r["name"])
+                self.assertTrue(r["ok"] and r["ratio"] <= r["tolerance"] + 1e-9, (p, r))
+            self.assertLessEqual(fr["max_ratio"], fr["tolerance"] + 1e-9)
+            self.assertLessEqual(fr["sea_max_ratio"], fr["sea_tolerance"] + 1e-9)
+            self.assertTrue(all(f["boat_exit"] for f in m["water"]["ferries"]))
+            self.assertTrue(any(c["name"] == "水域连通" and c["ok"] for c in m["checks"]), p)
 
     def test_sea_guards_use_scale_and_shell_beasts(self):
         sea = set(self.cfg["water"]["sea_species"])

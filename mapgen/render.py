@@ -289,7 +289,7 @@ DATA.summary.by_type.forEach(r => {
 st.innerHTML = h;
 document.getElementById('checktab').innerHTML = '<tr><th>检查</th><th>结果</th><th>说明</th></tr>' + DATA.checks.map(c => '<tr><td class="l">'+esc(c.name)+'</td><td class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'通过':'失败')+'</td><td class="l" style="max-width:520px">'+esc(c.detail)+'</td></tr>').join('');
 const FR = DATA.fairness;
-document.getElementById('fairtab').innerHTML = FR ? '<tr><th>检查项</th><th>四家数值</th><th>最大/最小</th><th>结果</th></tr>' + FR.rows.map(r => '<tr><td class="l">'+esc(r.name)+'</td><td>'+r.values.join(' / ')+'</td><td>'+r.ratio.toFixed(3)+'</td><td class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'≤ ×'+FR.tolerance:'超出')+'</td></tr>').join('') : '<tr><td>rotational 模式：四家按旋转对称，逐格、逐物件一致</td></tr>';
+document.getElementById('fairtab').innerHTML = FR ? '<tr><th>检查项</th><th>四家数值</th><th>最大/最小</th><th>结果</th></tr>' + FR.rows.map(r => '<tr><td class="l">'+esc(r.name)+'</td><td>'+r.values.join(' / ')+'</td><td>'+r.ratio.toFixed(3)+'</td><td class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'≤ ×':'超出 ×')+(r.tolerance||FR.tolerance)+'</td></tr>').join('') : '<tr><td>rotational 模式：四家按旋转对称，逐格、逐物件一致</td></tr>';
 document.getElementById('disttab').innerHTML = '<tr><th>主城</th><th>流派</th><th>右邻中立区</th><th>左邻中立区</th><th>中央区</th></tr>' + DATA.town_distances.map(r => '<tr><td>'+r.family+'</td><td>'+esc(r.lineage)+'</td><td>'+r.right_neutral_zone+'：'+r.right_neutral+'</td><td>'+r.left_neutral_zone+'：'+r.left_neutral+'</td><td>'+r.center+'</td></tr>').join('');
 const HF = DATA.hub.family_distances, HK = Object.keys(HF[0]).filter(k => k !== 'family');
 const HN = {boss_lair: '首领双巢', seal_gates: '元婴禁制 ×4'};

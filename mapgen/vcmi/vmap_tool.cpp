@@ -1043,7 +1043,7 @@ struct Builder
 };
 
 // 读回检查：对象、玩家、主城出发（无视守军和禁制）能走到的物件
-JsonNode checkMap(const std::string & path)
+JsonNode checkMap(const std::string & path, const std::string & probePath = "")
 {
 	std::ifstream stream(path, std::ios::binary);
 	if(!stream)
@@ -1138,6 +1138,74 @@ JsonNode checkMap(const std::string & path)
 				JsonNode pr;
 				pr.Vector() = {JsonNode(a->visitablePos().toString()), JsonNode(best->visitablePos().toString())};
 				out["gatePairs"].Vector().push_back(pr);
+			}
+		}
+	}
+	// 水域（第十轮）：按船能走的水面（可行船、没被物件挡住；船所在格算水面）8 邻划片，引擎地形校正改坏海峡时这里会多出片数
+	{
+		std::vector<int> sea(wk.size(), -1);
+		int nsea = 0;
+		for(int i = 0; i < wk.size(); i++)
+		{
+			if(sea[i] >= 0 || !water(i))
+				continue;
+			std::vector<int> q = {i};
+			sea[i] = nsea;
+			for(size_t h = 0; h < q.size(); h++)
+			{
+				int3 c = wk.pos(q[h]);
+				for(int dy = -1; dy <= 1; dy++)
+					for(int dx = -1; dx <= 1; dx++)
+					{
+						int3 n = c + int3(dx, dy, 0);
+						if((dx || dy) && map->isInTheMap(n) && sea[wk.idx(n)] < 0 && water(wk.idx(n)))
+						{
+							sea[wk.idx(n)] = nsea;
+							q.push_back(wk.idx(n));
+						}
+					}
+			}
+			out["seaSizes"].Vector().emplace_back(static_cast<si64>(q.size()));
+			nsea++;
+		}
+		for(int b : boats)
+		{
+			JsonNode node;
+			int3 p = wk.pos(b);
+			node["pos"].Vector() = {JsonNode(p.x), JsonNode(p.y), JsonNode(p.z)};
+			node["sea"].Integer() = sea[b];
+			out["boatSeas"].Vector().push_back(node);
+		}
+		// 探测格：调用方给的格（河道、浅滩、港口岸边等）读回后的状态
+		if(!probePath.empty())
+		{
+			JsonNode probes = readJsonFile(probePath);
+			for(const auto & c : probes.Vector())
+			{
+				int3 p(c.Vector()[0].Integer(), c.Vector()[1].Integer(), c.Vector().size() > 2 ? c.Vector()[2].Integer() : 0);
+				JsonNode node;
+				node["pos"] = c;
+				if(map->isInTheMap(p))
+				{
+					const auto & t = map->getTile(p);
+					node["water"].Bool() = t.isWater();
+					node["blocked"].Bool() = t.blocked();
+					node["visitable"].Bool() = t.visitable();
+					node["walkable"].Bool() = land(wk.idx(p));
+					node["terrain"].String() = t.getTerrain()->getJsonKey();
+					node["river"].Bool() = t.hasRiver();
+					std::set<int> adj;
+					for(int dy = -1; dy <= 1; dy++)
+						for(int dx = -1; dx <= 1; dx++)
+						{
+							int3 n = p + int3(dx, dy, 0);
+							if((dx || dy) && map->isInTheMap(n) && sea[wk.idx(n)] >= 0)
+								adj.insert(sea[wk.idx(n)]);
+						}
+					for(int a : adj)
+						node["seas"].Vector().emplace_back(static_cast<si64>(a));
+				}
+				out["probes"].Vector().push_back(node);
 			}
 		}
 	}
@@ -1246,11 +1314,18 @@ int main(int argc, char ** argv)
 		else if(mode == "check")
 		{
 			std::vector<std::string> mods = {"vcmi"};
+			std::string probes;
 			for(int i = 4; i < argc; i++)
-				mods.emplace_back(argv[i]);
+			{
+				std::string a = argv[i];
+				if(a.rfind("--probes=", 0) == 0)
+					probes = a.substr(9);
+				else
+					mods.emplace_back(a);
+			}
 			library.initializeFilesystem(false, false, mods);
 			library.initializeLibrary();
-			writeReport(std::string(argv[3]) + ".report.json", checkMap(argv[2]));
+			writeReport(std::string(argv[3]) + ".report.json", checkMap(argv[2], probes));
 		}
 		else
 			throw std::runtime_error("Unknown mode " + mode);

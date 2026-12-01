@@ -3,7 +3,7 @@ import math
 import statistics
 from collections import Counter
 
-from .grid import CENTER, rot_zone, zone_id, zone_name
+from .grid import CENTER, components, rot_zone, zone_id, zone_name
 from .layout import PASSABLE
 
 
@@ -331,13 +331,67 @@ def _water_checks(st, cfg, objects, town_dist, add, cell_of):
         errs.append("步行相连的大陆 %d 块（应 %d 块）：%s" % (len(groups), want, groups))
     if any(math.isinf(town_dist[k][st.hub]) for k in range(4)):
         errs.append("中枢所在陆地有主城到不了")
-    river_sea = sum(1 for i in g.surface() if st.terrain[i] == "river" and any(st.water[j] for j in g.neighbors8[i]))
-    if river_sea:
-        errs.append("河道与水面相连 %d 格" % river_sea)
     n_boat = sum(1 for o in boat_only if types[o["type"]].get("one_time"))
     add("水路规则", not errs, "; ".join(errs[:5]) if errs else
-        "渡口 %d 个（出生区各 %d）；要坐船才能到的一次性内容 %d 处，全在中立区或中央区；步行相连的大陆 %d 块 %s；四家都能到中枢；河道不连海"
+        "渡口 %d 个（出生区各 %d）；要坐船才能到的一次性内容 %d 处，全在中立区或中央区；步行相连的大陆 %d 块 %s；四家都能到中枢"
         % (sum(ferries.values()), ferries.get("B0", 0), n_boat, len(groups), ["/".join("B%d" % k for k in grp) for grp in groups]))
+    _sea_checks(st, cfg, objects, add)
+
+
+def seas(st, objects):
+    """各片水域（8 邻连通）：[{"cells": [...], "edge": 是否碰到地图边, "ferries": [渡口物件...]}]，渡口按相邻水格归到所在水域。"""
+    g = st.grid
+    from .water import _edge
+    comps = components(g, [i for i in g.surface() if st.water[i]], diag=True)
+    of = {}
+    for n, comp in enumerate(comps):
+        for i in comp:
+            of[i] = n
+    out = [{"cells": comp, "edge": any(_edge(g, i) == 0 for i in comp), "ferries": []} for comp in comps]
+    for o in objects:
+        if o["type"] != "ferry" or o.get("level"):
+            continue
+        f = g.idx(o["x"], o["y"])
+        for n in sorted({of[j] for j in g.neighbors8[f] if j in of}):
+            out[n]["ferries"].append(o)
+    return out
+
+
+def _sea_checks(st, cfg, objects, add):
+    """水域连通（第十轮）：外海是一片；每片水域至少连着 2 个不同分区的渡口（没有死水）；
+    每条河道至少一端入海、不接湖；每个渡口坐船到得了同片水域的其他渡口。"""
+    g = st.grid
+    errs = []
+    ss = seas(st, objects)
+    edge = [s for s in ss if s["edge"]]
+    if len(edge) > 1:
+        errs.append("外海断成 %d 片" % len(edge))
+    for s in ss:
+        zones = {o["zone"] for o in s["ferries"]}
+        if len(zones) < 2:
+            errs.append("死水 %d 格（渡口 %s）" % (len(s["cells"]), sorted(zones) or "无"))
+    sea_of = {}
+    for n, s in enumerate(ss):
+        for i in s["cells"]:
+            sea_of[i] = n
+    for r in getattr(st, "rivers", []):
+        cells = [g.idx(x, y) for x, y in r["cells"]] if r["cells"] and isinstance(r["cells"][0], (list, tuple)) else r["cells"]
+        touch = {sea_of[j] for i in cells for j in g.neighbors8[i] if j in sea_of}
+        if not touch:
+            errs.append("河道 %s 不入海" % "–".join(r["between"]))
+        elif any(len({o["zone"] for o in ss[n]["ferries"]}) < 2 for n in touch):
+            errs.append("河道 %s 接湖" % "–".join(r["between"]))
+    # 每个渡口都挨着水（能登船）；同一片水域按 8 邻连通，挨着同一片水的渡口彼此坐船都到得了
+    # （引擎里的连通由导出的 sea_check 读回核对）
+    lone = [o["id"] for o in objects if o["type"] == "ferry" and not o.get("level")
+            and not any(st.water[j] for j in g.neighbors8[g.idx(o["x"], o["y"])])]
+    if lone:
+        errs.append("渡口不挨水 %s" % lone[:3])
+    add("水域连通", not errs, "; ".join(errs[:5]) if errs else
+        "水域 %d 片（外海 1 片）：%s；河道 %d 条都入海" % (
+            len(ss), "；".join("%d 格、渡口 %d 个（%s）" % (len(s["cells"]), len(s["ferries"]),
+                                                      "/".join(sorted({o["zone"] for o in s["ferries"]}))) for s in ss),
+            len(getattr(st, "rivers", []))))
 
 
 def fairness_rows(st, cfg, objects, town_dist, cell_of):
@@ -352,7 +406,7 @@ def fairness_rows(st, cfg, objects, town_dist, cell_of):
     def add(name, vals, group):
         r = ratio(vals)
         rows.append({"name": name, "group": group, "values": [round(v, 2) for v in vals], "ratio": round(r, 4),
-                     "ok": r <= tol + 1e-9})
+                     "ok": r <= tol + 1e-9, "tolerance": tol})
 
     one = lambda o: types[o["type"]].get("one_time", False)
     by_zone = {}
@@ -395,9 +449,13 @@ def _fair_checks(st, cfg, objects, town_dist, add, cell_of):
     tol = cfg["fairness"]["tolerance"]
     for name, part in (("公平：布局（主城到相邻中立区、中枢，出生区面积）", lay), ("公平：物件路程（出生区、相邻中立区、各波）", rows)):
         bad = [r for r in part if not r["ok"]]
-        worst = max(part, key=lambda r: r["ratio"])
-        add(name, not bad, ("超出容差：" + "；".join("%s %s（%.3f）" % (r["name"], r["values"], r["ratio"]) for r in bad[:4]))
-            if bad else "%d 组全部 ≤ ×%.2f，最大偏差 %.1f%%（%s）" % (len(part), tol, (worst["ratio"] - 1) * 100, worst["name"]))
+        main = [r for r in part if r.get("kind") != "sea"] or part
+        worst = max(main, key=lambda r: r["ratio"])
+        sea = [r for r in part if r.get("kind") == "sea"]
+        extra = ("；海上进攻 %d 行 ≤ ×%.2f，最大 %.3f" % (len(sea), sea[0]["tolerance"], max(r["ratio"] for r in sea))) if sea else ""
+        add(name, not bad, ("超出容差：" + "；".join("%s %s（%.3f，容差 ×%.2f）" % (r["name"], r["values"], r["ratio"],
+                                                                         r.get("tolerance", tol)) for r in bad[:4]))
+            if bad else "%d 组 ≤ ×%.2f，最大偏差 %.1f%%（%s）%s" % (len(main), tol, (worst["ratio"] - 1) * 100, worst["name"], extra))
 
 
 def _fmt(v):

@@ -187,6 +187,12 @@ class VmapWaterUndergroundTests(unittest.TestCase):
         # 引擎开局时的通道配对（每个地表通道配最近的地下通道）与 mapgen 设计的配对一致
         self.assertEqual(len(c["gatePairs"]), len(self.m["underground"]["passages"]))
         self.assertEqual(self.result["gate_pair_mismatch"], [])
+        # 第十轮：河道导出成陆地 + 障碍物，读回后不可走；mapgen 同片水域的渡口在引擎里也同片；每家港口都能靠岸
+        sc = self.result["sea_check"]
+        self.assertTrue(sc["ok"], sc)
+        self.assertEqual(sc["river_open"], [])
+        self.assertEqual(sc["vcmi_seas"], len(self.m["water"]["seas"]))
+        self.assertTrue(sc["port_landing"] and all(sc["port_landing"].values()), sc["port_landing"])
         names, header, objects, terrain = read_vmap(self.result["vmap"])
         self.assertIn("underground_terrain.json", names)
         self.assertEqual(sum(1 for o in objects if o["type"] == "boat"), ferries)

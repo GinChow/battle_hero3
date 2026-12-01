@@ -5,11 +5,11 @@
   "_mods_note": "建图时只加载 vcmi（原版物件），地图因此不依赖任何修仙模组；游戏里开着 cultivation-map 等模组时自动显示水墨美术",
 
   "terrain": {
-    "_note": "平地、道路 → 草地（移动费用 100）；林地、山地（困难，mapgen 费用 2）→ 沼泽（费用 175，原版陆地里最接近 2 倍，且 cultivation-map 有水墨沼泽图块）；乱石、山崖（不可通行）→ 草地上铺满不可通行装饰物（引擎地图编辑器的障碍物填充，草地可用的山、树、石、湖等），盖不住的格改成岩石地形兜底。xiuxian-mapgen/3 起有 ground 地表层时按 ground 写地形（五行地表：草地、泥土、熔岩、沙、雪、沼泽、荒地；河道与海为水），map 只在旧格式（无 ground）时用；山脉 ^ 与乱石同样铺障碍物；浅滩 % 是可走的陆地，画 waterRiver 河流贴图",
+    "_note": "平地、道路 → 草地（移动费用 100）；林地、山地（困难，mapgen 费用 2）→ 沼泽（费用 175，原版陆地里最接近 2 倍，且 cultivation-map 有水墨沼泽图块）；乱石、山崖（不可通行）→ 草地上铺满不可通行装饰物（引擎地图编辑器的障碍物填充，草地可用的山、树、石、湖等），盖不住的格改成岩石地形兜底。xiuxian-mapgen/3 起有 ground 地表层时按 ground 写地形（五行地表：草地、泥土、熔岩、沙、雪、沼泽、荒地；海为水），map 只在旧格式（无 ground）时用；山脉 ^ 与乱石同样铺障碍物；第十轮起河道 ~ 是陆地、画 waterRiver 河流贴图并铺障碍物（不可通行，船开不进），浅滩 % 是可走的陆地、只画河流贴图",
     "map": {".": "grass", "=": "grass", "f": "swamp", "h": "swamp", "x": "grass", "#": "grass"},
     "base": "grass",
-    "obstacle_chars": ["x", "#", "^"],
-    "road_chars": ["=", ":"], "river_chars": ["%"], "river_type": "waterRiver",
+    "obstacle_chars": ["x", "#", "^", "~"],
+    "road_chars": ["=", ":"], "river_chars": ["%", "~"], "river_type": "waterRiver",
     "ground": {"g": "grass", "d": "dirt", "l": "lava", "s": "sand", "n": "snow", "m": "swamp", "r": "rough",
                "w": "water", "u": "subterra", "k": "rock"},
     "road_type": "cobblestoneRoad",

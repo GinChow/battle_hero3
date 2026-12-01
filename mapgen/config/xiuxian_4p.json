@@ -65,10 +65,9 @@
   },
 
   "water": {
-    "_note": "水域（fair 模式）。birth_coast：出生区只有离地图边缘这么多格 × (1 + water_ratio) 以内可以是水；birth_corner：地图四角（出生区外角）这么多格（横纵距离之和）以内必为海，保证出生区靠海（外角不在出生区时，把本区最靠边的 birth_corner_cells 格改成海）；center_land：中枢外这么多格以内（按噪声起伏）的中央区必为陆地；neutral_shore：中立区紧挨出生区这么多格以内必为陆地（出生区与相邻中立区陆路相接）；strait_half：海峡半宽（按到两侧出生区的距离差）；ring_center / ring_neutral：中央区环海在中央区一侧、中立区一侧的宽度；edge_band：靠边加成的范围；height/edge/noise_weight：挑水面的势（低处、靠边、噪声）；min_lake / min_land：小于这么多格的水面填平、陆块沉掉；island_radius：小岛半径（岛与原有陆地之间至少隔 1 格水，被裁掉后不少于 island_min_cells 格）；ferry_steps：出生区渡口离主城的步数范围（B0 在此范围随机，其余三家配对）；obstacle_cut / obstacle_full：水面比例达到 obstacle_full 时乱石减少 obstacle_cut；auto_size_base_ratio / land_area_factor：没给边长且水面比例超过 base 时地图放大为 size × √(land_area_factor × (1 − base) / (1 − ratio))（取奇数，不小于 size），即陆地面积 ≈ land_area_factor × 基准图（size、水面 base）的陆地面积。长度按参考边长 72 写、乘 size/72；sea_guard：小岛登岸滩海路守军档位（按所属分区）；sea_species：海路守军与海路关口守军用的鳞、介两类妖兽",
+    "_note": "水域（fair 模式）。birth_coast：出生区只有离地图边缘这么多格 × (1 + water_ratio) 以内可以是水；birth_corner：地图四角（出生区外角）这么多格（横纵距离之和）以内必为海，保证出生区靠海；center_land：中枢外这么多格以内（按噪声起伏）的中央区必为陆地；neutral_shore：中立区紧挨出生区这么多格以内必为陆地（出生区与相邻中立区陆路相接）；strait_half：海峡半宽（按到两侧出生区的距离差）；ring_center / ring_neutral：中央区环海在中央区一侧、中立区一侧的宽度；edge_band：靠边加成的范围；height/edge/noise_weight：挑水面的势（低处、靠边、噪声）；min_land：小于这么多格的陆块沉掉（第十轮起不再有湖：不连海的水面一律填平）；island_radius：小岛半径（岛与原有陆地之间至少隔 1 格水，被裁掉后不少于 island_min_cells 格）；ferry_steps：出生区渡口离主城的步数范围（B0 在此范围随机，其余三家配对）；obstacle_cut / obstacle_full：水面比例达到 obstacle_full 时乱石减少 obstacle_cut；auto_size_base_ratio / land_area_factor：没给边长且水面比例超过 base 时地图放大为 size × √(land_area_factor × (1 − base) / (1 − ratio))（取奇数，不小于 size），即陆地面积 ≈ land_area_factor × 基准图（size、水面 base）的陆地面积。长度按参考边长 72 写、乘 size/72；outer_ring：地图外圈这么多格必为海（第十轮：全图一片海，四家出生区的海、各中立区海岸都连在外海上；按绝对格数，不缩放）；sea_guard：小岛登岸滩海路守军档位（按所属分区）；sea_species：海路守军与海路关口守军用的鳞、介两类妖兽",
     "birth_coast": 5,
     "birth_corner": 4,
-    "birth_corner_cells": 30,
     "neutral_shore": 6,
     "center_land": 6,
     "strait_half": 2.2,
@@ -79,13 +78,13 @@
     "edge_weight": 0.6,
     "noise_weight": 0.25,
     "noise_cell": 6,
-    "min_lake": 10,
     "min_land": 30,
     "island_radius": 2.0,
     "island_min_cells": 9,
     "ferry_steps": [9, 17],
     "obstacle_cut": 0.5,
     "obstacle_full": 0.15,
+    "outer_ring": 3,
     "auto_size_base_ratio": 0.15,
     "land_area_factor": 0.9,
     "sea_guard": {"neutral": "neutral_light", "center": "center_yuanying"},
@@ -93,8 +92,9 @@
   },
 
   "fairness": {
-    "_note": "fair 模式的公平检查：每组数值要求 最大值 ≤ 最小值 × tolerance，不过就换子种子重试。检查项见 SCHEMA.md 第 11 节；birth_area_tolerance 为出生区可通行面积的容差。放物件时按“到各家主城的路程画像”给其余三家找位置：每件试 match_tries 个首选位置，最大偏差不超过 match_good 点就停，最好的一组偏差仍超过 max(match_max_abs 点, 目标路程 × match_max_rel) 就算放不下（中立区第三波最后放、剩下的格少，用更严的 strict_max_*，配不上就按 quantile_step 放宽近处范围）；mid_tolerance 为“到两侧主城等距”物件允许的路程差",
+    "_note": "fair 模式的公平检查：每组数值要求 最大值 ≤ 最小值 × tolerance，不过就换子种子重试。检查项见 SCHEMA.md 第 11 节；birth_area_tolerance 为出生区可通行面积的容差；sea_tolerance 为海上进攻三行（主城→顺时针 / 逆时针相邻家港口、→最近别家港口，坐船）的容差（第十轮补充：港口间坐船约 90–150 点，各家海岸线长短不同，1.10 下群岛常配不出来，所有预设统一放宽到 1.20），其余各行仍按 tolerance。放物件时按“到各家主城的路程画像”给其余三家找位置：每件试 match_tries 个首选位置，最大偏差不超过 match_good 点就停，最好的一组偏差仍超过 max(match_max_abs 点, 目标路程 × match_max_rel) 就算放不下（中立区第三波最后放、剩下的格少，用更严的 strict_max_*，配不上就按 quantile_step 放宽近处范围）；mid_tolerance 为“到两侧主城等距”物件允许的路程差",
     "tolerance": 1.10,
+    "sea_tolerance": 1.20,
     "birth_area_tolerance": 1.10,
     "match_tries": 10,
     "match_good": 1,

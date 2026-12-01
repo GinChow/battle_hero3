@@ -199,8 +199,11 @@ def paint_ground(st, rng, blend=True):
         if g.level(i) > 0:
             continue
         t = st.terrain[i]
-        if st.water[i] or t == "river":
+        if st.water[i]:
             st.ground[i] = "water"
+            continue
+        if t == "river":                 # 河道（第十轮）：地表是陆地（导出时画河流贴图、铺障碍物），不再是水面
+            st.ground[i] = pal[st.zone[i]][0]
             continue
         p, d = pal[st.zone[i]]
         if t in ("forest", "hill", "slope"):
@@ -232,15 +235,25 @@ def build_barriers(st, rng):
     kinds = {}
     for pair in sorted(gated, key=sorted):
         kinds[pair] = "river" if rng.random() < bc["river_share"] else "mountain"
-    st.barrier_kinds = {tuple(sorted(p)): k for p, k in kinds.items()}
-    band = {}
+    pairs_of = {}
     for i in g.surface():
         if st.water[i]:
             continue
         others = {st.zone[j] for j in g.neighbors8[i] if st.zone[j] != st.zone[i] and not st.water[j]}
-        if not others:
-            continue
-        ks = {kinds.get(frozenset((st.zone[i], o)), "mountain") for o in others}
+        if others:
+            pairs_of[i] = {frozenset((st.zone[i], o)) for o in others}
+    # 河道要入海（第十轮）：分界带碰不到海的两区（如没有水时、中立区与中央区之间）只能是山脉
+    wet = set()
+    for i, ps in pairs_of.items():
+        if len(ps) == 1 and any(st.water[j] for j in g.neighbors8[i]):   # 三区交界的格不算（那里多半是山）
+            wet |= ps
+    for pair in kinds:
+        if kinds[pair] == "river" and pair not in wet:
+            kinds[pair] = "mountain"
+    st.barrier_kinds = {tuple(sorted(p)): k for p, k in kinds.items()}
+    band = {}
+    for i, ps in pairs_of.items():
+        ks = {kinds.get(p, "mountain") for p in ps}
         band[i] = "mountain" if "mountain" in ks else "river"
     for i, k in band.items():
         st.terrain[i] = k
@@ -1008,9 +1021,12 @@ def layout_fairness(st, td=None):
     zc = {z: [i for i in g.surface() if st.zone[i] == z and st.passable(i)] for z in range(9)}
     rows = []
 
-    def add(name, vals, limit=tol):
+    def add(name, vals, limit=tol, kind=None):
         r = ratio(vals)
-        rows.append({"name": name, "values": [round(v, 2) for v in vals], "ratio": round(r, 4), "ok": r <= limit + 1e-9})
+        rows.append({"name": name, "values": [round(v, 2) for v in vals], "ratio": round(r, 4), "ok": r <= limit + 1e-9,
+                     "tolerance": limit})
+        if kind:
+            rows[-1]["kind"] = kind
 
     add("主城→顺时针侧中立区最近格", [min(td[k][i] for i in zc[4 + k]) for k in range(4)])
     add("主城→逆时针侧中立区最近格", [min(td[k][i] for i in zc[4 + (k - 1) % 4]) for k in range(4)])
@@ -1018,7 +1034,16 @@ def layout_fairness(st, td=None):
     add("出生区可通行面积", [len(zc[k]) for k in range(4)], st.cfg["fairness"].get("birth_area_tolerance", tol))
     birth = [grp for grp in getattr(st, "ferry_groups", []) if grp["kind"] == "birth"]
     if birth:
-        add("主城→本家渡口", [td[k][birth[0]["cells"][k]] for k in range(4)])
+        ports = birth[0]["cells"]
+        walk = [td[k][ports[k]] for k in range(4)]
+        add("主城→本家渡口", walk)
+        # 海上进攻（第十轮）：从本家港口坐船到别家港口上岸（登船 2、每格 1、下船 2）
+        from .water import port_cost, sea_attack_rows, sea_steps
+        steps = {k: sea_steps(st, ports[k]) for k in range(4)}
+        cost = [[0 if j == k else port_cost(st, steps[k], ports[j]) for j in range(4)] for k in range(4)]
+        sea_tol = st.cfg["fairness"].get("sea_tolerance", tol)      # 海上进攻三行单独的容差（1.20）
+        for name, vals in sea_attack_rows(walk, cost):
+            add(name, vals, sea_tol, kind="sea")
     ents = [p["surface"] for p in getattr(st, "passages", [])]
     if ents:
         add("主城→最近地下入口", [min(td[k][s] for s in ents) for k in range(4)])

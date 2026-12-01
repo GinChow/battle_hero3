@@ -317,20 +317,16 @@ class Exporter:
             codes.setdefault(name, "abcdefghijklmnopqrstuvwxyz"[len(codes)])
         legend = {c: n for n, c in codes.items()}
         if self.m.get("ground"):
-            # xiuxian-mapgen/3：按地表层（五行地表、水面）写地形；河道（~）在地表层里就是水
+            # xiuxian-mapgen/3：按地表层（五行地表、水面）写地形。河道 ~（第十轮）：陆地 + 河流贴图 + 障碍物（见 obstacle_chars），
+            # 只留浅滩 % 可过；陆地不会被 VCMI 的地形校正改成水，船也开不进河。旧 map.json 里河道地表是水的，按相邻陆地改成陆地
             gmap = tm["ground"]
             ground = [list(row) for row in self.m["ground"]]
-            # 浅滩：VCMI 的地形校正会把两格宽的陆桥改回水，这里把浅滩周围一圈的河道格也画成陆地（同样画河流贴图），
-            # 浅滩加宽到 3 格左右。加宽的格都在浅滩守军的 8 邻格内：野怪会拦截路过它邻格的英雄，驻军的墙格正好压住这一行，
-            # 绕不过守军（试过把加宽格铺成障碍物，关口守军常放不下）
-            self.ford_extra = []
             for y in range(self.w):
                 for x in range(self.w):
-                    if self.terrain[y][x] == "%":
-                        for nx, ny in self._neighbors(x, y):
-                            if self.terrain[ny][nx] == "~" and ground[ny][nx] == "w":
-                                ground[ny][nx] = ground[y][x]
-                                self.ford_extra.append([nx, ny])
+                    if self.terrain[y][x] in "~%" and ground[y][x] == "w":
+                        nb = [ground[ny][nx] for nx, ny in self._neighbors(x, y)
+                              if ground[ny][nx] != "w" and self.terrain[ny][nx] not in "~%"]
+                        ground[y][x] = nb[0] if nb else "d"
             rows = ["".join(codes[gmap[ch]] for ch in row) for row in ground]
         else:
             rows = ["".join(codes[tm["map"][ch]] for ch in row) for row in self.terrain]
@@ -370,8 +366,7 @@ class Exporter:
             "decorationsPercentage": tm["decorations_percentage"],
             "roads": roads,
             "roadType": tm["road_type"],
-            "rivers": [[x, y] for y in range(self.w) for x in range(self.w) if self.terrain[y][x] in tm.get("river_chars", [])]
-            + getattr(self, "ford_extra", []),
+            "rivers": [[x, y] for y in range(self.w) for x in range(self.w) if self.terrain[y][x] in tm.get("river_chars", [])],
             "levels": 2 if self.m.get("underground") else 1,
             "undergroundTerrain": (["".join(codes[tm["ground"][ch]] for ch in row) for row in self.m["underground"]["ground"]]
                                    if self.m.get("underground") else []),
@@ -429,6 +424,70 @@ def summarize(m, spec, report):
     }
 
 
+def _probe_cells(m):
+    """引擎读回时要看的格：河道 ~、浅滩 %、出生区港口的可登陆岸格（第十轮）。返回 (格, 种类)。"""
+    probes, kinds = [], []
+    for y, row in enumerate(m["terrain"]):
+        for x, ch in enumerate(row):
+            if ch in "~%":
+                probes.append([x, y])
+                kinds.append(ch)
+    for z, info in sorted(((m.get("water") or {}).get("landing") or {}).items()):
+        if z.startswith("B"):
+            for c in info["cells"]:
+                probes.append(list(c))
+                kinds.append("port:" + z)
+    return probes, kinds
+
+
+def _sea_check(m, report, chk, kinds):
+    """按引擎读回核对水路（第十轮）：
+    - 河道格都不可走（不能绕过浅滩）；被地形校正改成水的河道格（多在河口，船能开进一两格，过不了河）单独计数；浅滩格可走（守军站的格也算可走）；
+    - mapgen 同一片水域里的渡口，导出后船（船坞出船格、只停船的船）也在引擎的同一片水域里（地形校正没把海峡改断）；
+    - 每家港口至少有一格可走的岸边挨着这片水域（任何一家的船都能在别家港口上岸）。"""
+    probes = chk.get("probes", [])
+    out = {"river_cells": 0, "river_open": [], "river_water": [], "ford_cells": 0, "ford_closed": [], "split_seas": [],
+           "port_landing": {},
+           "vcmi_seas": len(chk.get("seaSizes", []))}
+    port_seas = {}
+    for k, p in zip(kinds, probes):
+        pos = p["pos"][:2]
+        if k == "~":
+            out["river_cells"] += 1
+            if p.get("walkable"):
+                out["river_open"].append(pos)
+            elif p.get("water"):
+                out["river_water"].append(pos)
+        elif k == "%":
+            out["ford_cells"] += 1
+            if not p.get("walkable"):
+                out["ford_closed"].append(pos)
+        elif k.startswith("port:") and p.get("walkable"):
+            port_seas.setdefault(k[5:], set()).update(p.get("seas", []))
+    sea_at = {tuple(b["pos"][:2]): b["sea"] for b in chk.get("boatSeas", [])}
+    boat_tile = {b["id"][:-5]: tuple(b["tile"][:2]) for b in report.get("boats", []) if b["id"].endswith("#boat")}
+    for p in report.get("placed", []):
+        if p.get("type") == "boat":
+            boat_tile[p["id"]] = tuple(p["visit"][:2])
+    seas_of_ferry = {}
+    for s in (m.get("water") or {}).get("seas", []):
+        got = {}
+        for fid in s["ferries"]:
+            t = boat_tile.get(fid)
+            if t in sea_at:
+                got[fid] = sea_at[t]
+                seas_of_ferry[fid] = sea_at[t]
+        if len(set(got.values())) > 1:
+            out["split_seas"].append({"sea": s["id"], "vcmi": got})
+    for f in (m.get("water") or {}).get("ferries", []):
+        if f["zone"].startswith("B"):
+            sea = seas_of_ferry.get(f["id"])
+            out["port_landing"][f["zone"]] = sea is not None and sea in port_seas.get(f["zone"], set())
+    out["ok"] = (not out["river_open"] and not out["ford_closed"] and not out["split_seas"]
+                 and all(out["port_landing"].values()))
+    return out
+
+
 def export(seed=None, size=None, lineages=None, map_json=None, out=None, install=False, factions=None,
            check=True, mapping_path=None, options=None):
     mapping = load_mapping(mapping_path)
@@ -459,7 +518,8 @@ def export(seed=None, size=None, lineages=None, map_json=None, out=None, install
               "build_log": build_log}
     if check:
         check_log = os.path.splitext(out)[0] + ".check.log"
-        chk = vcmi_tool.check_vmap(out, check_log, CHECK_MODS)
+        probes, kinds = _probe_cells(m)
+        chk = vcmi_tool.check_vmap(out, check_log, CHECK_MODS, probes)
         problems = [p for p in vcmi_tool.log_problems(check_log) if not any(b in p for b in BENIGN_LOG)]
         result["check"] = chk
         result["check_log"] = check_log
@@ -473,6 +533,7 @@ def export(seed=None, size=None, lineages=None, map_json=None, out=None, install
                 want.add(tuple(sorted((pos(e["id"]), pos(e["pairWith"])))))
         got = {tuple(sorted(p)) for p in chk.get("gatePairs", [])}      # 不论两端先后
         result["gate_pair_mismatch"] = sorted(want ^ got)
+        result["sea_check"] = _sea_check(m, report, chk, kinds)
     if install:
         os.makedirs(INSTALL_DIR, exist_ok=True)
         dest = os.path.join(INSTALL_DIR, "XiuxianMapgen-seed%s%s.vmap" % (seed_label, tag))
@@ -553,12 +614,19 @@ def print_result(r):
             len(r.get("check", {}).get("gatePairs", [])), len(r.get("gate_pair_mismatch", []))))
     if s["failed"]:
         print("放不下的物件：%s" % "、".join(s["failed"]))
+    sc = r.get("sea_check")
+    if sc:
+        print("水路读回：引擎水域 %d 片；河道 %d 格，可走 %d 格、被改成水 %d 格；浅滩 %d 格，走不了 %d 格；"
+              "mapgen 同片水域被改断 %d 处；港口可登陆 %s" % (
+                  sc["vcmi_seas"], sc["river_cells"], len(sc["river_open"]), len(sc.get("river_water", [])), sc["ford_cells"],
+                  len(sc["ford_closed"]),
+                  len(sc["split_seas"]), "、".join("%s=%s" % (z, "是" if v else "否") for z, v in sorted(sc["port_landing"].items()))))
     short = [p["color"] for p in r.get("check", {}).get("players", []) if p["reachable"] < p["visitableObjects"]]
     if short:
         print("引擎读回：%s 走不到全部物件" % "、".join(short))
     if r.get("installed"):
         print("已安装：%s" % r["installed"])
-    return 0 if not s["failed"] and not r.get("gate_pair_mismatch") and not short else 2
+    return 0 if not s["failed"] and not r.get("gate_pair_mismatch") and not short and (not sc or sc["ok"]) else 2
 
 
 if __name__ == "__main__":
