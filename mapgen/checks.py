@@ -78,6 +78,18 @@ def run_checks(st, cfg, objects, lineages):
                 leaks.add((zone_name(st.zone[i]), zone_name(st.zone[j])))
     add("分区只经关口相通", not leaks, ("越界 %s" % sorted(leaks)) if leaks else "%d 个关口，出生区之间不直连" % len(st.gates))
 
+    islands = getattr(st, "islands", [])
+    if islands:
+        errors = []
+        ic = cfg["water"]["island_content"]
+        for isl in islands:
+            items = [o for o in objects if o.get("island") and cell_of(o) in isl["cells"]]
+            main = sum(o["type"] in ic["main"] for o in items)
+            small = sum(o["type"] in ic["small"] for o in items)
+            if main != 1 or not ic["small_count"][0] <= small <= ic["small_count"][1] or any(o["wave"] is not None for o in items):
+                errors.append(str(isl["index"]))
+        add("小岛内容", not errors, "每岛1建筑及配置数量的小物件，不分波" if not errors else "内容不符的小岛：" + ",".join(errors))
+    objects = [o for o in objects if not o.get("island")]
     if st.fair:
         _fair_checks(st, cfg, objects, town_dist, add, cell_of)
     else:

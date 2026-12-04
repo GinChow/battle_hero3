@@ -552,7 +552,7 @@ class WaterMapTests(unittest.TestCase):
             self.assertEqual(m["params"]["options"]["preset"], p)
             self.assertAlmostEqual(m["water"]["ratio"], spec["water_ratio"], delta=0.06)
             self.assertTrue(all(c["ok"] for c in m["checks"]), (p, [c for c in m["checks"] if not c["ok"]]))
-            have = Counter(o["type"] for o in m["objects"])
+            have = Counter(o["type"] for o in m["objects"] if not o.get("island"))
             for t, n in base.items():
                 if t != "gate_guard":
                     self.assertEqual(have[t], n, (p, t))
@@ -666,6 +666,26 @@ class WaterMapTests(unittest.TestCase):
             self.assertLessEqual(fr["sea_max_ratio"], fr["sea_tolerance"] + 1e-9)
             self.assertTrue(all(f["boat_exit"] for f in m["water"]["ferries"]))
             self.assertTrue(any(c["name"] == "水域连通" and c["ok"] for c in m["checks"]), p)
+
+    def test_island_content_shared_rolls_and_no_waves(self):
+        """2026-12-04 Codex：岛序号相同的四区共享完整奖励与守军。"""
+        for preset, m in self.maps.items():
+            by_id = {o["id"]: o for o in m["objects"]}
+            groups = {}
+            ranks = Counter()
+            for island in m["water"]["islands"]:
+                items = [by_id[i] for i in island["content"]]
+                self.assertIn(len(items), (2, 3), preset)
+                self.assertEqual(sum(o["type"] in ("vault", "adventure", "seated_cave") for o in items), 1)
+                self.assertTrue(all(o.get("island") and o["wave"] is None for o in items))
+                zone = island["zone"]
+                signature = sorted((repr((o["type"], o.get("reward"), o.get("guard"), o.get("adventure_id"))) for o in items))
+                rank = ranks[zone]
+                ranks[zone] += 1
+                if zone.startswith("Z"):
+                    if rank in groups:
+                        self.assertEqual(signature, groups[rank], (preset, zone, rank))
+                    groups[rank] = signature
 
     def test_sea_guards_use_scale_and_shell_beasts(self):
         sea = set(self.cfg["water"]["sea_species"])
@@ -907,7 +927,7 @@ class UndergroundMapTests(unittest.TestCase):
         base = Counter(o["type"] for o in gen(42, symmetry="rotational")["objects"])
         for name, m in self.maps.items():
             share = m["params"]["options"]["underground_share"]
-            have = Counter(o["type"] for o in m["objects"])
+            have = Counter(o["type"] for o in m["objects"] if not o.get("island"))
             for t, n in base.items():
                 self.assertEqual(have[t], n, (name, t))
             per = {}

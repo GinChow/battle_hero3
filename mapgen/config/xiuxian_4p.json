@@ -81,6 +81,7 @@
     "min_land": 30,
     "island_radius": 2.0,
     "island_min_cells": 9,
+    "island_content": {"_note": "每岛主建筑一件、小物件1–2件；四个中立区按岛序号共享模板与掷骰，不计预算、不分波。清理岛腹地以容纳VCMI建筑；spacing为锚点间距。", "main": ["vault", "adventure", "seated_cave"], "small": ["storage_bag", "treasure", "spirit_item"], "small_count": [1, 2], "spacing": 2, "adventures": {"2": 1, "3": 1, "4": 1, "11": 1, "12": 1, "16": 1, "17": 1}, "neutral": {"grade": {"灵器": 0.5, "宝器": 0.5}, "seated_realm": "筑基"}, "center": {"grade": {"宝器": 1.0}, "seated_realm": "金丹", "adventure_guard": "center_yuanying"}},
     "ferry_steps": [9, 17],
     "obstacle_cut": 0.5,
     "obstacle_full": 0.15,

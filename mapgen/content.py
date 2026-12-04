@@ -6,6 +6,7 @@
     中立区比到两侧主城（本区顺时针、逆时针两家）的路程，中央区比到四家主城的路程（按本家起顺时针排）。
 与所在分区绑定的属性（开局流派、五行、阵图、妖王、灵瑞等）在落位后逐个分配。
 """
+import copy
 import math
 from collections import Counter
 
@@ -548,6 +549,52 @@ def build_content(st, cfg, rngs, lineages):
         _rebalance_waves(cfg, st, objects, td, rngs("rebalance"))
         _rebalance_birth(cfg, st, objects, td, rngs("rebalance"))
     _assign_zone_attrs(cfg, gr, rngs("attrs"), st, objects, lineages)
+    # 岛上奖励独立掷骰，不改变大陆内容、波次或分区属性的随机序列。
+    if getattr(st, "islands", []):
+        ir = rngs("island_content")
+        ic = cfg["water"]["island_content"]
+        groups = [{k: isl_by_zone[4 + k][n] for k in range(4)}
+                  for n in range(min(len(isl_by_zone.get(4 + k, [])) for k in range(4)))]
+        groups += [{0: isl} for isl in isl_by_zone.get(CENTER, [])]
+        for group in groups:
+            spec = ic["center" if next(iter(group.values()))["zone"] == CENTER else "neutral"]
+            kinds = [ir.choice(ic["main"])] + [ir.choice(ic["small"]) for _ in range(ir.randint(*ic["small_count"]))]
+            slots = {}
+            for k, isl in group.items():
+                # 以登岸滩为根保留通路；物件各有一格相邻空地，建筑留足横向空间。
+                available = [c for c in isl["cells"] if pl.free(c) and c != isl["center"]]
+                chosen = []
+                for kind in kinds:
+                    candidates = [c for c in available if all(g.cheb(c, a) >= ic["spacing"] for a in chosen)
+                                  and g.cheb(c, isl["beach"]) >= 2]
+                    if not candidates:
+                        raise GenError("小岛内容放不下")
+                    c = max(candidates, key=lambda c: (min((g.cheb(c, a) for a in chosen), default=0), -g.cheb(c, isl["center"]), -c))
+                    chosen.append(c)
+                slots[k] = chosen
+            for n, kind in enumerate(kinds):
+                t = tmpl(kind, {k: cs[n] for k, cs in slots.items()}, island=True, wave=None)
+                if kind == "adventure":
+                    t["adventure_id"] = int(weighted(ir, ic["adventures"]))
+                    t["guard_tier"] = spec.get("adventure_guard")
+                _roll_template(cfg, gr, ir, t, types)
+                if kind in ("vault", "treasure"):
+                    t["reward"]["grade"] = weighted(ir, spec["grade"])
+                    if kind == "vault":
+                        tier = cfg["zone_content"]["neutral"]["vault"]["guard_by_grade"][t["reward"]["grade"]]
+                        t["guard_tier"], t["guard"] = tier, gr.roll(tier, ir)
+                if kind == "spirit_item":
+                    element = ir.choice(list(cfg["element_resource"]))
+                    t["reward"].update(element=element, resource=cfg["element_resource"][element])
+                if kind == "seated_cave":
+                    # 复用已有洞府的完整妖王与英雄奖励样板，组内复制同一份。
+                    sample = ir.choice([o for o in objects if o["type"] == kind and not o.get("island")])
+                    t.update({key: copy.deepcopy(sample[key]) for key in ("guard", "reward")})
+                    t["reward"]["realm"] = spec["seated_realm"]
+                for k, c in t["cells"].items():
+                    o = {key: copy.deepcopy(v) for key, v in t.items() if key not in ("cells", "ks")}
+                    o.update(cell=c, k=k, zone=st.zone[c])
+                    objects.append(o)
     return _finalize(cfg, st, objects, types)
 
 
@@ -1070,7 +1117,7 @@ def _finalize(cfg, st, objects, types):
             rec["wave_round"] = special.get(w, cfg["waves"]["rounds"].get(w))
         for extra in ("lineage", "element", "formation", "formation_lineage", "adventure_id", "species", "realm",
                       "lairs", "lair_count", "open_round", "bounty", "gate", "info", "name_detail", "mid", "slot",
-                      "in_seal", "ferry_kind", "gate_end"):
+                      "in_seal", "ferry_kind", "gate_end", "island"):
             if o.get(extra) is not None:
                 rec[extra] = o[extra]
         if o["type"] == "adventure":

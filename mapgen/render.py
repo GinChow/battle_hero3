@@ -301,7 +301,7 @@ document.getElementById('misc').innerHTML =
   + '<p><b>阵图（含出生区保底）：</b>'+esc(Object.entries(S.formations).map(([k,v]) => k+' '+v).join('，'))+'</p>'
   + '<p><b>奇遇编号分布：</b>'+esc(Object.entries(S.adventures).map(([k,v]) => k+' '+v).join('，'))+'</p>'
   + '<p><b>守军档位：</b>'+esc(Object.entries(S.guard_tiers).map(([k,v]) => (TIER_LABEL[k]||k)+' '+v).join('，'))+'</p>'
-  + (DATA.water ? '<p><b>水域：</b>水面 '+(DATA.water.ratio*100).toFixed(1)+'%；渡口 '+DATA.water.ferries.length+' 个（'+esc(DATA.water.ferries.map(f => f.zone).join('、'))+'）；海路守军 '+DATA.water.sea_guards.length+' 支；小岛 '+DATA.water.islands.length+' 个'+(DATA.water.split_zones.length ? '；被海峡切开的中立区 '+esc(DATA.water.split_zones.join('、')) : '')+'（渡口、海路守军不计入预算）</p>' : '')
+  + (DATA.water ? '<p><b>水域：</b>水面 '+(DATA.water.ratio*100).toFixed(1)+'%；渡口 '+DATA.water.ferries.length+' 个（'+esc(DATA.water.ferries.map(f => f.zone).join('、'))+'）；海路守军 '+DATA.water.sea_guards.length+' 支；小岛 '+DATA.water.islands.length+' 个'+(DATA.water.split_zones.length ? '；被海峡切开的中立区 '+esc(DATA.water.split_zones.join('、')) : '')+'（渡口、海路守军、小岛内容不计入预算；每岛1建筑及1–2小物件）</p>' : '')
   + (UG ? '<p><b>地下层：</b>洞穴 '+UG.caves.length+' 个、地下通道 '+UG.passages.length+' 对；挪到地下 '+esc(Object.entries(UG.moved).map(([k,v]) => k+' '+v).join('，'))+'（用地图上方的“图层”切换地表 / 地下，黄圈 = 地下通道）</p>' : '')
   + (DATA.unused_yao_wang.length ? '<p><b>本局未出场妖王：</b>'+esc(DATA.unused_yao_wang.join('、'))+'（#18 祸水东引第一版未放）</p>' : '')
   + (DATA.warnings.length ? '<p><b>提示：</b>'+esc(DATA.warnings.join('；'))+'</p>' : '');

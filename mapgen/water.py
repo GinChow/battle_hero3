@@ -750,6 +750,11 @@ def build_shores(st, rng):
                     st.terrain[j] = "plain"
         _clear_start(isl["beach"])
         keep.update(p)
+        isl["path"] = list(p)
+        # 岛腹地清为平地，避免小面积岛内乱石挤占建筑与访问格。
+        for c in isl["cells"]:
+            st.terrain[c] = "plain"
+        st.reserved.update(p)
     from .layout import ROADS
     for i in g.surface():
         if not coast(st, i) or i in harbors or i in st.town_clear or st.terrain[i] in BARRIERS:
@@ -761,7 +766,9 @@ def build_shores(st, rng):
             continue
         if i in beaches or i in keep or i in st.reserved or st.terrain[i] in ROADS:
             continue
-        if i in island_cells or (z == CENTER and cisl):
+        if i in island_cells:
+            continue
+        if z == CENTER and cisl:
             st.terrain[i] = "rock"
     # 主城周围（town_clear）挨着海时，那几格不能改礁岸（主城要占地），别家的船就能在主城旁上岸，违背“出生区只在港口靠岸”：换子种子
     if any(st.zone[i] < 4 and coast(st, i) and i not in harbors and st.passable(i) for i in g.surface()):

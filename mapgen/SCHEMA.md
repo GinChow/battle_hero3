@@ -626,3 +626,9 @@ python3 -m mapgen.export_vmap --seed 7 --water-ratio 0.3 --continents 2 --island
 - 每家港口至少有一格可走的岸边挨着这片水域（`port_landing`），任何一家的船都能在别家港口上岸。
 - 有不符时导出退出码为 2。
 
+
+### 小岛内容（2026-12-04 · Codex）
+
+额外小岛（不含海峡传送阵 islet）由 `water.island_content` 配置：`main` 抽取一件主建筑，`small` 配合 `small_count` 抽取小物件，`spacing` 控制锚点距离；`adventures` 指定奇遇编号权重。`neutral.grade` / `center.grade` 分别控制宝库与宝物点的品级权重，中央档默认必出宝器，`seated_realm` 将中央洞府英雄提升至金丹，`adventure_guard` 为中央奇遇指定元婴守军。四个中立区按第 n 个岛共用模板级掷骰。岛上物件带 `island: true`，不计预算、不分波，不纳入大陆物件的路程公平统计；仍检查重叠、可通行与主城可达。水域摘要每岛 `content` 列出物件 ID，预算表 `summary.by_type` 排除岛奖励，`summary.island_content` 单列其数量。
+
+岛内清为平地并保留登岸滩到腹地通路，不增大小岛半径；小岛岸线保留陆地以容纳 VCMI 建筑和访问格。等距物件仍不落小岛。rotational 既有规则仅支持全陆地单层，水域参数组合仍返回明确参数错误。

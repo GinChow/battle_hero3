@@ -281,7 +281,7 @@ def summarize(cfg, objects):
     types = cfg["object_types"]
     rows = []
     for t in types:
-        objs = [o for o in objects if o["type"] == t]
+        objs = [o for o in objects if o["type"] == t and not o.get("island")]
         if not objs:
             continue
         per_zone = Counter(o["zone"] for o in objs)
@@ -299,6 +299,7 @@ def summarize(cfg, objects):
     adv = Counter(o["adventure_name"] for o in objects if o["type"] == "adventure")
     tiers = Counter(o["guard"]["tier"] for o in objects if o.get("guard"))
     return {
+        **({"island_content": dict(Counter(o["type"] for o in objects if o.get("island")))} if any(o.get("island") for o in objects) else {}),
         "by_type": rows,
         "total_objects": len(objects),
         "one_time_by_wave": {"%s/第%d波" % (k, w): n for (k, w), n in sorted(waves.items())},
@@ -462,7 +463,8 @@ def _water_info(st, objects):
     surf = list(g.surface())
     return {"ratio": round(sum(1 for i in surf if st.water[i]) / len(surf), 4),
             "islands": [{"zone": zone_name(isl["zone"]), "cells": len(isl["cells"]), "center": list(g.xy(isl["center"])),
-                         "beach": list(g.xy(isl["beach"])) if isl.get("beach") is not None else None}
+                         "beach": list(g.xy(isl["beach"])) if isl.get("beach") is not None else None,
+                         "content": [o["id"] for o in objects if o.get("island") and g.idx(o["x"], o["y"]) in isl["cells"]]}
                         for isl in getattr(st, "islands", [])],
             "split_zones": [zone_name(z) for z in getattr(st, "split_zones", [])],
             "ferries": ferries, "sea_guards": guards, "sea_gate_guards": sea_gates,

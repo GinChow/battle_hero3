@@ -1333,3 +1333,15 @@ OK
 - 安装：`hero-sprite-test/content/Music/Rampart.mp3`（测试模组）。
 - 实机：用 `build-sdl3/bin/vcmiclient`、`HOME=build/sdl3-preview-home` 启动到主菜单，日志加载了 `hero-sprite-test/mod.json`，`MUSIC/RAMPART` 被发现 2 次（原版加模组覆盖）。客户端收到 SIGTERM 没有退出，用 kill -9 关掉了本次启动的那一个进程；启动前确认没有其他客户端在运行。
 - 未验证：没有进壁垒城镇实际听到播放；没有做主观听感验收。无 CI、无提交。
+
+2026-12-04 · Codex：额外小岛内容。
+
+- 新增 `water.island_content`：每岛从宝库/仙洞遗迹/坐化洞府抽1件，再从储物袋/宝物点/灵物抽1–2件；中立区按岛序号共享模板、守军与奖励。中央宝库/宝物点必为宝器，中央洞府英雄为金丹，中央奇遇用元婴守军。
+- 岛奖励带 `island: true`，不计大陆预算、不分波、不参与大陆路程公平比较；仍检查重叠、可通行和四家主城可达。水域摘要列出每岛内容ID，预算摘要单列奖励数量。
+- 生成及引擎导出：内海seed1/7（4岛，布局尝试索引2/1）；多岛seed1/7（8岛，0/0）；群岛seed1/7（12岛，1/2）；内海seed3加islands=6（6岛，2，其中2个中央周边岛）。各图每岛2–3件、恰好1建筑，四区同组多重集合相同，所有生成检查通过，岛上物件全部导出、全图物件放置失败0、日志问题0；四家主城可达分别662/669/695/686/708/719/699件（均等于全部可访问物件数）。证据：`results/mapgen/island-content/validation*.log`、各图 `.build.log.report.json` / `.check.log.report.json`。
+- 默认seed7（不加水域参数）与修改前逐字段比较：除 `params.config_sha1`（新增配置的必然变化）外完全一致。
+- rotational + islands=4：现有参数契约明确禁止水域，与修改前相同，返回说明性ValueError；未扩展旋转水域生成。
+- 取舍：增大半径至3/最小25格导致内海seed7在40次布局内失败，已撤回；最终保留半径2/最小9格，岛内清为平地、登岸路径保留，并开放小岛岸线以容纳建筑占地与访问格。因此可以从更多岸格登陆，原海路守军仍在原登岸滩。海峡传送阵islet未改。
+- 本地回归日志：`results/mapgen/island-content/tests-final.log`、`tests-vmap-final.log`。最初回归中原预算断言将岛奖励算进总数而失败，已修正为过滤island；新增同组奖励与不分波测试。
+- 未提交，无CI；已有engine子模块差异未修改。
+- 最终结果：mapgen相关完整回归45项通过（164.682秒）；预算摘要单列调整后补跑VCMI导出回归8项通过（37.689秒）。compileall与git diff --check通过。
