@@ -89,6 +89,19 @@ BRANCHES = OrderedDict([
 	("spell", [("focus", "凝聚"), ("barrier", "结界"), ("channel", "灵引")]),
 ])
 
+# 近战普攻形状（2026-12-06 第一版默认表）：(形状, 大小)，形状的几何见引擎 lib/battle/AttackShape.h——
+#   single 相邻单体；around 周身六格；line 直线贯穿（大小 = 格数，线上敌人全挨打，障碍和城墙截断）；
+#   fan 正前方扇形（大小 = 圈数，1 圈是正前三格）。
+# 先按流派给默认，再按分支覆盖。远程流派（符、丹、法）不写；凡人、御兽、本命灵兽不写，即相邻单体。野外妖兽见 BEAST_ATTACK_SHAPES。
+ATTACK_SHAPES = {
+	"sword": ("line", 2),
+	"body": ("fan", 1),
+}
+ATTACK_SHAPE_BRANCHES = {
+	("sword", "flying"): ("line", 3),    # 御剑：剑气及远
+	("body", "berserk"): ("around", 1),  # 狂战：抡一圈
+}
+
 REALMS = ["mortal", "qi", "foundation", "core", "nascent", "spirit"]
 REALM_NAMES = ["凡人", "炼气", "筑基", "金丹", "元婴", "化神"]
 REALM_SUFFIX = {"qi": "Qi", "foundation": "Foundation", "core": "Core", "nascent": "Nascent", "spirit": "Spirit"}
@@ -145,6 +158,16 @@ BEASTS = OrderedDict([
 	("beastJiuwei", ("jiuwei", "九尾狐", "pitFiend", 5, (500, 765, 765, 3, 0, 45, 6, 13, 13, 13, 17, 8, 16),
 					 "世代隐居青丘的灵狐，抬尾时灵光忽明忽灭，令人难辨虚实。")),
 ])
+# 野外妖兽的普攻形状（2026-12-06 第一版，按外形取意；没写的是相邻单体）。妖兽自己的主动技能另算，以后接
+BEAST_ATTACK_SHAPES = {
+	"beastQingshe": ("line", 2),   # 青鳞蛇：蓄势弹身，长身突刺
+	"beastShijin": ("around", 1),  # 噬金虫：成群涌上，四面啃噬
+	"beastBifang": ("fan", 1),     # 毕方：振翅扇火
+	"beastXuangui": ("around", 1), # 旋龟：甲壳一旋，虺尾横扫
+	"beastZheng": ("line", 2),     # 狰：独角前抵
+	"beastShanxiao": ("fan", 1),   # 山魈：长臂横扫
+	"beastJiuwei": ("fan", 2),     # 九尾狐（妖王）：九尾扇扫
+}
 BEAST_ART = "cultivation-core/units/beast"
 BEAST_FACTION = "beast"
 
@@ -525,6 +548,19 @@ def tag(bonus_type, value):
 	return OrderedDict([("type", bonus_type), ("val", value)])
 
 
+def shape_bonus(shape):
+	"""(形状, 大小) → ATTACK_SHAPE 奖励；None 原样返回。"""
+	if not shape:
+		return None
+	kind, size = shape
+	return OrderedDict([("type", "ATTACK_SHAPE"), ("val", size), ("addInfo", kind)])
+
+
+def attack_shape(school, branch):
+	"""近战普攻形状奖励（见 ATTACK_SHAPES）；没配的返回 None。"""
+	return shape_bonus(ATTACK_SHAPE_BRANCHES.get((school, branch)) or ATTACK_SHAPES.get(school))
+
+
 def creature_id(school, branch, realm):
 	"""兵种键：凡人 mortal；炼气 swordQi；分支 swordFlyingFoundation（流派 + 分支 + 境界）。branch 是分支键字符串。"""
 	if realm == "mortal":
@@ -691,6 +727,9 @@ def build_creatures(sheet: Sheet, base_creatures: dict):
 				tags["guard"] = trigger("sectGuard")  # 护盾回补、替身符消耗
 				if bkey:
 					tags.update(branch_abilities(school, bkey, realm))
+				shape = None if attr["ranged"] else attack_shape(school, bkey)
+				if shape:
+					tags["attackShape"] = shape
 				# AI 估值：等效战力 × √强度（骨架 §四的口径；分支强度按“相对标准兵种”的化神强度近似）
 				if realm == "qi":
 					strength = coef["hp"] * coef["attack"] * (100 + s["defense"] + attr["defense"]) / (100 + s["defense"])
@@ -1201,6 +1240,9 @@ def build_beasts(base_creatures: dict):
 		c["advMapAmount"] = {"min": s["advMin"], "max": s["advMax"]}
 		c["upgrades"] = []  # 不能在野外升级点升成原版兵种
 		c["abilities"] = OrderedDict(base.get("abilities", {}))  # 原版能力（飞行、施法等）照抄，设定的妖兽技能以后接
+		shape = shape_bonus(BEAST_ATTACK_SHAPES.get(cid))
+		if shape:
+			c["abilities"]["attackShape"] = shape
 		g = art_graphics(f"{BEAST_ART}/{art}")
 		g["map"] = f"{BEAST_ART}/{art}-map"
 		g["mapMask"] = ["VV", "VA"]  # 原版大地图怪物的 2×2 占格，右下格可访问
